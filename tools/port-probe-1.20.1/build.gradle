@@ -1,0 +1,40 @@
+// Port probe (not part of the main build): compiles :core + :api + :common (main, gametest) in ONE javac run against vanilla 1.20.1
+// (MCP/Mojang names + Parchment) to collect every API-drift error at once. See docs/PORT_1_20_1.md.
+// Run: ./gradlew -p tools/port-probe-1.20.1 compileJava --continue > probe.log; python3 tools/port-probe-1.20.1/drift.py probe.log
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+def root = file('../..')
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.findProperty('jv') ?: '21')
+repositories {
+    mavenCentral { content { excludeGroupByRegex 'net\\.neoforged(\\..*)?' } }
+    maven { url = 'https://maven.createmod.net'; content { includeGroup 'dev.engine-room.flywheel' } }
+}
+legacyForge {
+    mcpVersion = '1.20.1'
+    parchment {
+        mappingsVersion = '2023.09.03'
+        minecraftVersion = '1.20.1'
+    }
+    accessTransformers.from(new File(root, 'common/src/main/resources/META-INF/accesstransformer.cfg'))
+}
+sourceSets.main.java.srcDirs = [new File(root, 'core/src/main/java'), new File(root, 'api/src/main/java'),
+        new File(root, 'common/src/main/java'), new File(root, 'common/src/gametest/java')]
+sourceSets.main.resources.srcDirs = []
+dependencies {
+    implementation 'org.joml:joml:1.10.5'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+    compileOnly('net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7') { transitive = false }
+    compileOnly('io.github.llamalad7:mixinextras-common:0.5.5') { transitive = false }
+    compileOnly 'dev.engine-room.flywheel:flywheel-common-mojmap-api-1.20.1:1.0.6'
+    implementation 'org.yaml:snakeyaml:2.5'
+}
+repositories { maven { url = 'https://maven.fabricmc.net/'; content { includeGroup 'net.fabricmc' } } }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000', '-Xmaxwarns', '0', '-XDshould-stop.ifError=FLOW']
+    options.failOnError = true
+}
