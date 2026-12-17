@@ -114,7 +114,7 @@ public final class NetworkSyncGameTests {
             if (log.mentionedAfterRemoval()) {
                 failures.add("the removed contact was still reported");
             }
-            if (!log.refreshedSince(tick[0] - 60)) {
+            if (!log.refreshedSince(tick[0] - 60) && !log.refreshedWithinMillis(3_000L)) {
                 failures.add("no radar snapshot in the last three seconds; the client's contacts would expire");
             }
             crew.leave();
@@ -319,6 +319,7 @@ public final class NetworkSyncGameTests {
         private int removedAt = Integer.MAX_VALUE;
         private int lastMention = -1;
         private int lastMessage = -1;
+        private long lastMessageNanos = Long.MIN_VALUE / 2;
 
         RadarLog(int contactId) {
             this.contactId = contactId;
@@ -326,6 +327,7 @@ public final class NetworkSyncGameTests {
 
         void record(RadarContactsMessage message, int tick) {
             this.lastMessage = tick;
+            this.lastMessageNanos = System.nanoTime();
             boolean mentioned = message.fixes().stream().anyMatch(fix -> fix.entityId() == this.contactId)
                     || java.util.Arrays.stream(message.unchanged()).anyMatch(id -> id == this.contactId);
             if (mentioned) {
@@ -344,6 +346,14 @@ public final class NetworkSyncGameTests {
 
         boolean refreshedSince(int tick) {
             return this.lastMessage >= tick;
+        }
+
+        /**
+         * The heartbeat that keeps the client's contacts alive comes by the clock, not by ticks, and the game test
+         * server runs ticks faster than 20 a second while it catches up; three seconds of either is enough.
+         */
+        boolean refreshedWithinMillis(long millis) {
+            return System.nanoTime() - this.lastMessageNanos <= millis * 1_000_000L;
         }
     }
 
