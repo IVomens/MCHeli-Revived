@@ -1,4 +1,5 @@
-// Every subproject: Java 21, UTF-8 sources, the mod's group and version, JUnit 5.
+// Every subproject: built and tested on Java 21, compiled for Java 17, UTF-8 sources, the mod's group and
+// version, JUnit 5.
 plugins {
     id 'java-library'
     id 'idea'
@@ -12,6 +13,9 @@ base {
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// The classes are compiled for Java 17 (below), but Minecraft 1.21.1, its loaders and their libraries are Java 21
+// and say so in their Gradle metadata; without this Gradle would refuse them to a Java 17 compile.
+java.disableAutoTargetJvm()
 
 repositories {
     mavenCentral {
@@ -31,6 +35,13 @@ repositories {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xmaxerrs' << '100000'
+    // The same sources also build for Minecraft 1.20.1, which runs on Java 17 (docs/ROADMAP.md), so everything
+    // compiles for Java 17: the Java 17 language and class library, checked by javac against the JDK's record of
+    // the Java 17 API. A switch pattern, List.getFirst() or Math.clamp is a compile error on every version, and
+    // every version's jar picks the same JDK overloads. Minecraft 1.21.1 and its loaders are Java 21 class files;
+    // javac reads them for Java 17 all the same, and the mod's classes run on Java 21 unchanged.
+    // Java17ApiTest (architecture) checks the compiled classes against the same API once more.
+    options.release = 17
 }
 
 tasks.withType(Test).configureEach {

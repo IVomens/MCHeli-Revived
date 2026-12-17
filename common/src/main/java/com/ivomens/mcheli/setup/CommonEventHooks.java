@@ -41,6 +41,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -250,19 +251,19 @@ public final class CommonEventHooks {
         if (hand != InteractionHand.MAIN_HAND) {
             return null;
         }
-        return switch (stack.getItem()) {
-            case ChainItem ignored -> {
-                ChainItem.interactEntity(stack, target, player, player.level());
-                yield InteractionResult.SUCCESS;
-            }
-            case AircraftItem aircraftItem -> {
-                aircraftItem.rideEntity(stack, target, player);
-                yield null;
-            }
-            case UavPairingDeviceItem ignored -> onUavPairingInteract(player, target, stack);
-            case UavTabletItem ignored -> onUavTabletInteract(player, target, stack);
-            default -> null;
-        };
+        Item item = stack.getItem();
+        if (item instanceof ChainItem) {
+            ChainItem.interactEntity(stack, target, player, player.level());
+            return InteractionResult.SUCCESS;
+        } else if (item instanceof AircraftItem aircraftItem) {
+            aircraftItem.rideEntity(stack, target, player);
+            return null;
+        } else if (item instanceof UavPairingDeviceItem) {
+            return onUavPairingInteract(player, target, stack);
+        } else if (item instanceof UavTabletItem) {
+            return onUavTabletInteract(player, target, stack);
+        }
+        return null;
     }
 
     /** Crew members cannot attack entities or start breaking blocks; true cancels the action. Runs first. */

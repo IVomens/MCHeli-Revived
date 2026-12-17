@@ -34,12 +34,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SchemaRoundTripTest {
 
     private static Schema<?> schemaOf(ContentDefinition definition) {
-        return switch (definition) {
-            case ThrowableDefinition throwable -> ThrowableSchema.SCHEMA;
-            case WeaponDefinition weapon -> WeaponSchema.SCHEMA;
-            case VehicleFile vehicle -> VehicleSchema.forKind(vehicle.kind());
-            default -> throw new IllegalArgumentException("no schema for " + definition.getClass());
-        };
+        if (definition instanceof ThrowableDefinition throwable) {
+            return ThrowableSchema.SCHEMA;
+        } else if (definition instanceof WeaponDefinition weapon) {
+            return WeaponSchema.SCHEMA;
+        } else if (definition instanceof VehicleFile vehicle) {
+            return VehicleSchema.forKind(vehicle.kind());
+        }
+        throw new IllegalArgumentException("no schema for " + definition.getClass());
     }
 
     @TestFactory
@@ -88,24 +90,30 @@ class SchemaRoundTripTest {
     }
 
     private static HudOp withoutLine(HudOp op) {
-        return switch (op) {
-            case HudOp.If block -> new HudOp.If(0, block.condition(), withoutLines(block.body()),
-                    withoutLines(block.otherwise()), 0);
-            case HudOp.Exit exit -> new HudOp.Exit(0);
-            case HudOp.Call call -> new HudOp.Call(0, call.hud());
-            case HudOp.Color color -> new HudOp.Color(0, color.argb());
-            case HudOp.DrawString text -> new HudOp.DrawString(0, text.position(), text.format(), text.variables(),
-                    text.centered());
-            case HudOp.DrawRect rect -> new HudOp.DrawRect(0, rect.position(), rect.size());
-            case HudOp.DrawLine line -> new HudOp.DrawLine(0, line.points(), line.striped(), line.pattern(),
-                    line.factor());
-            case HudOp.DrawTexture texture -> new HudOp.DrawTexture(0, texture.texture(), texture.position(),
-                    texture.size(), texture.uvPosition(), texture.uvSize(), texture.rotation());
-            case HudOp.DrawRadar radar -> new HudOp.DrawRadar(0, radar.entityRadar(), radar.position(), radar.size(),
-                    radar.rotation());
-            case HudOp.DrawGraduation scale -> new HudOp.DrawGraduation(0, scale.type(), scale.position(),
-                    scale.rotation(), scale.roll());
-            case HudOp.CameraRotation camera -> new HudOp.CameraRotation(0, camera.position());
-        };
+        if (op instanceof HudOp.If block) {
+            return new HudOp.If(0, block.condition(), withoutLines(block.body()), withoutLines(block.otherwise()), 0);
+        } else if (op instanceof HudOp.Exit exit) {
+            return new HudOp.Exit(0);
+        } else if (op instanceof HudOp.Call call) {
+            return new HudOp.Call(0, call.hud());
+        } else if (op instanceof HudOp.Color color) {
+            return new HudOp.Color(0, color.argb());
+        } else if (op instanceof HudOp.DrawString text) {
+            return new HudOp.DrawString(0, text.position(), text.format(), text.variables(), text.centered());
+        } else if (op instanceof HudOp.DrawRect rect) {
+            return new HudOp.DrawRect(0, rect.position(), rect.size());
+        } else if (op instanceof HudOp.DrawLine line) {
+            return new HudOp.DrawLine(0, line.points(), line.striped(), line.pattern(), line.factor());
+        } else if (op instanceof HudOp.DrawTexture texture) {
+            return new HudOp.DrawTexture(0, texture.texture(), texture.position(), texture.size(),
+                    texture.uvPosition(), texture.uvSize(), texture.rotation());
+        } else if (op instanceof HudOp.DrawRadar radar) {
+            return new HudOp.DrawRadar(0, radar.entityRadar(), radar.position(), radar.size(), radar.rotation());
+        } else if (op instanceof HudOp.DrawGraduation scale) {
+            return new HudOp.DrawGraduation(0, scale.type(), scale.position(), scale.rotation(), scale.roll());
+        } else if (op instanceof HudOp.CameraRotation camera) {
+            return new HudOp.CameraRotation(0, camera.position());
+        }
+        throw new IllegalArgumentException("unexpected: " + op);
     }
 }

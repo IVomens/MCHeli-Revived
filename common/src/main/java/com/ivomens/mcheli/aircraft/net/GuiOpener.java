@@ -8,6 +8,7 @@ import com.ivomens.mcheli.vehicle.uav.IUavStation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Server-side opening of the numbered MCHeli GUIs ({@code OpenScreenMessage}). Each id maps to a
@@ -28,11 +29,9 @@ public final class GuiOpener {
 
         switch (id) {
             case GUIID_AIRCRAFT -> {
-                AircraftEntity aircraft = switch (player.getVehicle()) {
-                    case AircraftEntity ridden -> ridden;
-                    case IUavStation station -> station.getControlled();
-                    case null, default -> null;
-                };
+                Entity vehicle = player.getVehicle();
+                AircraftEntity aircraft = vehicle instanceof AircraftEntity ridden ? ridden
+                        : vehicle instanceof IUavStation station ? station.getControlled() : null;
                 if (aircraft != null) {
                     Services.MENUS.openMenu(player, new SimpleMenuProvider((cid, inv, p) -> new AircraftMenu(cid, inv, aircraft),
                             Component.literal(aircraft.getGuiInventory().getInventoryName())),

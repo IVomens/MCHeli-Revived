@@ -174,7 +174,7 @@ final class ScreensScene {
     }
 
     private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
+        return server.getPlayerList().getPlayers().get(0);
     }
 
     private static AircraftEntity serverSide(MinecraftServer server, AircraftEntity boarded) {

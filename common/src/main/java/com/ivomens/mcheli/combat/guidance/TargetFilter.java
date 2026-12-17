@@ -91,14 +91,16 @@ public record TargetFilter(boolean air, boolean ground, boolean water, int minHe
     /** The decision for decoys, vehicles that hide and missiles; null to judge the entity as a plain target. */
     @Nullable
     private Boolean special(Entity entity, @Nullable Entity shooter) {
-        return switch (entity) {
-            case FlareEntity flare -> this.heatSeeking ? Boolean.TRUE : null;
-            case ChaffEntity chaff -> this.radar ? Boolean.TRUE : null;
-            case Vehicle vehicle -> this.isHidden(vehicle.signature()) ? Boolean.FALSE : null;
-            case ProjectileEntity projectile -> this.missiles && projectile.kind().isGuidedMissile()
-                    ? shooter != projectile.shooter() : null;
-            default -> null;
-        };
+        if (entity instanceof FlareEntity) {
+            return this.heatSeeking ? Boolean.TRUE : null;
+        } else if (entity instanceof ChaffEntity) {
+            return this.radar ? Boolean.TRUE : null;
+        } else if (entity instanceof Vehicle vehicle) {
+            return this.isHidden(vehicle.signature()) ? Boolean.FALSE : null;
+        } else if (entity instanceof ProjectileEntity projectile) {
+            return this.missiles && projectile.kind().isGuidedMissile() ? shooter != projectile.shooter() : null;
+        }
+        return null;
     }
 
     private boolean isHidden(Targetable signature) {

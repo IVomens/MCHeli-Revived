@@ -74,18 +74,18 @@ public class GuiInteractSeat extends HudOverlay {
         }
 
         Entity target = AircraftPicking.lookedAt(player);
-        AircraftEntity aircraft = switch (target) {
-            case SeatEntity seat -> seat.getParent();
-            case HitBoxEntity hitBox -> hitBox.owner();
-            case AircraftEntity vehicle -> vehicle;
-            case null, default -> null;
-        };
-        int seatId = switch (target) {
-            case SeatEntity seat -> getTargetSeatId(seat, player);
-            case HitBoxEntity hitBox -> getTargetSeatId(hitBox.owner(), player);
-            case AircraftEntity vehicle -> getTargetSeatId(vehicle, player);
-            case null, default -> -1;
-        };
+        AircraftEntity aircraft = null;
+        int seatId = -1;
+        if (target instanceof SeatEntity seat) {
+            aircraft = seat.getParent();
+            seatId = getTargetSeatId(seat, player);
+        } else if (target instanceof HitBoxEntity hitBox) {
+            aircraft = hitBox.owner();
+            seatId = getTargetSeatId(hitBox.owner(), player);
+        } else if (target instanceof AircraftEntity vehicle) {
+            aircraft = vehicle;
+            seatId = getTargetSeatId(vehicle, player);
+        }
         this.lockedBy = lockedBy(aircraft, player, seatId);
         return seatId;
     }

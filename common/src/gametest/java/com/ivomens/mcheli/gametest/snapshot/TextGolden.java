@@ -36,7 +36,7 @@ public final class TextGolden {
      */
     public static String check(String relativePath, String header, List<String> recordings) {
         Path file = GoldenMode.goldenDir().resolve(relativePath);
-        String actual = recordings.getFirst();
+        String actual = recordings.get(0);
         if (GoldenMode.CURRENT.records()) {
             for (int i = 1; i < recordings.size(); i++) {
                 String difference = firstDifference(actual, recordings.get(i));

@@ -145,14 +145,18 @@ final class HudVariables {
 
     /** A value with a type suffix: 3 (int), 3L, 3.0F, 3.0D, true. */
     static String typed(Object value) {
-        return switch (value) {
-            case Integer i -> i.toString();
-            case Long l -> l + "L";
-            case Float f -> f + "F";
-            case Double d -> d + "D";
-            case null -> "null";
-            default -> value.toString();
-        };
+        if (value instanceof Integer i) {
+            return i.toString();
+        } else if (value instanceof Long l) {
+            return l + "L";
+        } else if (value instanceof Float f) {
+            return f + "F";
+        } else if (value instanceof Double d) {
+            return d + "D";
+        } else if (value == null) {
+            return "null";
+        }
+        return value.toString();
     }
 
     private static int indexOf(String name) {

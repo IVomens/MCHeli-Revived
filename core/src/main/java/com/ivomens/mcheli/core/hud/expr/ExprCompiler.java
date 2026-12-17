@@ -35,19 +35,27 @@ final class ExprCompiler {
     }
 
     CompiledExpr compile(Ast ast) {
-        return switch (ast) {
-            case Ast.IntLiteral literal -> IntValue.constant(literal.value());
-            case Ast.DoubleLiteral literal -> DoubleValue.constant(literal.value());
-            case Ast.BoolLiteral literal -> BoolValue.constant(literal.value());
-            case Ast.NilLiteral nil -> Nil.INSTANCE;
-            case Ast.Name name -> variable(name.name());
-            case Ast.Unary unary -> unary(unary.operator(), compile(unary.operand()));
-            case Ast.Binary binary -> binary(binary.operator(), compile(binary.left()), compile(binary.right()));
-            case Ast.Conditional conditional -> conditional(compile(conditional.condition()),
-                    compile(conditional.then()), compile(conditional.otherwise()));
-            case Ast.Call call -> reported(Functions.call(call.function(),
-                    call.arguments().stream().map(this::compile).toList()));
-        };
+        if (ast instanceof Ast.IntLiteral literal) {
+            return IntValue.constant(literal.value());
+        } else if (ast instanceof Ast.DoubleLiteral literal) {
+            return DoubleValue.constant(literal.value());
+        } else if (ast instanceof Ast.BoolLiteral literal) {
+            return BoolValue.constant(literal.value());
+        } else if (ast instanceof Ast.NilLiteral) {
+            return Nil.INSTANCE;
+        } else if (ast instanceof Ast.Name name) {
+            return variable(name.name());
+        } else if (ast instanceof Ast.Unary unary) {
+            return unary(unary.operator(), compile(unary.operand()));
+        } else if (ast instanceof Ast.Binary binary) {
+            return binary(binary.operator(), compile(binary.left()), compile(binary.right()));
+        } else if (ast instanceof Ast.Conditional conditional) {
+            return conditional(compile(conditional.condition()), compile(conditional.then()),
+                    compile(conditional.otherwise()));
+        } else if (ast instanceof Ast.Call call) {
+            return reported(Functions.call(call.function(), call.arguments().stream().map(this::compile).toList()));
+        }
+        throw new IllegalArgumentException("not an expression: " + ast);
     }
 
     private CompiledExpr variable(String name) {

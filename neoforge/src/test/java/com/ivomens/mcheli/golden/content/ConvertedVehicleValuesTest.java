@@ -104,14 +104,14 @@ class ConvertedVehicleValuesTest {
 
     @Test
     void theF35bDummyRotorDoesNotTilt() {
-        Parts.Propeller dummy = vehicle("planes/f-35b").components().propellers().getFirst();
+        Parts.Propeller dummy = vehicle("planes/f-35b").components().propellers().get(0);
         assertEquals("rotor0", dummy.name());
         assertEquals(0.0F, dummy.tilt());
     }
 
     @Test
     void searchLightsKeepTheirAlpha() {
-        Parts.SearchLight light = vehicle("helicopters/bell207").components().searchLights().getFirst();
+        Parts.SearchLight light = vehicle("helicopters/bell207").components().searchLights().get(0);
         assertEquals(0x50FFFFFF, light.colorStart());
         assertEquals(0x10FFFFC0, light.colorEnd());
         Parts.SearchLight tail = vehicle("tanks/bnr32").components().searchLights().get(2);
@@ -130,8 +130,8 @@ class ConvertedVehicleValuesTest {
     @Test
     void racksKeepTheirAngles() {
         vehicle("helicopters/mh-53e").crew().racks().forEach(rack -> assertEquals(180.0F, rack.yaw()));
-        assertEquals(180.0F, vehicle("planes/mv-22").crew().racks().getFirst().yaw());
-        assertEquals(-15.0F, vehicle("ships/mark5").crew().racks().getFirst().pitch());
+        assertEquals(180.0F, vehicle("planes/mv-22").crew().racks().get(0).yaw());
+        assertEquals(-15.0F, vehicle("ships/mark5").crew().racks().get(0).pitch());
     }
 
     @Test
@@ -163,8 +163,8 @@ class ConvertedVehicleValuesTest {
                 "AddSeat = 0.00, 1.50, -0.28", "AddGunnerSeat = 0.00, 1.30, 1.26, 0.0, 1.1, 4.5, true");
         assertSameCameras(ah64, vehicle("helicopters/ah-64"));
         assertEquals(1.1 + VehicleRules.CAMERA_RAISE + McheliEntity.GLOBAL_Y_OFFSET,
-                spec("helicopters/ah-64").crew().cameraPositions().getFirst().pos().y, "the camera in game");
-        assertEquals(new Vec3(0.0, 1.5, -12.8), vehicle("helicopters/ch47").crew().racks().getFirst().entry().position(),
+                spec("helicopters/ah-64").crew().cameraPositions().get(0).pos().y, "the camera in game");
+        assertEquals(new Vec3(0.0, 1.5, -12.8), vehicle("helicopters/ch47").crew().racks().get(0).entry().position(),
                 "AddRack = container, 0.0, 1.5, -3.0, 0.0, 0.0, -12.8, 8.0, 20");
         VehicleFile f4a = txt(VehicleKind.PLANE, "AddSeat = 0.00, 1.18, 0.0366",
                 "AddGunnerSeat = 0.00, 1.53, -1.43, 0.0, 0.31, -1.9862, true");

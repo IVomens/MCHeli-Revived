@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.core.hud.expr;
 
+import com.ivomens.mcheli.core.math.Lists;
+
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -75,7 +77,7 @@ final class Functions {
                         + argument.types().iterator().next().description());
             }
         }
-        return result == null ? new Abs(arguments.getFirst()) : new Numeric(function, arguments, result, compute);
+        return result == null ? new Abs(Lists.first(arguments)) : new Numeric(function, arguments, result, compute);
     }
 
     private static Set<String> names() {
@@ -106,7 +108,7 @@ final class Functions {
         Numeric(String name, List<CompiledExpr> arguments, ExprType result, DoubleBinaryOperator compute) {
             super(EnumSet.of(result), arguments.toArray(CompiledExpr[]::new));
             this.name = name;
-            this.first = arguments.getFirst();
+            this.first = Lists.first(arguments);
             this.second = arguments.size() > 1 ? arguments.get(1) : null;
             this.compute = compute;
         }

@@ -41,7 +41,7 @@ final class HudCodecs {
     static final ValueCodec<List<String>> ARGB = ValueCodec.of(
             HudCodecs::argbFromYaml,
             text -> List.of(Codecs.splitTxt(text)),
-            argb -> argb.size() == 1 ? argb.getFirst() : new InlineList(argb))
+            argb -> argb.size() == 1 ? argb.get(0) : new InlineList(argb))
             .shaped(ValueShape.either(formulaShape(), ValueShape.tuple(4, formulaShape()))
                     .note("One ARGB formula such as '0xFF00FF00', or a list of four: [a, r, g, b]."));
 

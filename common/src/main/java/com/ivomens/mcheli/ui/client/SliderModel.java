@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 /**
  * The values a {@link Slider} chooses from, and where each sits on its track ({@code 0} at the left
  * end, {@code 1} at the right).
@@ -23,17 +25,17 @@ public interface SliderModel<T> {
         return new SliderModel<>() {
             @Override
             public Float valueAt(double position) {
-                return this.snap(min + (max - min) * (float) Math.clamp(position, 0.0, 1.0));
+                return this.snap(min + (max - min) * (float) Clamp.clamp(position, 0.0, 1.0));
             }
 
             @Override
             public double positionOf(Float value) {
-                return max <= min ? 0.0 : Math.clamp((this.snap(value) - min) / (max - min), 0.0F, 1.0F);
+                return max <= min ? 0.0 : Clamp.clamp((this.snap(value) - min) / (max - min), 0.0F, 1.0F);
             }
 
             private float snap(float value) {
                 float stepped = step > 0.0F ? step * Math.round(value / step) : value;
-                return Math.clamp(stepped, min, Math.max(min, max));
+                return Clamp.clamp(stepped, min, Math.max(min, max));
             }
         };
     }

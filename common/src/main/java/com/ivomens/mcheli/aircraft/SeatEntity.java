@@ -269,6 +269,6 @@ public class SeatEntity extends McheliEntity implements SinglePassenger, Vehicle
     @Override
     public Entity getRiddenByEntity() {
         List<Entity> passengers = this.getPassengers();
-        return passengers.isEmpty() ? null : passengers.getFirst();
+        return passengers.isEmpty() ? null : passengers.get(0);
     }
 }

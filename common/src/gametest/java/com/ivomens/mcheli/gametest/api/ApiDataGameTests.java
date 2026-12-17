@@ -121,7 +121,7 @@ public final class ApiDataGameTests {
         data.set(SORTIES, 2);
         data.set(CALLSIGN, "Viper");
         List<VehicleDataMessage> changes = store.changeMessages();
-        expect(changes.size() == 1 && changes.getFirst().entries().size() == 2, "not one batch: " + changes);
+        expect(changes.size() == 1 && changes.get(0).entries().size() == 2, "not one batch: " + changes);
         expect(store.changeMessages().isEmpty(), "the changes were not forgotten once taken");
 
         Vehicle client = (Vehicle) vehicle.entity().getType().create(h.getLevel());
@@ -136,8 +136,8 @@ public final class ApiDataGameTests {
         expect(client.data().get(CALLSIGN).isEmpty(), "the removed value stayed on the client");
 
         List<VehicleDataMessage> all = store.allValueMessages();
-        expect(all.size() == 1 && all.getFirst().entries().size() == 1
-                && all.getFirst().entries().getFirst().id().equals(SORTIES.id()), "a new watcher gets " + all);
+        expect(all.size() == 1 && all.get(0).entries().size() == 1
+                && all.get(0).entries().get(0).id().equals(SORTIES.id()), "a new watcher gets " + all);
         client.entity().discard();
         vehicle.entity().discard();
         h.succeed();

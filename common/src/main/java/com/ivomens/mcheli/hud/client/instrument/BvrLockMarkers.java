@@ -7,6 +7,7 @@ import com.ivomens.mcheli.combat.weapon.WeaponSpec;
 import com.ivomens.mcheli.combat.weapon.net.BvrLockMessage;
 import com.ivomens.mcheli.combat.weapon.net.RadarContactKind;
 import com.ivomens.mcheli.client.overlay.HudCanvas;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.networking.Network;
 import com.ivomens.mcheli.radar.EntityInfo;
 import com.ivomens.mcheli.radar.client.EntityInfoClientTracker;
@@ -118,7 +119,7 @@ public final class BvrLockMarkers implements Instrument {
     private static boolean isInViewCone(double dx, double dy, double dz, Vec3 look) {
         double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (length < 1.0E-4) return false;
-        double cos = Math.clamp((dx * look.x + dy * look.y + dz * look.z) / length, -1.0, 1.0);
+        double cos = Clamp.clamp((dx * look.x + dy * look.y + dz * look.z) / length, -1.0, 1.0);
         return Math.toDegrees(Math.acos(cos)) <= MAX_ANGLE_DEG;
     }
 

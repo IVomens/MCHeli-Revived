@@ -82,7 +82,7 @@ public final class Values {
     public <E> void updateLast(Field<?, List<E>> field, UnaryOperator<E> update) {
         List<E> list = new ArrayList<>(get(field));
         if (!list.isEmpty()) {
-            list.set(list.size() - 1, update.apply(list.getLast()));
+            list.set(list.size() - 1, update.apply(list.get(list.size() - 1)));
             set(field, List.copyOf(list));
         }
     }

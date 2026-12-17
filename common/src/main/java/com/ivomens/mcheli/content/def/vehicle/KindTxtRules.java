@@ -12,6 +12,7 @@ import com.ivomens.mcheli.core.content.schema.Field;
 import com.ivomens.mcheli.core.content.schema.Schema;
 import com.ivomens.mcheli.core.content.schema.TxtTuple;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.core.math.Lists;
 
 import java.util.List;
 
@@ -40,7 +41,7 @@ final class KindTxtRules {
             .vector(KindPartSchemas.PYLON_PLACE.position()).vector(KindPartSchemas.PYLON_PLACE.rotation())
             .value(KindPartSchemas.PYLON_ROTATION)
             .then((pylon, file, count) -> {
-                Wing wing = file.get(WINGS).getLast();
+                Wing wing = Lists.last(file.get(WINGS));
                 pylon.set(KindPartSchemas.PYLON_PLACE.name(), wing.name() + "_pylon" + wing.pylons().size());
             });
     /** {@code AddPartNozzle = x, y, z, rx, ry, rz}. */
@@ -63,7 +64,7 @@ final class KindTxtRules {
     /** {@code AddChildPart}, the same values: a part that moves with the part before it. */
     static final TxtTuple<TurretPart> CHILD_PART = turretPart()
             .then((part, file, count) -> {
-                TurretPart parent = file.get(TURRET_PARTS).getLast();
+                TurretPart parent = Lists.last(file.get(TURRET_PARTS));
                 part.set(KindPartSchemas.TURRET_PLACE.name(), parent.name() + "_" + parent.children().size());
             });
 
@@ -82,7 +83,7 @@ final class KindTxtRules {
             case VEHICLE -> builder.txtRule("addpart", TURRET_PART.appendingTo(TURRET_PARTS))
                     .txtRule("addchildpart", (values, text, context) -> {
                         if (!values.get(TURRET_PARTS).isEmpty()) {
-                            int index = values.get(TURRET_PARTS).getLast().children().size();
+                            int index = Lists.last(values.get(TURRET_PARTS)).children().size();
                             CHILD_PART.read(text, values, index, context).ifPresent(child ->
                                     values.updateLast(TURRET_PARTS, parent -> parent.withChild(child)));
                         }
@@ -107,14 +108,14 @@ final class KindTxtRules {
         builder.txtRule("addpartrotor", propeller.appendingTo(rotors))
                 .txtRule("addblade", (values, text, context) -> {
                     if (!values.get(rotors).isEmpty()) {
-                        blade.read(text, values, values.get(rotors).getLast().blades().size(), context)
+                        blade.read(text, values, Lists.last(values.get(rotors)).blades().size(), context)
                                 .ifPresent(read -> values.updateLast(rotors, rotor -> rotor.withBlade(read)));
                     }
                 })
                 .txtRule("addpartwing", WING.appendingTo(WINGS))
                 .txtRule("addpartpylon", (values, text, context) -> {
                     if (!values.get(WINGS).isEmpty()) {
-                        PYLON.read(text, values, values.get(WINGS).getLast().pylons().size(), context)
+                        PYLON.read(text, values, Lists.last(values.get(WINGS)).pylons().size(), context)
                                 .ifPresent(pylon -> values.updateLast(WINGS, wing -> wing.withPylon(pylon)));
                     }
                 })

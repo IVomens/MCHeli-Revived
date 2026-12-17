@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.vehicle.component;
 
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.core.sim.attitude.RecoilKick;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.VehicleParts;
@@ -274,7 +275,7 @@ public final class WeaponComponent implements VehicleComponent, WeaponSelection 
                         mount.pitch, mount.turret, this.seats::isAboard)));
             }
             if (!mounts.isEmpty()) {
-                float defaultYaw = setInfo.weapons.getFirst().defaultYaw;
+                float defaultYaw = Lists.first(setInfo.weapons).defaultYaw;
                 groups[i] = new WeaponGroup(ac.level(), mounts);
                 groups[i].turret().setPrevYaw(defaultYaw);
                 groups[i].turret().setYaw(defaultYaw);

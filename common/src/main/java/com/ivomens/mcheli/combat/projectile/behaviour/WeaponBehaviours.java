@@ -97,7 +97,7 @@ public final class WeaponBehaviours {
         }
         List<BehaviourRef> named = new ArrayList<>(effectRefs);
         if (guidanceRef != null) {
-            named.addFirst(guidanceRef);
+            named.add(0, guidanceRef);
         }
         return new WeaponBehaviourSet(law != null ? guidanceRef.id() : null, law, effectIds, effects, named);
     }

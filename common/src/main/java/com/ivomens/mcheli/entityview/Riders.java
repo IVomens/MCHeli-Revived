@@ -22,12 +22,15 @@ public final class Riders {
         if (rider == null) {
             return null;
         }
-        return switch (rider.getVehicle()) {
-            case Vehicle vehicle -> vehicle;
-            case VehicleSeat seat -> seat.getParent();
-            case RemoteStation station -> station.getControlled();
-            case null, default -> null;
-        };
+        Entity ridden = rider.getVehicle();
+        if (ridden instanceof Vehicle vehicle) {
+            return vehicle;
+        } else if (ridden instanceof VehicleSeat seat) {
+            return seat.getParent();
+        } else if (ridden instanceof RemoteStation station) {
+            return station.getControlled();
+        }
+        return null;
     }
 
     /** The entity the rider sees the world from: the vehicle it flies remotely, else itself. */

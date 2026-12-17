@@ -69,7 +69,7 @@ final class WingmanScreensScene {
     }
 
     private static void enlistWingman(MinecraftServer server, AircraftEntity boarded) {
-        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         ServerLevel level = player.serverLevel();
         WingmanService wingmen = WingmanService.of(server);
         for (AircraftEntity aircraft : List.copyOf(AircraftIndex.of(level).aircraft())) {
@@ -84,7 +84,7 @@ final class WingmanScreensScene {
     }
 
     private static void openBase(MinecraftServer server) {
-        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         ServerLevel level = player.serverLevel();
         basePos = player.blockPosition().offset(3, 0, 3);
         AirfieldData airfield = AirfieldData.of(level);

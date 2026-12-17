@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.core.input;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 /**
  * How one joystick axis is read: inverted or not, a dead zone around the centre, an expo curve that
  * softens small deflections, and a sensitivity that scales the result. The output is -1 to 1, like
@@ -19,8 +21,8 @@ public record AxisCurve(boolean invert, float deadZone, float expo, float sensit
     private static final float MAX_DEAD_ZONE = 0.9F;
 
     public AxisCurve {
-        deadZone = Math.clamp(deadZone, 0.0F, MAX_DEAD_ZONE);
-        expo = Math.clamp(expo, 0.0F, 1.0F);
+        deadZone = Clamp.clamp(deadZone, 0.0F, MAX_DEAD_ZONE);
+        expo = Clamp.clamp(expo, 0.0F, 1.0F);
         sensitivity = Math.max(0.0F, sensitivity);
     }
 
@@ -33,7 +35,7 @@ public record AxisCurve(boolean invert, float deadZone, float expo, float sensit
      * no jump at its edge.
      */
     public float shape(float raw) {
-        float value = Math.clamp(this.invert ? -raw : raw, -1.0F, 1.0F);
+        float value = Clamp.clamp(this.invert ? -raw : raw, -1.0F, 1.0F);
         float magnitude = Math.abs(value);
         if (magnitude <= this.deadZone) {
             return 0.0F;
@@ -45,6 +47,6 @@ public record AxisCurve(boolean invert, float deadZone, float expo, float sensit
 
     /** Whether a raw reading is outside the dead zone, so the pilot is moving the axis. */
     public boolean deflected(float raw) {
-        return Math.abs(Math.clamp(raw, -1.0F, 1.0F)) > this.deadZone;
+        return Math.abs(Clamp.clamp(raw, -1.0F, 1.0F)) > this.deadZone;
     }
 }

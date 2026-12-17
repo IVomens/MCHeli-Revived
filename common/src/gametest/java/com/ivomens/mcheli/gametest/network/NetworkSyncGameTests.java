@@ -213,7 +213,7 @@ public final class NetworkSyncGameTests {
 
     private static AircraftEntity spawnTank(GameTestHelper h, Vec3 at, long seed) {
         List<VehicleSpec> tanks = Fleets.manned(VehicleKind.TANK);
-        AircraftEntity tank = Vehicles.spawn(h.getLevel(), tanks.getFirst(), h.absoluteVec(at), 0, seed);
+        AircraftEntity tank = Vehicles.spawn(h.getLevel(), tanks.get(0), h.absoluteVec(at), 0, seed);
         if (tank == null) {
             throw new IllegalStateException("no tank to spawn");
         }

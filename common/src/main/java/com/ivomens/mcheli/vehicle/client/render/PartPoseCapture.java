@@ -130,7 +130,11 @@ final class PartPoseCapture {
 
     /** Helicopter blades: each blade's angle, unwrapped across the 360 degree seam. */
     private static List<Angles> rotors(AircraftEntity ac, float tickTime) {
-        if (!(ac instanceof HelicopterEntity heli) || !(heli.helicopterSpec() instanceof VehicleSpec info)) {
+        if (!(ac instanceof HelicopterEntity heli)) {
+            return List.of();
+        }
+        VehicleSpec info = heli.helicopterSpec();
+        if (info == null) {
             return List.of();
         }
         Rotor[] rotors = heli.blades().rotors();
@@ -155,7 +159,11 @@ final class PartPoseCapture {
     }
 
     private static PlaneParts planeParts(AircraftEntity ac, float tickTime) {
-        if (!(ac instanceof AbstractPlaneEntity plane) || !(plane.planeSpec() instanceof VehicleSpec info)) {
+        if (!(ac instanceof AbstractPlaneEntity plane)) {
+            return PlaneParts.NONE;
+        }
+        VehicleSpec info = plane.planeSpec();
+        if (info == null) {
             return PlaneParts.NONE;
         }
         boolean wings = info.kindParts().haveWing() && plane.wings().isFitted();

@@ -4,6 +4,7 @@ import com.ivomens.mcheli.core.content.def.hud.HudCommand;
 import com.ivomens.mcheli.core.content.def.hud.HudCommands;
 import com.ivomens.mcheli.core.content.def.hud.HudOp;
 import com.ivomens.mcheli.core.content.def.hud.HudProgram;
+import com.ivomens.mcheli.core.math.Lists;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,7 +29,7 @@ public final class HudEmitter {
             items.add(Map.of(HudCommands.SCHEMA_VERSION, program.formatVersion()));
         }
         if (program.ignoreAutoScale()) {
-            items.add(Map.of(HudCommands.IGNORE_AUTO_SCALE.getFirst(), true));
+            items.add(Map.of(Lists.first(HudCommands.IGNORE_AUTO_SCALE), true));
         }
         items.addAll(commands(program.ops(), program));
         return SchemaEmitter.write(items);

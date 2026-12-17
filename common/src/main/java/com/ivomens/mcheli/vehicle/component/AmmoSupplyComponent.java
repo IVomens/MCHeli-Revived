@@ -87,11 +87,12 @@ public final class AmmoSupplyComponent implements VehicleComponent {
 
     /** The aircraft panel (not the trunk-only view) or the classic screen, open on this aircraft. */
     private static boolean isVehicleInventory(AbstractContainerMenu menu, AircraftEntity aircraft) {
-        return switch (menu) {
-            case AircraftPanelMenu panel -> panel.aircraft == aircraft && !panel.containerOnly;
-            case AircraftMenu classic -> classic.aircraft == aircraft;
-            default -> false;
-        };
+        if (menu instanceof AircraftPanelMenu panel) {
+            return panel.aircraft == aircraft && !panel.containerOnly;
+        } else if (menu instanceof AircraftMenu classic) {
+            return classic.aircraft == aircraft;
+        }
+        return false;
     }
 
     @Override

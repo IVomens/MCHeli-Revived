@@ -39,18 +39,26 @@ public final class BehaviourSettings {
 
     @SuppressWarnings("unchecked")
     private static Tag toTag(Object key, Object value) {
-        return switch (value) {
-            case Boolean flag -> ByteTag.valueOf(flag);
-            case Integer number -> IntTag.valueOf(number);
-            case Long number -> LongTag.valueOf(number);
-            case BigInteger number -> LongTag.valueOf(number.longValue());
-            case Number number -> DoubleTag.valueOf(number.doubleValue());
-            case String text -> StringTag.valueOf(text);
-            case Map<?, ?> map -> toTag((Map<String, Object>) map);
-            case List<?> list -> listTag(key, list);
-            case null -> throw new IllegalArgumentException("setting '" + key + "' has no value");
-            default -> StringTag.valueOf(value.toString());
-        };
+        if (value instanceof Boolean flag) {
+            return ByteTag.valueOf(flag);
+        } else if (value instanceof Integer number) {
+            return IntTag.valueOf(number);
+        } else if (value instanceof Long number) {
+            return LongTag.valueOf(number);
+        } else if (value instanceof BigInteger number) {
+            return LongTag.valueOf(number.longValue());
+        } else if (value instanceof Number number) {
+            return DoubleTag.valueOf(number.doubleValue());
+        } else if (value instanceof String text) {
+            return StringTag.valueOf(text);
+        } else if (value instanceof Map<?, ?> map) {
+            return toTag((Map<String, Object>) map);
+        } else if (value instanceof List<?> list) {
+            return listTag(key, list);
+        } else if (value == null) {
+            throw new IllegalArgumentException("setting '" + key + "' has no value");
+        }
+        return StringTag.valueOf(value.toString());
     }
 
     private static ListTag listTag(Object key, List<?> values) {

@@ -265,6 +265,6 @@ public class HideEntity extends McheliEntity implements SinglePassenger, RappelR
     @Override
     public Entity getRiddenByEntity() {
         List<Entity> passengers = this.getPassengers();
-        return passengers.isEmpty() ? null : passengers.getFirst();
+        return passengers.isEmpty() ? null : passengers.get(0);
     }
 }

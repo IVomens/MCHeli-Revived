@@ -16,8 +16,8 @@ public final class UavConnectHandler implements ServerMessageHandler<UavConnectM
 
     @Override
     public void handle(UavConnectMessage message, ServerPlayer sender) {
-        if (!(StationReach.station(sender, message.stationId()) instanceof UavStationEntity station)
-                || !station.isPaired(message.uavId())) {
+        UavStationEntity station = StationReach.station(sender, message.stationId());
+        if (station == null || !station.isPaired(message.uavId())) {
             return;
         }
         AircraftEntity uav = UAVTracker.locateUAV(sender.level(), message.uavId());

@@ -143,23 +143,24 @@ public final class VehicleMouseControl {
     }
 
     private static boolean isStickMode(@Nullable AircraftEntity ac) {
-        return switch (ac) {
-            case PlaneEntity p -> McheliConfig.controls().stickModePlane();
-            case HelicopterEntity h -> McheliConfig.controls().stickModeHeli();
-            case null, default -> false;
-        };
+        if (ac instanceof PlaneEntity) {
+            return McheliConfig.controls().stickModePlane();
+        } else if (ac instanceof HelicopterEntity) {
+            return McheliConfig.controls().stickModeHeli();
+        }
+        return false;
     }
 
     /** The aircraft the player flies directly or through a UAV station; ground vehicles are not included. */
     @Nullable
     private static AircraftEntity controlledAircraft(Player player) {
-        return switch (player.getVehicle()) {
-            case HelicopterEntity heli -> heli;
-            case PlaneEntity plane -> plane;
-            case ShipEntity ship -> ship;
-            case TankEntity tank -> tank;
-            case IUavStation uav -> uav.getControlled();
-            case null, default -> null;
-        };
+        Entity vehicle = player.getVehicle();
+        if (vehicle instanceof HelicopterEntity || vehicle instanceof PlaneEntity || vehicle instanceof ShipEntity
+                || vehicle instanceof TankEntity) {
+            return (AircraftEntity) vehicle;
+        } else if (vehicle instanceof IUavStation uav) {
+            return uav.getControlled();
+        }
+        return null;
     }
 }

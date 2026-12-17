@@ -4,6 +4,7 @@ import com.ivomens.mcheli.config.JoystickAction;
 import com.ivomens.mcheli.config.JoystickSettings;
 import com.ivomens.mcheli.core.input.AxisCurve;
 import com.ivomens.mcheli.core.input.ThrottleAxis;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.setup.client.config.JoystickDraft.AxisSlot;
 import com.ivomens.mcheli.ui.client.Theme;
 import com.ivomens.mcheli.vehicle.client.input.JoystickSource;
@@ -102,7 +103,7 @@ final class JoystickPreview {
         int end = centre + Math.round(shaped * half);
         graphics.fill(Math.min(centre, end), y + 1, Math.max(centre, end), y + BAR_HEIGHT - 1, this.theme.accent());
         graphics.fill(centre, y, centre + 1, y + BAR_HEIGHT, CENTRE_LINE);
-        int mark = centre + Math.round(Math.clamp(raw, -1.0F, 1.0F) * half);
+        int mark = centre + Math.round(Clamp.clamp(raw, -1.0F, 1.0F) * half);
         graphics.fill(mark, y - 1, mark + 1, y + BAR_HEIGHT + 1, RAW_MARK);
     }
 
@@ -141,7 +142,7 @@ final class JoystickPreview {
         if (roll.bound() && this.draft.device() != null) {
             float reading = this.draft.reading().axis(roll.index());
             float raw = roll.invert() ? -reading : reading;
-            int dx = x + half + Math.round(Math.clamp(raw, -1.0F, 1.0F) * (half - 1));
+            int dx = x + half + Math.round(Clamp.clamp(raw, -1.0F, 1.0F) * (half - 1));
             int dy = y + half - Math.round(curve.shape(raw) * (half - 1));
             graphics.fill(dx - 1, dy - 1, dx + DOT - 1, dy + DOT - 1, RAW_MARK);
         }

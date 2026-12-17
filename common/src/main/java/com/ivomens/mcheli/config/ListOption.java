@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.config;
 
+import com.ivomens.mcheli.core.math.Lists;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -33,7 +35,7 @@ public record ListOption(List<String> keys, List<ListOption.Entry> defaultValue)
 
     @Override
     public String key() {
-        return this.keys.getFirst();
+        return Lists.first(this.keys);
     }
 
     @Override

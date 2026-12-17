@@ -7,6 +7,7 @@ import com.ivomens.mcheli.core.content.def.hud.HudProgram;
 import com.ivomens.mcheli.core.hud.HudTextValue;
 import com.ivomens.mcheli.core.hud.HudVariable;
 import com.ivomens.mcheli.core.hud.expr.Formula;
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.hud.script.HudInstruction.Point;
 import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.util.ModLogger;
@@ -96,28 +97,36 @@ public final class HudScriptCompiler {
 
     private HudInstruction instruction(HudOp op) {
         int line = op.line();
-        return switch (op) {
-            case HudOp.Exit exit -> new HudInstruction.Exit(line);
-            case HudOp.Call call -> new HudInstruction.Call(line, call.hud());
-            case HudOp.Color color -> new HudInstruction.SetColor(line, color(color));
-            case HudOp.DrawString text -> text(text);
-            case HudOp.DrawRect rect -> new HudInstruction.FillRect(line, point(op, rect.position()),
-                    point(op, rect.size()));
-            case HudOp.DrawLine drawn -> drawn.striped()
+        if (op instanceof HudOp.Exit) {
+            return new HudInstruction.Exit(line);
+        } else if (op instanceof HudOp.Call call) {
+            return new HudInstruction.Call(line, call.hud());
+        } else if (op instanceof HudOp.Color color) {
+            return new HudInstruction.SetColor(line, color(color));
+        } else if (op instanceof HudOp.DrawString text) {
+            return text(text);
+        } else if (op instanceof HudOp.DrawRect rect) {
+            return new HudInstruction.FillRect(line, point(op, rect.position()), point(op, rect.size()));
+        } else if (op instanceof HudOp.DrawLine drawn) {
+            return drawn.striped()
                     ? new HudInstruction.DrawDashedLines(line, formula(op, drawn.pattern()),
                     formula(op, drawn.factor()), points(op, drawn.points()))
                     : new HudInstruction.DrawLine(line, points(op, drawn.points()));
-            case HudOp.DrawTexture texture -> new HudInstruction.DrawTexture(line, texture.texture(),
+        } else if (op instanceof HudOp.DrawTexture texture) {
+            return new HudInstruction.DrawTexture(line, texture.texture(),
                     textureLocation(texture), point(op, texture.position()), point(op, texture.size()),
                     point(op, texture.uvPosition()), point(op, texture.uvSize()), formula(op, texture.rotation()));
-            case HudOp.DrawRadar radar -> new HudInstruction.DrawRadar(line, radar.entityRadar(),
+        } else if (op instanceof HudOp.DrawRadar radar) {
+            return new HudInstruction.DrawRadar(line, radar.entityRadar(),
                     point(op, radar.position()), point(op, radar.size()), formula(op, radar.rotation()));
-            case HudOp.DrawGraduation scale -> new HudInstruction.DrawGraduation(line, scale.type(),
+        } else if (op instanceof HudOp.DrawGraduation scale) {
+            return new HudInstruction.DrawGraduation(line, scale.type(),
                     point(op, scale.position()), formula(op, scale.rotation()), formula(op, scale.roll()));
-            case HudOp.CameraRotation camera -> new HudInstruction.DrawCameraIndicator(line,
-                    point(op, camera.position()));
-            case HudOp.If block -> throw new IllegalArgumentException("an If block is lowered, not compiled");
-        };
+        } else if (op instanceof HudOp.CameraRotation camera) {
+            return new HudInstruction.DrawCameraIndicator(line, point(op, camera.position()));
+        }
+        // HudOp.If
+        throw new IllegalArgumentException("an If block is lowered, not compiled");
     }
 
     /**
@@ -127,7 +136,7 @@ public final class HudScriptCompiler {
     private Formula color(HudOp.Color color) {
         List<String> argb = color.argb();
         if (argb.size() == 1) {
-            return formula(color, argb.getFirst());
+            return formula(color, Lists.first(argb));
         }
         String combined = "((" + Formula.normalise(argb.get(0)) + ")<<24)|((" + Formula.normalise(argb.get(1))
                 + ")<<16)|((" + Formula.normalise(argb.get(2)) + ")<<8)|((" + Formula.normalise(argb.get(3))

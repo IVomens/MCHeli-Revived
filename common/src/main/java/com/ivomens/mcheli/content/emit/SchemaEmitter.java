@@ -64,12 +64,11 @@ public final class SchemaEmitter {
     private static <S> Map<String, Object> writeSection(Section<?, S> section, S value, Values unwritten) {
         Map<String, Object> map = new LinkedHashMap<>();
         for (Member<S> member : section.members()) {
-            switch (member) {
-                case Field<S, ?> field -> writeField(field, value, unwritten, map);
-                case Section<S, ?> child -> writeChild(child, value, unwritten, map);
-                case KeyAlias<S> alias -> {
-                    // only the setting's own key is written
-                }
+            // a KeyAlias is not written: only the setting's own key is
+            if (member instanceof Field<S, ?> field) {
+                writeField(field, value, unwritten, map);
+            } else if (member instanceof Section<S, ?> child) {
+                writeChild(child, value, unwritten, map);
             }
         }
         return map;
@@ -118,11 +117,10 @@ public final class SchemaEmitter {
     /** Whether the section says anything a file without it would not. */
     private static <S> boolean differsFromDefaults(Section<?, S> section, S value, String name) {
         for (Member<S> member : section.members()) {
-            boolean differs = switch (member) {
-                case Field<S, ?> field -> field.isAlwaysWritten() || !isDefault(field, value, name);
-                case Section<S, ?> child -> childDiffers(child, value, name);
-                case KeyAlias<S> alias -> false;
-            };
+            // a KeyAlias says nothing of its own
+            boolean differs = member instanceof Field<S, ?> field
+                    ? field.isAlwaysWritten() || !isDefault(field, value, name)
+                    : member instanceof Section<S, ?> child && childDiffers(child, value, name);
             if (differs) {
                 return true;
             }
@@ -143,11 +141,15 @@ public final class SchemaEmitter {
         if (value == null || !field.isAlwaysWritten() && Objects.equals(value, unwritten.get(field))) {
             return;
         }
-        Object written = switch (field.codec()) {
-            case EntryList.Many<?> entries -> writeEntries(entries.schema(), (List<?>) value, unwritten);
-            case EntryList.One<?> entry -> writeEntry(entry.schema(), value, unwritten.entry(0));
-            default -> field.codec().toYaml(value);
-        };
+        var codec = field.codec();
+        Object written;
+        if (codec instanceof EntryList.Many<?> entries) {
+            written = writeEntries(entries.schema(), (List<?>) value, unwritten);
+        } else if (codec instanceof EntryList.One<?> entry) {
+            written = writeEntry(entry.schema(), value, unwritten.entry(0));
+        } else {
+            written = codec.toYaml(value);
+        }
         if (written != null) {
             map.put(field.key(), written);
         }

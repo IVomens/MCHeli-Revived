@@ -6,6 +6,7 @@ import com.ivomens.mcheli.content.def.vehicle.Parts.WeaponChild;
 import com.ivomens.mcheli.core.content.schema.ContentValueException;
 import com.ivomens.mcheli.core.content.schema.Schema;
 import com.ivomens.mcheli.core.content.schema.TxtTuple;
+import com.ivomens.mcheli.core.math.Lists;
 import net.minecraft.world.phys.Vec3;
 
 import static com.ivomens.mcheli.content.def.vehicle.ComponentsSchema.LANDING_GEAR;
@@ -68,7 +69,7 @@ final class GearTxtRules {
                 .txtRule("addpartrotweapon", ROTARY_WEAPON.appendingTo(WEAPONS))
                 .txtRule("addpartturretrotweapon", TURRET_ROTARY_WEAPON.appendingTo(WEAPONS))
                 .txtRule("addpartweaponchild", (values, text, context) -> {
-                    int index = values.get(WEAPONS).isEmpty() ? 0 : values.get(WEAPONS).getLast().children().size();
+                    int index = values.get(WEAPONS).isEmpty() ? 0 : Lists.last(values.get(WEAPONS)).children().size();
                     WEAPON_CHILD.read(text, values, index, context).ifPresent(child ->
                             values.updateLast(WEAPONS, weapon -> weapon.withChild(child)));
                 });

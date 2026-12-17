@@ -80,12 +80,14 @@ final class TrajectoryColumns {
     }
 
     private static String rotor(AircraftEntity vehicle) {
-        return switch (vehicle) {
-            case HelicopterEntity heli -> d(heli.blades().angle());
-            case AbstractPlaneEntity plane -> f(plane.propeller().angle());
-            case TankEntity tank -> f(tank.propeller().angle());
-            default -> "";
-        };
+        if (vehicle instanceof HelicopterEntity heli) {
+            return d(heli.blades().angle());
+        } else if (vehicle instanceof AbstractPlaneEntity plane) {
+            return f(plane.propeller().angle());
+        } else if (vehicle instanceof TankEntity tank) {
+            return f(tank.propeller().angle());
+        }
+        return "";
     }
 
     private static String d(double value) {

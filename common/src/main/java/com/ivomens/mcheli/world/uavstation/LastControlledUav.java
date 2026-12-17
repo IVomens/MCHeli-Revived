@@ -67,7 +67,7 @@ final class LastControlledUav {
 
     /** Forgets a UAV that was removed. */
     void dropRemoved() {
-        if (this.aircraft instanceof AircraftEntity ac && ac.isRemoved()) {
+        if (this.aircraft != null && this.aircraft.isRemoved()) {
             this.aircraft = null;
         }
     }
@@ -92,7 +92,7 @@ final class LastControlledUav {
         List<AircraftEntity> found = this.station.level().getEntitiesOfClass(AircraftEntity.class,
                 this.station.getBoundingBox().inflate(range, range, range), ac -> guid.equals(ac.identity().uniqueId()));
         if (!found.isEmpty()) {
-            AircraftEntity ac = found.getFirst();
+            AircraftEntity ac = found.get(0);
             this.aircraft = ac;
             this.setEntityId(EntityIds.of(ac));
             this.loadedGuid = "";
@@ -100,9 +100,8 @@ final class LastControlledUav {
     }
 
     void save(CompoundTag nbt) {
-        String guid = this.aircraft instanceof AircraftEntity ac && !ac.isRemoved()
-                ? ac.identity().uniqueId()
-                : this.loadedGuid;
+        AircraftEntity ac = this.aircraft;
+        String guid = ac != null && !ac.isRemoved() ? ac.identity().uniqueId() : this.loadedGuid;
         nbt.putString("LastCtrlAc", guid);
     }
 

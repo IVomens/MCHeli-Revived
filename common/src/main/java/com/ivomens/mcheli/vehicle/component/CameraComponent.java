@@ -7,6 +7,7 @@ import com.ivomens.mcheli.aircraft.VehicleParts;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.combat.weapon.MissileCamera;
 import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.platform.LocalClient;
 import com.ivomens.mcheli.util.EntityIds;
 import com.ivomens.mcheli.util.math.Rotations;
@@ -113,7 +114,7 @@ public final class CameraComponent implements VehicleComponent, MissileCamera {
         if (seatId > 0 && seatId < seatInfos.length && seatInfos[seatId].invCamPos) {
             return seatInfos[seatId].getCamPos();
         }
-        return info.crew().cameraPositions().getFirst();
+        return Lists.first(info.crew().cameraPositions());
     }
 
     public int zoomMax() {

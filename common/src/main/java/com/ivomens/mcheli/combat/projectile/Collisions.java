@@ -212,15 +212,16 @@ public final class Collisions {
      */
     public static boolean canHit(ProjectileEntity projectile, @Nullable Entity entity) {
         if (entity == null || !entity.isPickable()) return false;
-        boolean excludedType = switch (entity) {
-            case TowChain ignored -> true;
-            case VehicleSeat ignored -> true;
-            case VehicleHitBox ignored -> true;
-            case ProjectileEntity other -> projectile.level().isClientSide
+        boolean excludedType;
+        if (entity instanceof TowChain || entity instanceof VehicleSeat || entity instanceof VehicleHitBox) {
+            excludedType = true;
+        } else if (entity instanceof ProjectileEntity other) {
+            excludedType = projectile.level().isClientSide
                     || sameEntity(other.platform(), projectile.platform())
                     || sameEntity(other.shooter(), projectile.shooter());
-            default -> false;
-        };
+        } else {
+            excludedType = false;
+        }
         if (excludedType) return false;
         if (sameEntity(entity, projectile.shooter())) return false;
         if (projectile.platform() instanceof Vehicle vehicle

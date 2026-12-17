@@ -4,6 +4,7 @@ import com.ivomens.mcheli.core.guidance.LockCone;
 import com.ivomens.mcheli.core.guidance.Pursuit;
 import com.ivomens.mcheli.core.guidance.Seeker;
 import com.ivomens.mcheli.core.math.Degrees;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
@@ -355,7 +356,7 @@ class LegacyBallisticsEquivalenceTest {
             return false;
         }
         float cos = shooterVelocity.dot(targetVelocity) / (shooterVelocity.length() * targetVelocity.length());
-        float crossing = (float) Math.acos(Math.clamp(cos, -1f, 1f));
+        float crossing = (float) Math.acos(Clamp.clamp(cos, -1f, 1f));
         if (crossing > Math.PI / 2) crossing = (float) (Math.PI - crossing);
         return Math.toDegrees(crossing) > notchAngle;
     }

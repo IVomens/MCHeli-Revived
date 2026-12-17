@@ -30,7 +30,9 @@ public final class ReportCollector implements AutoCloseable {
 
     private final String title;
     private final Thread thread = Thread.currentThread();
-    private final long threadId = this.thread.threadId();
+    /** The id log events carry; {@code getId()} is what Java 21 calls {@code threadId()}, and Java 17 has only it. */
+    @SuppressWarnings("deprecation")
+    private final long threadId = this.thread.getId();
     private final List<Diagnostic> diagnostics = new ArrayList<>();
     private final List<FileOverride> overrides = new ArrayList<>();
     private final List<ContentReport.Pack> packs = new ArrayList<>();

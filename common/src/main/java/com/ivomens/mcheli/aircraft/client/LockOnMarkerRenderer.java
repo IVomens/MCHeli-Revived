@@ -9,6 +9,7 @@ import com.ivomens.mcheli.combat.guidance.LockOnSeeker;
 import com.ivomens.mcheli.combat.weapon.WeaponGroup;
 import com.ivomens.mcheli.client.overlay.HudOverlay;
 import com.ivomens.mcheli.combat.weapon.WeaponSpec;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.util.EntityIds;
 import com.ivomens.mcheli.vehicle.uav.IUavStation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -122,12 +123,15 @@ public final class LockOnMarkerRenderer {
     }
 
     private static AircraftEntity controlledAircraft(Player player) {
-        return switch (player.getVehicle()) {
-            case AircraftEntity aircraft -> aircraft;
-            case SeatEntity seat -> seat.getParent();
-            case IUavStation station -> station.getControlled();
-            case null, default -> null;
-        };
+        Entity vehicle = player.getVehicle();
+        if (vehicle instanceof AircraftEntity aircraft) {
+            return aircraft;
+        } else if (vehicle instanceof SeatEntity seat) {
+            return seat.getParent();
+        } else if (vehicle instanceof IUavStation station) {
+            return station.getControlled();
+        }
+        return null;
     }
 
     private static boolean hasLineOfSight(Minecraft mc, Player player, Entity target) {
@@ -157,7 +161,7 @@ public final class LockOnMarkerRenderer {
                 || target instanceof ChaffEntity;
         float nearSize = extent * (airborneTarget ? 40.0F : 20.0F);
         float growth = (float) ((distance - NEAR_DISTANCE) / GROWTH_DISTANCE);
-        return Math.clamp(nearSize + growth * (MAX_BOX_SIZE - nearSize), nearSize, MAX_BOX_SIZE);
+        return Clamp.clamp(nearSize + growth * (MAX_BOX_SIZE - nearSize), nearSize, MAX_BOX_SIZE);
     }
 
     private static void renderBox(float size, boolean locked, float alpha) {
@@ -178,7 +182,7 @@ public final class LockOnMarkerRenderer {
                                     double distance) {
         LegacyGL.pushMatrix();
         LegacyGL.translate(0.0F, boxSize * 2.0F + 1.0F, 0.0F);
-        float fontSize = Math.clamp(5.0F + (float) ((distance - NEAR_DISTANCE) / GROWTH_DISTANCE) * 35.0F, 5.0F, 40.0F);
+        float fontSize = Clamp.clamp(5.0F + (float) ((distance - NEAR_DISTANCE) / GROWTH_DISTANCE) * 35.0F, 5.0F, 40.0F);
         LegacyGL.scale(fontSize, fontSize, fontSize);
 
         String range = String.valueOf((int) distance);

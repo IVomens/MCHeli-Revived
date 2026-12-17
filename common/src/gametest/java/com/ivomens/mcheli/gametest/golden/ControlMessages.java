@@ -39,24 +39,22 @@ final class ControlMessages {
     }
 
     static void deliver(AircraftEntity vehicle, PilotInput input, ServerPlayer pilot) {
-        switch (vehicle) {
-            case HelicopterEntity heli -> {
-                VehicleControlInputBuilder data = vehicleData(vehicle, input);
-                HelicopterControlMessage message = new HelicopterControlMessage(data.build(), data.buildExtras());
-                new HelicopterControlHandler().handle(message, pilot);
-            }
-            case ShipEntity ship ->
-                    new ShipControlHandler().handle(new ShipControlMessage(input(vehicle, input)), pilot);
-            case PlaneEntity plane ->
-                    new PlaneControlHandler().handle(new PlaneControlMessage(input(vehicle, input)), pilot);
-            case TankEntity tank ->
-                    new TankControlHandler().handle(new TankControlMessage(input(vehicle, input)), pilot);
-            case GroundVehicleEntity ground -> {
-                VehicleControlInputBuilder data = vehicleData(vehicle, input);
-                GroundVehicleControlMessage message = new GroundVehicleControlMessage(data.build(), data.buildExtras());
-                new GroundVehicleControlHandler().handle(message, pilot);
-            }
-            default -> throw new IllegalArgumentException("no control message for " + vehicle);
+        if (vehicle instanceof HelicopterEntity) {
+            VehicleControlInputBuilder data = vehicleData(vehicle, input);
+            HelicopterControlMessage message = new HelicopterControlMessage(data.build(), data.buildExtras());
+            new HelicopterControlHandler().handle(message, pilot);
+        } else if (vehicle instanceof ShipEntity) {
+            new ShipControlHandler().handle(new ShipControlMessage(input(vehicle, input)), pilot);
+        } else if (vehicle instanceof PlaneEntity) {
+            new PlaneControlHandler().handle(new PlaneControlMessage(input(vehicle, input)), pilot);
+        } else if (vehicle instanceof TankEntity) {
+            new TankControlHandler().handle(new TankControlMessage(input(vehicle, input)), pilot);
+        } else if (vehicle instanceof GroundVehicleEntity) {
+            VehicleControlInputBuilder data = vehicleData(vehicle, input);
+            GroundVehicleControlMessage message = new GroundVehicleControlMessage(data.build(), data.buildExtras());
+            new GroundVehicleControlHandler().handle(message, pilot);
+        } else {
+            throw new IllegalArgumentException("no control message for " + vehicle);
         }
     }
 

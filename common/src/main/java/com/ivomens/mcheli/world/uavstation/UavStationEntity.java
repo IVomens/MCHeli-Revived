@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.FriendlyFire;
 import com.ivomens.mcheli.combat.damage.DamageScaling;
 import com.ivomens.mcheli.config.McheliConfig;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.entity.InventoryEntity;
 import com.ivomens.mcheli.entity.SinglePassenger;
 import com.ivomens.mcheli.sound.ModSounds;
@@ -249,8 +250,8 @@ public class UavStationEntity extends InventoryEntity
     public boolean unpairUav(UUID uav) {
         boolean removed = this.pairings.remove(uav);
         // if the dropped UAV is the one currently controlled, sever the live link too
-        if (removed && this.getControlled() instanceof AircraftEntity ac && ac.getUUID().equals(uav)) {
-            ac.uavLink().link(null);
+        if (removed && this.getControlled() != null && this.getControlled().getUUID().equals(uav)) {
+            this.getControlled().uavLink().link(null);
             this.setControlled(null);
         }
         return removed;
@@ -336,7 +337,7 @@ public class UavStationEntity extends InventoryEntity
 
         this.prevCoverRotation = this.coverRotation;
         float delta = this.isOpen() ? 0.1F : -0.1F;
-        this.coverRotation = Math.clamp(this.coverRotation + delta, 0.0F, 1.0F);
+        this.coverRotation = Clamp.clamp(this.coverRotation + delta, 0.0F, 1.0F);
 
         Entity currentRider = this.getRiddenByEntity();
         if (currentRider == null) {
@@ -355,7 +356,7 @@ public class UavStationEntity extends InventoryEntity
         // stops the camera from snapping back to the operator while it is re-streamed. The operator
         // is released along with the link: cutting the link alone would leave them seated with a
         // frozen camera feed and no way out (control packets resolve no aircraft any more).
-        if (!this.level().isClientSide && this.getControlled() instanceof AircraftEntity ac && ac.isRemoved()) {
+        if (!this.level().isClientSide && this.getControlled() != null && this.getControlled().isRemoved()) {
             UavControl.disconnect(this);
         }
 
@@ -535,6 +536,6 @@ public class UavStationEntity extends InventoryEntity
     @Override
     public Entity getRiddenByEntity() {
         List<Entity> passengers = this.getPassengers();
-        return passengers.isEmpty() ? null : passengers.getFirst();
+        return passengers.isEmpty() ? null : passengers.get(0);
     }
 }

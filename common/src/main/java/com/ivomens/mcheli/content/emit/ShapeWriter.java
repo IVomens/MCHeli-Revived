@@ -13,32 +13,36 @@ final class ShapeWriter {
     }
 
     static JsonObject write(ValueShape shape) {
-        return switch (shape) {
-            case ValueShape.Anything anything -> new JsonObject();
-            case ValueShape.Flag flag -> type("boolean");
-            case ValueShape.Number number -> number(number);
-            case ValueShape.Text text -> text(text);
-            case ValueShape.Words words -> words(words);
-            case ValueShape.ListOf list -> list(list);
-            case ValueShape.MapOf map -> {
-                JsonObject object = type("object");
-                object.add("additionalProperties", write(map.values()));
-                yield object;
-            }
-            case ValueShape.Keys keys -> keys(keys);
-            case ValueShape.Either either -> {
-                JsonObject object = new JsonObject();
-                JsonArray options = new JsonArray();
-                either.options().forEach(option -> options.add(write(option)));
-                object.add("anyOf", options);
-                yield object;
-            }
-            case ValueShape.Noted noted -> {
-                JsonObject object = write(noted.shape());
-                JsonSchemaEmitter.describe(object, noted.note());
-                yield object;
-            }
-        };
+        if (shape instanceof ValueShape.Anything) {
+            return new JsonObject();
+        } else if (shape instanceof ValueShape.Flag) {
+            return type("boolean");
+        } else if (shape instanceof ValueShape.Number number) {
+            return number(number);
+        } else if (shape instanceof ValueShape.Text text) {
+            return text(text);
+        } else if (shape instanceof ValueShape.Words words) {
+            return words(words);
+        } else if (shape instanceof ValueShape.ListOf list) {
+            return list(list);
+        } else if (shape instanceof ValueShape.MapOf map) {
+            JsonObject object = type("object");
+            object.add("additionalProperties", write(map.values()));
+            return object;
+        } else if (shape instanceof ValueShape.Keys keys) {
+            return keys(keys);
+        } else if (shape instanceof ValueShape.Either either) {
+            JsonObject object = new JsonObject();
+            JsonArray options = new JsonArray();
+            either.options().forEach(option -> options.add(write(option)));
+            object.add("anyOf", options);
+            return object;
+        } else if (shape instanceof ValueShape.Noted noted) {
+            JsonObject object = write(noted.shape());
+            JsonSchemaEmitter.describe(object, noted.note());
+            return object;
+        }
+        throw new IllegalArgumentException("unknown value shape: " + shape);
     }
 
     /** A whole number as an integer, so ranges read {@code 1} rather than {@code 1.0}. */

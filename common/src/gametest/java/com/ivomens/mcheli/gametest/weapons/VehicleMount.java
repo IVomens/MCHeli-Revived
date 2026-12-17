@@ -126,15 +126,19 @@ final class VehicleMount implements Mount {
     /** Hands the input to the server handler of the vehicle's type, as its client would send it. */
     private void deliver(VehicleControlInputBuilder data) {
         ControlInput input = data.build();
-        switch (this.vehicle) {
-            case HelicopterEntity heli -> new HelicopterControlHandler().handle(
-                    new HelicopterControlMessage(input, data.buildExtras()), this.pilot);
-            case ShipEntity ship -> new ShipControlHandler().handle(new ShipControlMessage(input), this.pilot);
-            case PlaneEntity plane -> new PlaneControlHandler().handle(new PlaneControlMessage(input), this.pilot);
-            case TankEntity tank -> new TankControlHandler().handle(new TankControlMessage(input), this.pilot);
-            case GroundVehicleEntity ground -> new GroundVehicleControlHandler().handle(
-                    new GroundVehicleControlMessage(input, data.buildExtras()), this.pilot);
-            default -> throw new IllegalArgumentException("no control message for " + this.vehicle);
+        if (this.vehicle instanceof HelicopterEntity) {
+            new HelicopterControlHandler().handle(new HelicopterControlMessage(input, data.buildExtras()), this.pilot);
+        } else if (this.vehicle instanceof ShipEntity) {
+            new ShipControlHandler().handle(new ShipControlMessage(input), this.pilot);
+        } else if (this.vehicle instanceof PlaneEntity) {
+            new PlaneControlHandler().handle(new PlaneControlMessage(input), this.pilot);
+        } else if (this.vehicle instanceof TankEntity) {
+            new TankControlHandler().handle(new TankControlMessage(input), this.pilot);
+        } else if (this.vehicle instanceof GroundVehicleEntity) {
+            new GroundVehicleControlHandler().handle(new GroundVehicleControlMessage(input, data.buildExtras()),
+                    this.pilot);
+        } else {
+            throw new IllegalArgumentException("no control message for " + this.vehicle);
         }
     }
 

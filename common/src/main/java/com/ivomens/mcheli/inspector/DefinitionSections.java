@@ -88,12 +88,11 @@ public final class DefinitionSections {
 
         private <S> void members(SectionWriter out, String path, Section<?, S> section, S value) {
             for (Member<S> member : section.members()) {
-                switch (member) {
-                    case Field<S, ?> field -> field(out, path, field, value);
-                    case Section<S, ?> child -> nested(out, path, child, value);
-                    case KeyAlias<S> alias -> {
-                        // the setting is listed under its own key
-                    }
+                // a KeyAlias's setting is listed under its own key
+                if (member instanceof Field<S, ?> field) {
+                    field(out, path, field, value);
+                } else if (member instanceof Section<S, ?> child) {
+                    nested(out, path, child, value);
                 }
             }
         }

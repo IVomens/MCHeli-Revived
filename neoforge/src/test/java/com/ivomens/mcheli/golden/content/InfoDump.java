@@ -187,35 +187,57 @@ public final class InfoDump {
 
     /** A stable one-line form for value types, or null for objects that need walking. */
     private static String simpleValue(Object value) {
-        return switch (value) {
-            case String s -> quote(s);
-            case Float f -> Float.toString(f);
-            case Double d -> Double.toString(d);
-            case Number n -> n.toString();
-            case Boolean b -> b.toString();
-            case Character c -> quote(c.toString());
-            case Enum<?> e -> LEGACY_ENUM_NAMES.getOrDefault(e.getDeclaringClass().getSimpleName(),
+        if (value instanceof String s) {
+            return quote(s);
+        } else if (value instanceof Float f) {
+            return Float.toString(f);
+        } else if (value instanceof Double d) {
+            return Double.toString(d);
+        } else if (value instanceof Number n) {
+            return n.toString();
+        } else if (value instanceof Boolean b) {
+            return b.toString();
+        } else if (value instanceof Character c) {
+            return quote(c.toString());
+        } else if (value instanceof Enum<?> e) {
+            return LEGACY_ENUM_NAMES.getOrDefault(e.getDeclaringClass().getSimpleName(),
                     e.getDeclaringClass().getSimpleName()) + "." + e.name();
-            case LegacyObject.Text text -> text.text();
-            case Class<?> c -> "class " + c.getName();
-            case ResourceLocation location -> location.toString();
-            case ResourceKey<?> key -> key.location().toString();
-            case Holder<?> holder -> holder.unwrapKey().map(key -> key.location().toString()).orElse("<direct holder>");
-            case SoundEvent sound -> "sound " + sound.getLocation();
-            case Item item -> "item " + BuiltInRegistries.ITEM.getKey(item);
-            case Block block -> "block " + BuiltInRegistries.BLOCK.getKey(block);
-            case MobEffectInstance effect -> effect.toString();
-            case Vec3 v -> "(" + v.x + ", " + v.y + ", " + v.z + ")";
-            case Vec2 v -> "(" + v.x + ", " + v.y + ")";
-            case Vec3i v -> "(" + v.getX() + ", " + v.getY() + ", " + v.getZ() + ")";
-            case Vector3f v -> "(" + v.x + ", " + v.y + ", " + v.z + ")";
-            case ItemStack stack -> stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem())
+        } else if (value instanceof LegacyObject.Text text) {
+            return text.text();
+        } else if (value instanceof Class<?> c) {
+            return "class " + c.getName();
+        } else if (value instanceof ResourceLocation location) {
+            return location.toString();
+        } else if (value instanceof ResourceKey<?> key) {
+            return key.location().toString();
+        } else if (value instanceof Holder<?> holder) {
+            return holder.unwrapKey().map(key -> key.location().toString()).orElse("<direct holder>");
+        } else if (value instanceof SoundEvent sound) {
+            return "sound " + sound.getLocation();
+        } else if (value instanceof Item item) {
+            return "item " + BuiltInRegistries.ITEM.getKey(item);
+        } else if (value instanceof Block block) {
+            return "block " + BuiltInRegistries.BLOCK.getKey(block);
+        } else if (value instanceof MobEffectInstance effect) {
+            return effect.toString();
+        } else if (value instanceof Vec3 v) {
+            return "(" + v.x + ", " + v.y + ", " + v.z + ")";
+        } else if (value instanceof Vec2 v) {
+            return "(" + v.x + ", " + v.y + ")";
+        } else if (value instanceof Vec3i v) {
+            return "(" + v.getX() + ", " + v.getY() + ", " + v.getZ() + ")";
+        } else if (value instanceof Vector3f v) {
+            return "(" + v.x + ", " + v.y + ", " + v.z + ")";
+        } else if (value instanceof ItemStack stack) {
+            return stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem())
                     + (stack.getComponentsPatch().isEmpty() ? "" : " " + stack.getComponentsPatch());
-            case Quaternionf q -> "(" + q.x + ", " + q.y + ", " + q.z + ", " + q.w + ")";
-            case AABB box -> "[" + box.minX + ", " + box.minY + ", " + box.minZ + " -> "
+        } else if (value instanceof Quaternionf q) {
+            return "(" + q.x + ", " + q.y + ", " + q.z + ", " + q.w + ")";
+        } else if (value instanceof AABB box) {
+            return "[" + box.minX + ", " + box.minY + ", " + box.minZ + " -> "
                     + box.maxX + ", " + box.maxY + ", " + box.maxZ + "]";
-            default -> null;
-        };
+        }
+        return null;
     }
 
     private static Object simpleOrClass(Object value) {

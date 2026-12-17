@@ -4,6 +4,7 @@ import com.ivomens.mcheli.api.client.HudWidgetContext;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.client.overlay.HudCanvas;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.hud.client.modern.HologramPen;
 import com.ivomens.mcheli.hud.client.modern.ModernHud;
 import net.minecraft.world.entity.player.Player;
@@ -133,7 +134,7 @@ final class WidgetFrame implements HudWidgetContext {
 
     @Override
     public int withAlpha(int argb, float alpha) {
-        return HologramPen.withAlpha(argb, Math.clamp(alpha, 0F, 1F));
+        return HologramPen.withAlpha(argb, Clamp.clamp(alpha, 0F, 1F));
     }
 
     @Override

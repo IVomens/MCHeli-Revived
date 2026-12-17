@@ -161,12 +161,11 @@ public final class Schema<D extends ContentDefinition> {
 
         private <S> void collectFields(Section<?, S> section) {
             for (Member<S> member : section.members()) {
-                switch (member) {
-                    case Field<S, ?> field -> this.fields.add(field);
-                    case Section<S, ?> child -> collectFields(child);
-                    case KeyAlias<S> alias -> {
-                        // the target is collected where it is declared
-                    }
+                // a KeyAlias's target is collected where it is declared
+                if (member instanceof Field<S, ?> field) {
+                    this.fields.add(field);
+                } else if (member instanceof Section<S, ?> child) {
+                    collectFields(child);
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.ivomens.mcheli.core.sim.assist;
 
 import com.ivomens.mcheli.core.sim.control.AttitudeInput;
 import com.ivomens.mcheli.core.sim.math.Attitude;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 
 /**
  * The helicopter assist's auto-level: while the pilot leaves the stick centred, it moves the stick to
@@ -41,6 +42,6 @@ public record AutoLevel(float gain, float centred, float limit) {
     }
 
     private float clamp(float value) {
-        return Math.clamp(value, -this.limit, this.limit);
+        return Clamp.clamp(value, -this.limit, this.limit);
     }
 }

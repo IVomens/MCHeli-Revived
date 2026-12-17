@@ -81,12 +81,14 @@ final class LockCommand {
             return aircraft;
         }
         Entity looked = AircraftPicking.lookedAt(player);
-        return switch (looked) {
-            case AircraftEntity aircraft -> aircraft;
-            case SeatEntity seat -> seat.getParent();
-            case HitBoxEntity hitBox -> hitBox.owner();
-            case null, default -> null;
-        };
+        if (looked instanceof AircraftEntity aircraft) {
+            return aircraft;
+        } else if (looked instanceof SeatEntity seat) {
+            return seat.getParent();
+        } else if (looked instanceof HitBoxEntity hitBox) {
+            return hitBox.owner();
+        }
+        return null;
     }
 
     private static CommandSyntaxException failure(String key, Object... args) {

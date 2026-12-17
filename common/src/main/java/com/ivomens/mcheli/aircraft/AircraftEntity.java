@@ -234,7 +234,7 @@ public abstract class AircraftEntity extends VehicleEntity implements ArmedVehic
             return this.components.uavLink().station().getOperator();
         }
         List<Entity> passengers = this.getPassengers();
-        return passengers.isEmpty() ? null : passengers.getFirst();
+        return passengers.isEmpty() ? null : passengers.get(0);
     }
 
     public boolean isPilot(Entity player) {

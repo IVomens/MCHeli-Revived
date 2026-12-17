@@ -34,7 +34,7 @@ public final class GunRoundFuze implements Guidance {
         if (nearby.isEmpty()) {
             return;
         }
-        Entity entity = nearby.getFirst();
+        Entity entity = nearby.get(0);
         round.setPos((entity.getX() + round.getX()) / 2.0, (entity.getY() + round.getY()) / 2.0,
                 (entity.getZ() + round.getZ()) / 2.0);
         round.impact(new BlockHitResult(entity.position(), Direction.DOWN,

@@ -199,7 +199,7 @@ class ComponentRulesTest {
         return component.getMethods().stream()
                 .filter(method -> List.of("serverTick", "clientTick").contains(method.getName()))
                 .anyMatch(method -> method.getRawParameterTypes().size() == 1
-                        && method.getRawParameterTypes().getFirst().getName().equals(ComponentGraph.TICK_CONTEXT));
+                        && method.getRawParameterTypes().get(0).getName().equals(ComponentGraph.TICK_CONTEXT));
     }
 
     private static JavaClass outermost(JavaClass type) {

@@ -20,13 +20,18 @@ final class HudFrames {
         values.forEach((name, value) -> {
             HudVariable variable = HudVariable.named(name)
                     .orElseThrow(() -> new IllegalArgumentException("no HUD variable " + name));
-            switch (value) {
-                case Integer i -> frame.set(variable, (long) i);
-                case Long l -> frame.set(variable, (long) l);
-                case Float f -> frame.set(variable, (double) f);
-                case Double d -> frame.set(variable, (double) d);
-                case Boolean b -> frame.set(variable, (boolean) b);
-                default -> throw new IllegalArgumentException(name + " has a value of no variable type: " + value);
+            if (value instanceof Integer i) {
+                frame.set(variable, (long) i);
+            } else if (value instanceof Long l) {
+                frame.set(variable, (long) l);
+            } else if (value instanceof Float f) {
+                frame.set(variable, (double) f);
+            } else if (value instanceof Double d) {
+                frame.set(variable, (double) d);
+            } else if (value instanceof Boolean b) {
+                frame.set(variable, (boolean) b);
+            } else {
+                throw new IllegalArgumentException(name + " has a value of no variable type: " + value);
             }
         });
         return frame;

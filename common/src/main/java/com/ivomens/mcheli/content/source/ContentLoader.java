@@ -113,8 +113,8 @@ public abstract class ContentLoader {
             lines = reader.lines().collect(Collectors.toList());
         }
         // Windows editors start UTF-8 files with a byte order mark; it is not part of the first key
-        if (!lines.isEmpty() && lines.getFirst().startsWith(BYTE_ORDER_MARK)) {
-            lines.set(0, lines.getFirst().substring(BYTE_ORDER_MARK.length()));
+        if (!lines.isEmpty() && lines.get(0).startsWith(BYTE_ORDER_MARK)) {
+            lines.set(0, lines.get(0).substring(BYTE_ORDER_MARK.length()));
         }
         return new PackFile(filepath, this.domain, type, lines, reload);
     }

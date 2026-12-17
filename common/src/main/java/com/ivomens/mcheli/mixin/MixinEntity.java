@@ -97,11 +97,12 @@ public abstract class MixinEntity {
         if (self.level().isClientSide) {
             return null;
         }
-        return switch (self) {
-            case Vehicle vehicle -> vehicle;
-            case VehicleSeat seat -> seat.getParent();
-            default -> null;
-        };
+        if (self instanceof Vehicle vehicle) {
+            return vehicle;
+        } else if (self instanceof VehicleSeat seat) {
+            return seat.getParent();
+        }
+        return null;
     }
 
     @Inject(method = "setPosRaw", at = @At("TAIL"))

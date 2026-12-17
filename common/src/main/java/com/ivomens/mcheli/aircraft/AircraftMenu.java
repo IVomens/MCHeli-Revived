@@ -71,7 +71,8 @@ public class AircraftMenu extends AbstractContainerMenu {
         if (aircraft.stillValid(player)) {
             return true;
         }
-        if (aircraft.isUAV() && aircraft.uavLink().station() instanceof IUavStation station) {
+        IUavStation station = aircraft.isUAV() ? aircraft.uavLink().station() : null;
+        if (station != null) {
             double x = station.launchPoint().x;
             double z = station.launchPoint().z;
             return aircraft.getX() > x - 10 && aircraft.getX() < x + 10

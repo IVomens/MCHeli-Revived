@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.hud.client;
 
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.hud.Hud;
 import com.ivomens.mcheli.client.overlay.HudCanvas.LineMode;
 import com.ivomens.mcheli.client.overlay.HudCanvas;
@@ -94,7 +95,7 @@ public final class HudRenderer {
             this.session.markBroken(hud);
             ModLogger.error("HUD script error in " + hud.fileName(), e);
         } finally {
-            this.running.removeLast();
+            this.running.remove(this.running.size() - 1);
         }
     }
 
@@ -102,48 +103,50 @@ public final class HudRenderer {
         boolean gateOpen = true;
         for (int next = 0; next < code.size(); next++) {
             HudInstruction instruction = code.get(next);
-            switch (instruction) {
-                case HudInstruction.Gate gate -> gateOpen = evaluate(gate.condition()) != 0.0;
-                case HudInstruction.EndGate end -> gateOpen = true;
-                case HudInstruction.Branch branch -> {
-                    if (evaluate(branch.condition()) == 0.0) next = branch.target() - 1;
-                }
-                case HudInstruction.Jump jump -> next = jump.target() - 1;
-                case HudInstruction.Exit exit -> {
-                    if (gateOpen) return;
-                }
-                default -> {
-                    if (gateOpen) draw(instruction);
-                }
+            if (instruction instanceof HudInstruction.Gate gate) {
+                gateOpen = evaluate(gate.condition()) != 0.0;
+            } else if (instruction instanceof HudInstruction.EndGate) {
+                gateOpen = true;
+            } else if (instruction instanceof HudInstruction.Branch branch) {
+                if (evaluate(branch.condition()) == 0.0) next = branch.target() - 1;
+            } else if (instruction instanceof HudInstruction.Jump jump) {
+                next = jump.target() - 1;
+            } else if (instruction instanceof HudInstruction.Exit) {
+                if (gateOpen) return;
+            } else if (gateOpen) {
+                draw(instruction);
             }
         }
     }
 
     private void draw(HudInstruction instruction) {
-        switch (instruction) {
-            case HudInstruction.Call call -> call(call.hud());
-            case HudInstruction.SetColor color -> setColor((int) (long) evaluate(color.argb()));
-            case HudInstruction.DrawText text -> text(text);
-            case HudInstruction.FillRect rect -> fillRect(rect);
-            case HudInstruction.DrawLine line -> {
-                int length = place(line.points());
-                this.canvas.lines(this.points, length, LineMode.LINE_STRIP, color());
-            }
-            case HudInstruction.DrawDashedLines line -> {
-                int length = place(line.points());
-                int factor = (int) evaluate(line.factor()) * this.canvas.guiScale();
-                this.canvas.dashedLines(this.points, length, LineMode.LINES, color(), factor,
-                        (int) evaluate(line.pattern()));
-            }
-            case HudInstruction.DrawTexture texture -> texture(texture);
-            case HudInstruction.DrawRadar radar -> radar(radar);
-            case HudInstruction.DrawGraduation scale -> graduation(scale);
-            case HudInstruction.DrawCameraIndicator camera -> cameraIndicator(camera);
-            case HudInstruction.Gate gate -> throw unexpected(gate);
-            case HudInstruction.EndGate end -> throw unexpected(end);
-            case HudInstruction.Branch branch -> throw unexpected(branch);
-            case HudInstruction.Jump jump -> throw unexpected(jump);
-            case HudInstruction.Exit exit -> throw unexpected(exit);
+        if (instruction instanceof HudInstruction.Call call) {
+            call(call.hud());
+        } else if (instruction instanceof HudInstruction.SetColor color) {
+            setColor((int) (long) evaluate(color.argb()));
+        } else if (instruction instanceof HudInstruction.DrawText text) {
+            text(text);
+        } else if (instruction instanceof HudInstruction.FillRect rect) {
+            fillRect(rect);
+        } else if (instruction instanceof HudInstruction.DrawLine line) {
+            int length = place(line.points());
+            this.canvas.lines(this.points, length, LineMode.LINE_STRIP, color());
+        } else if (instruction instanceof HudInstruction.DrawDashedLines line) {
+            int length = place(line.points());
+            int factor = (int) evaluate(line.factor()) * this.canvas.guiScale();
+            this.canvas.dashedLines(this.points, length, LineMode.LINES, color(), factor,
+                    (int) evaluate(line.pattern()));
+        } else if (instruction instanceof HudInstruction.DrawTexture texture) {
+            texture(texture);
+        } else if (instruction instanceof HudInstruction.DrawRadar radar) {
+            radar(radar);
+        } else if (instruction instanceof HudInstruction.DrawGraduation scale) {
+            graduation(scale);
+        } else if (instruction instanceof HudInstruction.DrawCameraIndicator camera) {
+            cameraIndicator(camera);
+        } else {
+            // the control-flow instructions are handled by execute
+            throw unexpected(instruction);
         }
     }
 
@@ -180,7 +183,7 @@ public final class HudRenderer {
         } catch (IllegalFormatException e) {
             if (!this.session.alreadyReported(text)) {
                 ModLogger.warn("HUD text \"{}\" in {} line {} does not fit its values ({}); it is not drawn",
-                        text.format(), this.running.getLast().fileName(), text.line(), e.toString());
+                        text.format(), Lists.last(this.running).fileName(), text.line(), e.toString());
             }
             return;
         }

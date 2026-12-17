@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.world.uavstation.client;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.networking.Network;
 import com.ivomens.mcheli.ui.client.Layout;
 import com.ivomens.mcheli.ui.client.ListView;
@@ -60,7 +61,7 @@ public final class UavStationScreen extends McContainerScreen<UavStationMenu> {
         super(menu, inventory, title);
         this.imageWidth = UavStationMenu.WIDTH;
         this.imageHeight = UavStationMenu.HEIGHT;
-        this.selected = menu.entries.isEmpty() ? null : menu.entries.getFirst();
+        this.selected = menu.entries.isEmpty() ? null : menu.entries.get(0);
         this.feed = new WidgetUavCameraFeed(() -> this.selected, feed);
     }
 
@@ -105,9 +106,9 @@ public final class UavStationScreen extends McContainerScreen<UavStationMenu> {
     private void moveOffset(int dx, int dy, int dz) {
         UavStationEntity station = this.menu.station;
         Network.sendToServer(new UavSpawnOffsetMessage(
-                (byte) Math.clamp(station.uavOffset().getX() + dx, -OFFSET_LIMIT, OFFSET_LIMIT),
-                (byte) Math.clamp(station.uavOffset().getY() + dy, -OFFSET_LIMIT, OFFSET_LIMIT),
-                (byte) Math.clamp(station.uavOffset().getZ() + dz, -OFFSET_LIMIT, OFFSET_LIMIT)));
+                (byte) Clamp.clamp(station.uavOffset().getX() + dx, -OFFSET_LIMIT, OFFSET_LIMIT),
+                (byte) Clamp.clamp(station.uavOffset().getY() + dy, -OFFSET_LIMIT, OFFSET_LIMIT),
+                (byte) Clamp.clamp(station.uavOffset().getZ() + dz, -OFFSET_LIMIT, OFFSET_LIMIT)));
     }
 
     @Override

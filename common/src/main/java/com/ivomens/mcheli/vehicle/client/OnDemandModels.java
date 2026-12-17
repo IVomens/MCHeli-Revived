@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.client.model.ModelCache;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.util.BackgroundWorkers;
 import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.client.Minecraft;
 
@@ -13,7 +14,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -47,8 +47,11 @@ public final class OnDemandModels {
 
     /** By kind, then definition name; the outer map is filled once and only read afterwards. */
     private static final Map<VehicleKind, Map<String, Entry>> ENTRIES = createEntryMaps();
-    /** Parsing is CPU bound but short; one virtual thread per model keeps loads from queueing up. */
-    private static final ExecutorService LOADER = Executors.newVirtualThreadPerTaskExecutor();
+    /**
+     * Parsing is CPU bound but short; one task per model on a pool as wide as the machine keeps loads from queueing
+     * up. Its threads end when idle, so it lives as long as the game without holding any.
+     */
+    private static final ExecutorService LOADER = BackgroundWorkers.create("MCHeli model loader");
     private static final int SWEEP_INTERVAL_TICKS = 200;
     private static final long SWEEP_INTERVAL_MS = SWEEP_INTERVAL_TICKS * 50L;
 

@@ -82,14 +82,18 @@ public class ThirdPersonCamera extends CameraStandIn {
     }
 
     private static double anchorHeight(AircraftEntity aircraft) {
-        return switch (aircraft) {
-            case PlaneEntity plane -> 10.0;
-            case HelicopterEntity heli -> 5.0;
-            case TankEntity tank -> 4.0;
-            case GroundVehicleEntity vehicle -> 2.0;
-            case ShipEntity ship -> 4.0;
-            default -> 0.0;
-        };
+        if (aircraft instanceof PlaneEntity) {
+            return 10.0;
+        } else if (aircraft instanceof HelicopterEntity) {
+            return 5.0;
+        } else if (aircraft instanceof TankEntity) {
+            return 4.0;
+        } else if (aircraft instanceof GroundVehicleEntity) {
+            return 2.0;
+        } else if (aircraft instanceof ShipEntity) {
+            return 4.0;
+        }
+        return 0.0;
     }
 
     /** The aircraft's up vector, tilted by its pitch and roll. */

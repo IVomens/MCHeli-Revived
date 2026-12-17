@@ -103,14 +103,20 @@ public final class AircraftPanelScreen extends McContainerScreen<AircraftPanelMe
     }
 
     public static ResourceLocation getTexturePath(AircraftEntity ac) {
-        String path = switch (ac) {
-            case HelicopterEntity heli -> "helicopters/" + heli.appearance().texture();
-            case PlaneEntity plane -> "planes/" + plane.appearance().texture();
-            case GroundVehicleEntity vehicle -> "vehicles/" + vehicle.appearance().texture();
-            case ShipEntity ship -> "ships/" + ship.appearance().texture();
-            case TankEntity tank -> "tanks/" + tank.appearance().texture();
-            default -> throw new IllegalStateException("Unexpected value: " + ac);
-        };
+        String path;
+        if (ac instanceof HelicopterEntity heli) {
+            path = "helicopters/" + heli.appearance().texture();
+        } else if (ac instanceof PlaneEntity plane) {
+            path = "planes/" + plane.appearance().texture();
+        } else if (ac instanceof GroundVehicleEntity vehicle) {
+            path = "vehicles/" + vehicle.appearance().texture();
+        } else if (ac instanceof ShipEntity ship) {
+            path = "ships/" + ship.appearance().texture();
+        } else if (ac instanceof TankEntity tank) {
+            path = "tanks/" + tank.appearance().texture();
+        } else {
+            throw new IllegalStateException("Unexpected value: " + ac);
+        }
         return Ids.of("textures/" + path + ".png");
     }
 

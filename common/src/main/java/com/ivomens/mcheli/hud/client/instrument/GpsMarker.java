@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.client.render.ScreenProjection;
 import com.ivomens.mcheli.combat.weapon.GPSPosition;
 import com.ivomens.mcheli.client.overlay.HudCanvas;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +42,7 @@ public final class GpsMarker implements Instrument {
         if (length < 1e-4) return;
 
         Vec3 look = player.getViewVector(partialTicks);
-        double cos = Math.clamp((dx * look.x + dy * look.y + dz * look.z) / length, -1.0, 1.0);
+        double cos = Clamp.clamp((dx * look.x + dy * look.y + dz * look.z) / length, -1.0, 1.0);
         double angleDeg = Math.toDegrees(Math.acos(cos));
         boolean locked = angleDeg <= LOCK_ANGLE_DEG;
 

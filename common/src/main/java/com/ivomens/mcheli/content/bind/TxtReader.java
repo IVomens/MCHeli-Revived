@@ -76,10 +76,13 @@ public final class TxtReader {
             return;
         }
         try {
-            switch (meaning.get()) {
-                case TxtKey.SetsField(Field<?, ?> field) -> set(field, value, context);
-                case TxtKey.AppliesRule(TxtKey.TxtRule rule) -> rule.apply(this.values, value, context);
-                case TxtKey.Unsupported() -> UnsupportedSettings.report(key, this.file);
+            TxtKey txtKey = meaning.get();
+            if (txtKey instanceof TxtKey.SetsField setsField) {
+                set(setsField.field(), value, context);
+            } else if (txtKey instanceof TxtKey.AppliesRule appliesRule) {
+                appliesRule.rule().apply(this.values, value, context);
+            } else if (txtKey instanceof TxtKey.Unsupported) {
+                UnsupportedSettings.report(key, this.file);
             }
         } catch (ContentValueException e) {
             throw new ContentParseException(e.getMessage(), key, lineNumber, e);

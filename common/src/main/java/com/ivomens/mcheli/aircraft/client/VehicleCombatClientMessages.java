@@ -40,12 +40,14 @@ public final class VehicleCombatClientMessages {
     /** @param showHitMarker flashes the local player's own hit marker */
     public static void register(MessageRegistry registry, Runnable showHitMarker) {
         registry.onClient(ChaffUseMessage.TYPE, message -> {
-            if (aircraft(message.aircraftId()) instanceof AircraftEntity aircraft) {
+            AircraftEntity aircraft = aircraft(message.aircraftId());
+            if (aircraft != null) {
                 aircraft.countermeasures().announceChaff(message.time());
             }
         });
         registry.onClient(IronCurtainUseMessage.TYPE, message -> {
-            if (aircraft(message.aircraftId()) instanceof AircraftEntity aircraft) {
+            AircraftEntity aircraft = aircraft(message.aircraftId());
+            if (aircraft != null) {
                 aircraft.countermeasures().ironCurtain().showRun(message.time());
             }
         });
@@ -55,7 +57,8 @@ public final class VehicleCombatClientMessages {
         registry.onClient(WeaponStateMessage.TYPE, VehicleCombatClientMessages::setWeaponState);
         registry.onClient(ReloadAcceptedMessage.TYPE, message -> {
             LocalPlayer player = Minecraft.getInstance().player;
-            if (aircraft(message.aircraftId()) instanceof AircraftEntity aircraft && player != null) {
+            AircraftEntity aircraft = aircraft(message.aircraftId());
+            if (aircraft != null && player != null) {
                 aircraft.ammoSupply().manualReload(player);
             }
         });
@@ -122,7 +125,10 @@ public final class VehicleCombatClientMessages {
     private static void showHit(HitMarkerMessage message, Runnable showHitMarker) {
         if (message.aircraftId() <= 0) {
             showHitMarker.run();
-        } else if (aircraft(message.aircraftId()) instanceof AircraftEntity aircraft) {
+            return;
+        }
+        AircraftEntity aircraft = aircraft(message.aircraftId());
+        if (aircraft != null) {
             aircraft.weapons().markHit();
         }
     }

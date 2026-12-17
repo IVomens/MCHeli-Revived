@@ -22,8 +22,8 @@ final class TickPlan {
 
     /** Appends steps of a phase; phases come in their order and never interleave. */
     TickPlan then(TickPhase phase, TickStep... phaseSteps) {
-        if (!this.phases.isEmpty() && phase.compareTo(this.phases.getLast()) < 0) {
-            throw new IllegalStateException("Vehicle tick phase " + phase + " comes after " + this.phases.getLast());
+        if (!this.phases.isEmpty() && phase.compareTo(this.phases.get(this.phases.size() - 1)) < 0) {
+            throw new IllegalStateException("Vehicle tick phase " + phase + " comes after " + this.phases.get(this.phases.size() - 1));
         }
         for (TickStep step : phaseSteps) {
             this.steps.add(step);

@@ -7,6 +7,7 @@ import com.ivomens.mcheli.core.content.schema.Section;
 import com.ivomens.mcheli.core.content.schema.ValueCodec;
 import com.ivomens.mcheli.core.content.schema.ValueShape;
 import com.ivomens.mcheli.core.content.schema.Values;
+import com.ivomens.mcheli.core.math.Lists;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -195,7 +196,7 @@ public final class WeaponSchema {
         List<String> words = new ArrayList<>();
         for (int flag : TARGET_ORDER) {
             if ((flags & flag) != 0) {
-                String word = TARGET_WORDS.get(flag).getFirst();
+                String word = Lists.first(TARGET_WORDS.get(flag));
                 words.add(Character.toUpperCase(word.charAt(0)) + word.substring(1));
             }
         }

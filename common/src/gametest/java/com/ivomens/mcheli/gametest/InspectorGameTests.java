@@ -78,7 +78,7 @@ public final class InspectorGameTests {
         try {
             handler.handle(new InspectorRequestMessage(aircraft.getId()), operator);
             expect(sent.size() == 1, "the operator got no answer");
-            InspectorReplyMessage reply = sent.getFirst();
+            InspectorReplyMessage reply = sent.get(0);
             expect(reply.status() == InspectorReplyMessage.Status.OK, "the operator was answered " + reply.status());
             checkValues(reply.snapshot(), aircraft);
 
@@ -114,8 +114,8 @@ public final class InspectorGameTests {
         List<InspectorSection> weapons = snapshot.sections(InspectorTab.WEAPONS);
         expect(weapons.size() == aircraft.weapons().count(), "weapons: " + weapons.size() + ", vehicle has "
                 + aircraft.weapons().count());
-        expect(weapons.getFirst().title().equals("#0 " + aircraft.weapons().get(0).firstMount().name()),
-                "first weapon is " + weapons.getFirst().title());
+        expect(weapons.get(0).title().equals("#0 " + aircraft.weapons().get(0).firstMount().name()),
+                "first weapon is " + weapons.get(0).title());
         expect(snapshot.sections(InspectorTab.CREW).size() == aircraft.seats().count() + 2,
                 "crew sections: " + snapshot.sections(InspectorTab.CREW).size());
         List<InspectorSection> definition = snapshot.sections(InspectorTab.DEFINITION);

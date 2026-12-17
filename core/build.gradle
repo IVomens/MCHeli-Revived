@@ -1,6 +1,6 @@
 // Everything of the mod that needs no Minecraft: the physics (core.sim) and the pure halves of the
 // features (the HUD expression compiler, the wingman brain, the content schema engine, ballistics and
-// guidance math). Plain Java 21 with JOML and no Minecraft, loader or Mojang library on the classpath,
+// guidance math). Plain Java 17 with JOML and no Minecraft, loader or Mojang library on the classpath,
 // so it cannot depend on the game by accident (docs/ARCHITECTURE_RULES.md). Its tests run on JUnit alone.
 plugins {
     id 'mcheli.shared-conventions'
@@ -16,3 +16,4 @@ dependencies {
     testImplementation libs.junit.jupiter
     testRuntimeOnly libs.junit.platform.launcher
 }
+

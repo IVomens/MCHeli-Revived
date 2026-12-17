@@ -237,10 +237,10 @@ public final class ApiSignatures {
 
         static Committed read(Path file) throws IOException {
             List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-            if (lines.isEmpty() || !lines.getFirst().startsWith(HEADER)) {
+            if (lines.isEmpty() || !lines.get(0).startsWith(HEADER)) {
                 throw new IllegalStateException(file + " does not start with '" + HEADER + "<version>'");
             }
-            String version = lines.getFirst().substring(HEADER.length()).trim();
+            String version = lines.get(0).substring(HEADER.length()).trim();
             Set<String> signatures = lines.stream().skip(1).filter(line -> !line.isBlank() && !line.startsWith("#"))
                     .collect(Collectors.toCollection(TreeSet::new));
             return new Committed(version, signatures);

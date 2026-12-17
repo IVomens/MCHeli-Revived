@@ -41,8 +41,8 @@ class HudFormatTest {
     void formatTwoNestsBlocksWithElse() {
         HudProgram program = HudYamlReader.read("nested", "nested.yml", NESTED);
         assertEquals(HudProgram.FORMAT_NESTED, program.formatVersion());
-        HudOp.If outer = assertInstanceOf(HudOp.If.class, program.ops().getFirst());
-        HudOp.If inner = assertInstanceOf(HudOp.If.class, outer.body().getFirst());
+        HudOp.If outer = assertInstanceOf(HudOp.If.class, program.ops().get(0));
+        HudOp.If inner = assertInstanceOf(HudOp.If.class, outer.body().get(0));
         assertEquals(List.of(new HudOp.Exit(6)), inner.body());
         assertEquals(List.of(new HudOp.Call(8, "other")), inner.otherwise());
         assertEquals(List.of(new HudOp.Call(10, "low")), outer.otherwise());

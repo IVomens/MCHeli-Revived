@@ -159,12 +159,14 @@ final class VehicleCommands {
 
     @Nullable
     private static AircraftEntity vehicleOf(Entity entity) {
-        return switch (entity) {
-            case AircraftEntity vehicle -> vehicle;
-            case SeatEntity seat -> seat.getParent();
-            case HitBoxEntity hitBox -> hitBox.owner();
-            default -> null;
-        };
+        if (entity instanceof AircraftEntity vehicle) {
+            return vehicle;
+        } else if (entity instanceof SeatEntity seat) {
+            return seat.getParent();
+        } else if (entity instanceof HitBoxEntity hitBox) {
+            return hitBox.owner();
+        }
+        return null;
     }
 
     /** {@code helicopter}, {@code plane}, {@code ship}, {@code tank} or {@code vehicle}. */

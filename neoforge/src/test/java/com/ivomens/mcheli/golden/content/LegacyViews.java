@@ -33,13 +33,16 @@ final class LegacyViews {
 
     /** The legacy view of a loaded file, by its content type. */
     static LegacyObject of(LoadedContent<?, ?> loaded) {
-        return switch (loaded.value()) {
-            case WeaponSpec weapon -> weapon(loaded.entry(), weapon);
-            case ThrowableDefinition throwable -> throwable(loaded.entry(), throwable);
-            case Hud hud -> hud(cast(loaded.entry()), hud);
-            case VehicleSpec vehicle -> LegacyVehicleView.of(loaded.entry(), vehicle);
-            default -> throw new IllegalArgumentException("no legacy view of " + loaded.value().getClass());
-        };
+        if (loaded.value() instanceof WeaponSpec weapon) {
+            return weapon(loaded.entry(), weapon);
+        } else if (loaded.value() instanceof ThrowableDefinition throwable) {
+            return throwable(loaded.entry(), throwable);
+        } else if (loaded.value() instanceof Hud hud) {
+            return hud(cast(loaded.entry()), hud);
+        } else if (loaded.value() instanceof VehicleSpec vehicle) {
+            return LegacyVehicleView.of(loaded.entry(), vehicle);
+        }
+        throw new IllegalArgumentException("no legacy view of " + loaded.value().getClass());
     }
 
     /** The simple name of the class the file loaded as before the rewrite. */

@@ -88,7 +88,7 @@ and a truncating `(int)(x + 0.5)` block lookup that differs from `floor` at nega
 :api        the public API for other mods (com.ivomens.mcheli.api): interfaces and enums over vanilla
             Minecraft, no loader and nothing of the mod; its own semver, signatures in api/api.txt (API.md)
 
-:core       pure Java 21 + JOML, no net.minecraft; unit-tested with JUnit only (package com.ivomens.mcheli.core)
+:core       pure Java (compiled for 17) + JOML, no net.minecraft; unit-tested with JUnit only (package com.ivomens.mcheli.core)
   sim/         the vehicle physics:
     math/        vectors, Attitude (with the legacy ZXY quaternion conversions), LegacyMath
     body/        BodyState (position, velocity, attitude, flags), MoveResult

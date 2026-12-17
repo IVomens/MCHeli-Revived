@@ -188,10 +188,12 @@ public final class YamlReader {
     }
 
     private <S> void readMember(Member<S> member, Object raw, Values values, String keyPath, String canonical) {
-        switch (member) {
-            case Field<S, ?> field -> readField(field, raw, values, keyPath);
-            case KeyAlias<S> alias -> readAlias(alias, raw, values, keyPath);
-            case Section<S, ?> child -> readChild(child, raw, values, keyPath, join(canonical, child.key()));
+        if (member instanceof Field<S, ?> field) {
+            readField(field, raw, values, keyPath);
+        } else if (member instanceof KeyAlias<S> alias) {
+            readAlias(alias, raw, values, keyPath);
+        } else if (member instanceof Section<S, ?> child) {
+            readChild(child, raw, values, keyPath, join(canonical, child.key()));
         }
     }
 

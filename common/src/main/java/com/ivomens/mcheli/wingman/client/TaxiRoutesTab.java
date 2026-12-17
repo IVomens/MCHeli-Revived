@@ -398,8 +398,8 @@ final class TaxiRoutesTab {
         MutableComponent departure = sequence("departure", parking, this.departureWaypoints, runway);
         int maxWidth = this.screen.width - x - 12;
         if (font.width(departure) > maxWidth && this.departureWaypoints.size() > 2) {
-            List<String> shortened = List.of(this.departureWaypoints.getFirst(),
-                    "…(" + (this.departureWaypoints.size() - 2) + ")…", this.departureWaypoints.getLast());
+            List<String> shortened = List.of(this.departureWaypoints.get(0),
+                    "…(" + (this.departureWaypoints.size() - 2) + ")…", this.departureWaypoints.get(this.departureWaypoints.size() - 1));
             departure = sequence("departure", parking, shortened, runway);
         }
         g.drawString(font, departure, x, waypointsY - 52, this.screen.theme().text());

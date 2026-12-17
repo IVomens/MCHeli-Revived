@@ -27,11 +27,12 @@ public final class DamageScaling {
 
     /** Damage dealt to an MCHeli vehicle by something else, scaled by the {@code Damage*ByExternal} lines. */
     public static float byExternal(Entity target, DamageSource source, float damage) {
-        DamageFactors.Table table = switch (kindOf(target)) {
+        VehicleKind targetKind = kindOf(target);
+        DamageFactors.Table table = targetKind == null ? DamageFactors.Table.OTHER_BY_EXTERNAL : switch (targetKind) {
             case HELICOPTER, PLANE -> DamageFactors.Table.AIRCRAFT_BY_EXTERNAL;
             case TANK -> DamageFactors.Table.TANK_BY_EXTERNAL;
             case VEHICLE -> DamageFactors.Table.VEHICLE_BY_EXTERNAL;
-            case null, default -> DamageFactors.Table.OTHER_BY_EXTERNAL;
+            default -> DamageFactors.Table.OTHER_BY_EXTERNAL;
         };
         Entity attacker = source.getEntity();
         Entity direct = source.getDirectEntity();

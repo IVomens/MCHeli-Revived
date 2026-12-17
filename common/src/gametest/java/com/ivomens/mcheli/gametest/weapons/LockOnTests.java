@@ -192,7 +192,7 @@ public class LockOnTests {
         }
 
         private String progression(String title, String target, int lookAwayTick) {
-            return LockStepper.progression(title, seekers().getFirst().guidance(), this.shooter,
+            return LockStepper.progression(title, seekers().get(0).guidance(), this.shooter,
                     this.targets.get(target), LOCK_TICKS, lookAwayTick);
         }
 

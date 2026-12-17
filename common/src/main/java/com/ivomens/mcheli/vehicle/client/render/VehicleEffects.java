@@ -80,8 +80,11 @@ public record VehicleEffects(boolean repelling, float ropeLength, @Nullable Sear
     /** Hidden at idle and in VTOL mode. */
     @Nullable
     private static Flames flames(AircraftEntity ac, float tickTime, ThermalVision thermal) {
-        if (!(ac instanceof PlaneEntity plane) || !(plane.planeSpec() instanceof VehicleSpec info)
-                || info.kindParts().exhaustFlames().isEmpty()) {
+        if (!(ac instanceof PlaneEntity plane)) {
+            return null;
+        }
+        VehicleSpec info = plane.planeSpec();
+        if (info == null || info.kindParts().exhaustFlames().isEmpty()) {
             return null;
         }
         int count = info.kindParts().exhaustFlames().size();

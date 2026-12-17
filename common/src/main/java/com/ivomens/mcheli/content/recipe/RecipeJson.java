@@ -118,20 +118,22 @@ public final class RecipeJson {
      * may be a 1.12 name.
      */
     public static JsonElement ingredient(Object ingredient) {
-        return switch (ingredient) {
-            case Ingredient value -> Ingredient.CODEC_NONEMPTY.encodeStart(JsonOps.INSTANCE, value)
+        if (ingredient instanceof Ingredient value) {
+            return Ingredient.CODEC_NONEMPTY.encodeStart(JsonOps.INSTANCE, value)
                     .getOrThrow(IllegalArgumentException::new);
-            case ItemStack stack -> {
-                if (stack.isEmpty()) {
-                    throw new IllegalArgumentException("Empty ingredient");
-                }
-                yield item(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        } else if (ingredient instanceof ItemStack stack) {
+            if (stack.isEmpty()) {
+                throw new IllegalArgumentException("Empty ingredient");
             }
-            case ItemLike like -> item(BuiltInRegistries.ITEM.getKey(like.asItem()).toString());
-            case TagKey<?> tag -> tag(tag.location().toString());
-            case String text -> textIngredient(text);
-            default -> throw new IllegalArgumentException("Unsupported ingredient: " + ingredient);
-        };
+            return item(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        } else if (ingredient instanceof ItemLike like) {
+            return item(BuiltInRegistries.ITEM.getKey(like.asItem()).toString());
+        } else if (ingredient instanceof TagKey<?> tag) {
+            return tag(tag.location().toString());
+        } else if (ingredient instanceof String text) {
+            return textIngredient(text);
+        }
+        throw new IllegalArgumentException("Unsupported ingredient: " + ingredient);
     }
 
     private static JsonObject textIngredient(String text) {

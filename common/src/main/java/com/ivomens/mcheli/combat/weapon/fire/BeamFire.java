@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.combat.weapon.fire;
 
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.entityview.RappelRope;
 import com.ivomens.mcheli.entityview.TowChain;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
@@ -94,7 +95,7 @@ public final class BeamFire implements FireMode {
         float dist = (float) start.distanceTo(hitVec);
         if (info.enableBulletDecay() && info.bulletDecay() != null && !info.bulletDecay().isEmpty()) {
             // with several decay curves the last one wins
-            damage *= info.bulletDecay().getLast().calculateDecayFactor(dist);
+            damage *= Lists.last(info.bulletDecay()).calculateDecayFactor(dist);
         }
         if (hit instanceof LivingEntity) {
             hit.igniteForSeconds(BURN_SECONDS);

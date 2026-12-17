@@ -2,6 +2,7 @@ package com.ivomens.mcheli.core.sim.assist;
 
 import com.ivomens.mcheli.core.sim.control.ThrottleCommand;
 import com.ivomens.mcheli.core.sim.control.ThrottleServo;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.core.sim.model.HelicopterModel;
 
 /**
@@ -63,11 +64,11 @@ public final class AltitudeHold {
             this.target = reading.altitude() + reading.climb() * CAPTURE_LEAD_TICKS;
         }
         double error = this.target - reading.altitude();
-        this.integral = Math.clamp(this.integral + INTEGRAL_GAIN * error, -INTEGRAL_LIMIT, INTEGRAL_LIMIT);
-        double climb = Math.clamp(CLIMB_PER_BLOCK * error, -MAX_CLIMB, MAX_CLIMB);
+        this.integral = Clamp.clamp(this.integral + INTEGRAL_GAIN * error, -INTEGRAL_LIMIT, INTEGRAL_LIMIT);
+        double climb = Clamp.clamp(CLIMB_PER_BLOCK * error, -MAX_CLIMB, MAX_CLIMB);
         double wanted = HelicopterModel.throttleForClimb(reading.gravityInAir(), climb)
                 + DAMPING * (climb - reading.climb()) + this.integral;
-        return ThrottleServo.toward(reading.throttle(), Math.clamp(wanted, 0.0, 1.0),
+        return ThrottleServo.toward(reading.throttle(), Clamp.clamp(wanted, 0.0, 1.0),
                 ThrottleServo.keyDeadBand(reading.keyStep()));
     }
 

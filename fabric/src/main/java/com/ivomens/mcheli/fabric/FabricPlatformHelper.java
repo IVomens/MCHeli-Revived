@@ -123,7 +123,7 @@ public class FabricPlatformHelper implements PlatformHelper {
     @Nullable
     private static Path firstPath(ModOrigin origin) {
         return switch (origin.getKind()) {
-            case PATH -> origin.getPaths().isEmpty() ? null : origin.getPaths().getFirst();
+            case PATH -> origin.getPaths().isEmpty() ? null : origin.getPaths().get(0);
             case NESTED -> Path.of(origin.getParentSubLocation());
             default -> null;
         };

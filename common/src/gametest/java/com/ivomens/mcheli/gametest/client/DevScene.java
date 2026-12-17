@@ -47,7 +47,7 @@ public final class DevScene {
         if (!ENABLED) return;
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (players.isEmpty()) return;
-        ServerPlayer p = players.getFirst();
+        ServerPlayer p = players.get(0);
         serverTicks++;
         if (serverTicks == 40) {
             ServerLevel level = p.serverLevel();

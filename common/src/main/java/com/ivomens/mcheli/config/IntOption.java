@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.config;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -41,7 +43,7 @@ public record IntOption(String key, Integer defaultValue, int min, int max, Rang
         if (value >= this.min && value <= this.max) {
             return value;
         }
-        int fallback = this.outOfRange == RangePolicy.CLAMP ? Math.clamp(value, this.min, this.max) : this.defaultValue;
+        int fallback = this.outOfRange == RangePolicy.CLAMP ? Clamp.clamp(value, this.min, this.max) : this.defaultValue;
         String bound = value < this.min ? "below the minimum, " + this.min : "above the maximum, " + this.max;
         problems.accept(key + " = " + raw + " is " + bound + "; " + this.outOfRange.using(String.valueOf(fallback)));
         return fallback;

@@ -51,12 +51,14 @@ public final class VehicleCamera {
     @Nullable
     private static AircraftEntity riddenAircraft(Player player) {
         Entity riding = player.getVehicle();
-        return switch (riding) {
-            case AircraftEntity aircraft -> aircraft;
-            case SeatEntity seat -> seat.getParent();
-            case IUavStation station -> station.getControlled();
-            case null, default -> null;
-        };
+        if (riding instanceof AircraftEntity aircraft) {
+            return aircraft;
+        } else if (riding instanceof SeatEntity seat) {
+            return seat.getParent();
+        } else if (riding instanceof IUavStation station) {
+            return station.getControlled();
+        }
+        return null;
     }
 
     /** The third person camera distance to use instead of {@code vanillaDistance}. */

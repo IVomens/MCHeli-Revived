@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.livery.client;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -141,10 +143,10 @@ public final class UvGuideImage {
             minV = Math.min(minV, uvs[i + 1]);
             maxV = Math.max(maxV, uvs[i + 1]);
         }
-        minU = Math.clamp(minU, 0.0, 1.0);
-        maxU = Math.clamp(maxU, 0.0, 1.0);
-        minV = Math.clamp(minV, 0.0, 1.0);
-        maxV = Math.clamp(maxV, 0.0, 1.0);
+        minU = Clamp.clamp(minU, 0.0, 1.0);
+        maxU = Clamp.clamp(maxU, 0.0, 1.0);
+        minV = Clamp.clamp(minV, 0.0, 1.0);
+        maxV = Clamp.clamp(maxV, 0.0, 1.0);
         if (!(maxU > minU) && !(maxV > minV)) {
             return null;
         }

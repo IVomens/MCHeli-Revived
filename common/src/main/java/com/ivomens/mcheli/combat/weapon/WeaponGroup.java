@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.combat.weapon;
 
+import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.entityview.AiGunner;
 import com.ivomens.mcheli.combat.CombatRandom;
 import com.ivomens.mcheli.platform.LocalClient;
@@ -90,7 +91,7 @@ public final class WeaponGroup {
     }
 
     public WeaponMount firstMount() {
-        return this.mounts.getFirst();
+        return Lists.first(this.mounts);
     }
 
     @Nullable

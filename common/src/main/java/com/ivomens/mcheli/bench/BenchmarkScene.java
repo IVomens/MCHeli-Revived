@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.core.math.Lists;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -200,7 +201,7 @@ public final class BenchmarkScene {
     }
 
     private VehicleSpec cameraHelicopterSpec() {
-        return VehicleTypes.registry(VehicleKind.HELICOPTER).get("ah-64").orElse(this.helicopters.getFirst());
+        return VehicleTypes.registry(VehicleKind.HELICOPTER).get("ah-64").orElse(Lists.first(this.helicopters));
     }
 
     /** Spawns on the ground below {@code at} (loading the chunk), facing {@code yaw}; null if it cannot. */

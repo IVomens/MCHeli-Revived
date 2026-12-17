@@ -166,9 +166,9 @@ public final class NewRouteScreen extends McScreen {
             // A single candidate marker is filled in right away.
             List<MarkerView> candidates = this.hints();
             if (candidates.size() == 1 && selected == NodeType.FLY_TO) {
-                this.applyMarker(candidates.getFirst());
+                this.applyMarker(candidates.get(0));
             } else if (candidates.size() == 1) {
-                this.idField.setValue(candidates.getFirst().id());
+                this.idField.setValue(candidates.get(0).id());
             }
         }
         this.refreshVisibility();
@@ -213,6 +213,9 @@ public final class NewRouteScreen extends McScreen {
     @Nullable
     private String buildNode() {
         try {
+            if (this.type == null) {
+                return null;
+            }
             return switch (this.type) {
                 case TAKEOFF -> this.idNode("takeoff:", "runway_a");
                 case FLY_TO -> "flyto:" + Integer.parseInt(this.xField.getValue().trim())
@@ -222,7 +225,6 @@ public final class NewRouteScreen extends McScreen {
                 case LOITER -> "loiter:" + this.numberOr(DEFAULT_LOITER_TICKS);
                 case LAND -> this.idNode("land:", "runway_b");
                 case PARK -> this.idNode("park:", "parking");
-                case null -> null;
             };
         } catch (NumberFormatException e) {
             this.error = Component.translatable("mcheli.wingman.route.error.number");

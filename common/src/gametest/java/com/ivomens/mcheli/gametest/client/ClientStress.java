@@ -104,7 +104,7 @@ public final class ClientStress {
         }
         // wait until the client holds the chunks of the back row, or those vehicles are never sent
         if (COUNT <= 0 || !clientReady) return;
-        ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+        ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         if (ORBIT) {
             spawnBenchmarkScene(p);
             spawned = true;
@@ -218,7 +218,7 @@ public final class ClientStress {
                 endWindow(mc, window);
             }
         }
-        Window lastWindow = WINDOWS.getLast();
+        Window lastWindow = WINDOWS.get(WINDOWS.size() - 1);
         if (clientTicks == lastWindow.from() + 80) {
             Screenshot.grab(mc.gameDirectory, "clientstress.png", mc.getMainRenderTarget(), c -> {});
         }

@@ -91,12 +91,15 @@ public final class RadarComponent implements VehicleComponent {
         if (otherInfo == null || info == null) {
             return "";
         }
-        return switch (info.file().features().radar().type()) {
+        var type = info.file().features().radar().type();
+        if (type == null) {
+            return "";
+        }
+        return switch (type) {
             case MODERN_AA -> otherInfo.file().radarNames().modernAirToAir();
             case EARLY_AA -> otherInfo.file().radarNames().earlyAirToAir();
             case MODERN_AS -> otherInfo.file().radarNames().modernAirToSurface();
             case EARLY_AS -> otherInfo.file().radarNames().earlyAirToSurface();
-            case null -> "";
         };
     }
 

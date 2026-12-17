@@ -12,8 +12,8 @@ public final class UavDropHandler implements ServerMessageHandler<UavDropMessage
 
     @Override
     public void handle(UavDropMessage message, ServerPlayer sender) {
-        if (!(StationReach.station(sender, message.stationId()) instanceof UavStationEntity station)
-                || !station.unpairUav(message.uavId())) {
+        UavStationEntity station = StationReach.station(sender, message.stationId());
+        if (station == null || !station.unpairUav(message.uavId())) {
             return;
         }
         // Clear the UAV's owning station so it can be paired again.

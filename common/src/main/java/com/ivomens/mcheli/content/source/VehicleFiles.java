@@ -30,7 +30,7 @@ public final class VehicleFiles {
     public static VehicleFile readYaml(VehicleKind kind, String name, String file, List<String> lines) {
         Linked linked = link(YamlReader.read(VehicleSchema.forKind(kind), name, file, lines));
         if (!linked.weapons().isEmpty()) {
-            Unresolved weapon = linked.weapons().getFirst();
+            Unresolved weapon = linked.weapons().get(0);
             throw new ContentParseException("Unknown weapon type '" + weapon.name()
                     + "' (no file with that name in a weapons folder)", weapon.path(),
                     YamlLineLocator.find(lines, weapon.path()), null);

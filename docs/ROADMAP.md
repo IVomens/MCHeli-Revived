@@ -46,19 +46,32 @@ Supporting three loaders and several Minecraft versions is only maintainable if 
 The code already has the seams for this: `LegacyGL` isolates rendering, `StackData` item data,
 packets go through one registration point, and the content system is plain Java.
 
-### Java 17 for 1.20.1
+### Java 17 for 1.20.1 (done)
 
-Minecraft 1.20.1 runs on Java 17; 1.21.1 runs on Java 21, and the shared code currently uses some
-Java 21 features. Before the 1.20.1 port, `core`, `common` and `api` move to Java 17 source
-compatibility:
+Minecraft 1.20.1 runs on Java 17 and 1.21.1 on Java 21. Every module now compiles with
+`options.release = 17` (`buildSrc/.../mcheli.java-conventions.gradle`) while building and testing on a
+Java 21 toolchain, so the same sources build for both and the 1.21.1 jars run on Java 21 unchanged. javac
+reads Minecraft 1.21.1 and its loaders (Java 21 class files) for a Java 17 compile without complaint;
+`java.disableAutoTargetJvm()` lets Gradle hand them to it.
 
-* `List.getFirst()`/`getLast()`/`removeLast()`/`reversed()` (sequenced collections) become index
-  access or small helpers. `Deque` calls of the same names are already Java 6 and stay.
-* `switch` pattern guards (`case Type t when ...`) become `if` chains.
-* The two virtual-thread uses (`RadarContactSync`, `OnDemandModels`) move to a small shared daemon
-  executor, measured with the benchmark gate.
+What changed in the code:
 
-CI then compiles those modules with `--release 17`, so no Java 21 code comes back in.
+* `List.getFirst()`/`getLast()`/`removeLast()`/`addFirst()` (sequenced collections) became index access
+  where the list is known not to be empty, and `core.math.Lists.first/last/removeLast` (same
+  `NoSuchElementException`) where it might be. `Deque` calls of the same names are Java 6 and stay.
+* Pattern `switch` (type patterns, `when` guards, record patterns, `case null`) became `if` chains in the
+  same order, and `instanceof` patterns on a value already of that type became null checks.
+* `Math.clamp` became `core.sim.math.Clamp.clamp`, the same overloads with the same results and errors
+  (`ClampTest` compares it with `Math.clamp` bit for bit, `-0.0` and NaN included).
+* `Thread.threadId()` became `getId()`, the same number.
+* The two virtual-thread executors (`RadarContactSync`, `OnDemandModels`) became pools from
+  `util.BackgroundWorkers`: a `ForkJoinPool` set up like Java 21's scheduler under virtual threads (as many
+  threads as processors, first in first out, started on demand, ended after 30 s idle, daemon threads that
+  keep the game's context class loader). The radar pool belongs to its server and is shut down with it.
+
+What keeps it so: `--release 17` makes any Java 18+ API or syntax a compile error in every module, and
+`Java17ApiTest` (architecture, see ARCHITECTURE_RULES.md) checks the compiled classes against the Java 17 API
+as well.
 
 ## Forward ports
 

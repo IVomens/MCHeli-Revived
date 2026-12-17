@@ -49,17 +49,22 @@ public final class YamlTags {
     }
 
     private static Tag tag(Object yaml) {
-        return switch (yaml) {
-            case null -> null;
-            case Map<?, ?> map -> compound(map);
-            case List<?> list -> list(list);
-            case Boolean flag -> ByteTag.valueOf(flag);
-            case Integer whole -> IntTag.valueOf(whole);
-            case Long whole -> LongTag.valueOf(whole);
-            case Number number when isWhole(number) -> LongTag.valueOf(number.longValue());
-            case Number number -> DoubleTag.valueOf(number.doubleValue());
-            default -> StringTag.valueOf(String.valueOf(yaml));
-        };
+        if (yaml == null) {
+            return null;
+        } else if (yaml instanceof Map<?, ?> map) {
+            return compound(map);
+        } else if (yaml instanceof List<?> list) {
+            return list(list);
+        } else if (yaml instanceof Boolean flag) {
+            return ByteTag.valueOf(flag);
+        } else if (yaml instanceof Integer whole) {
+            return IntTag.valueOf(whole);
+        } else if (yaml instanceof Long whole) {
+            return LongTag.valueOf(whole);
+        } else if (yaml instanceof Number number) {
+            return isWhole(number) ? LongTag.valueOf(number.longValue()) : DoubleTag.valueOf(number.doubleValue());
+        }
+        return StringTag.valueOf(String.valueOf(yaml));
     }
 
     private static boolean isWhole(Number number) {

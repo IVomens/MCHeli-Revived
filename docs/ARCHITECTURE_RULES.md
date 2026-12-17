@@ -8,8 +8,8 @@ against is a rule in itself:
 
 | Module | Compiles against | So it cannot |
 |---|---|---|
-| `:core` | Java 21, JOML and the `javax.annotation` annotations (JSR 305, compile only) | use Minecraft, Mojang's libraries, a loader, any other library, or the rest of the mod |
-| `:api` | Java 21 and vanilla Minecraft (NeoForm, Mojang names) | use a loader, any library, or the rest of the mod |
+| `:core` | Java 17, JOML and the `javax.annotation` annotations (JSR 305, compile only) | use Minecraft, Mojang's libraries, a loader, any other library, or the rest of the mod |
+| `:api` | Java 17 and vanilla Minecraft (NeoForm, Mojang names) | use a loader, any library, or the rest of the mod |
 | `:common` | `:core`, `:api`, vanilla Minecraft (NeoForm, Mojang names), SnakeYAML, Lombok, the mixin annotations | use NeoForge or Fabric, or reach the loader glue |
 | `:neoforge` | NeoForge, plus the sources of `:core` and `:common` compiled in | be used by `:core`, `:common` or `:fabric` |
 | `:fabric` | Fabric Loader and Fabric API (Loom), plus the sources of `:core` and `:common` compiled in | be used by `:core`, `:common` or `:neoforge` |
@@ -17,17 +17,28 @@ against is a rule in itself:
 A NeoForge call in common code, or a Minecraft call in `:core`, is a compile error rather than a
 test failure.
 
+**Java 17 everywhere.** Every module compiles with `--release 17` (`mcheli.java-conventions.gradle`), though
+the build and the game run on Java 21: the same sources also build for Minecraft 1.20.1, which runs on Java
+17 (ROADMAP.md). A switch pattern, a record pattern, `List.getFirst()`, `Math.clamp` or a virtual thread is a
+compile error on every version, and every version's jar binds the same JDK methods. Use
+`core.math.Lists` for the ends of a list, `core.sim.math.Clamp` for `Math.clamp`, `util.BackgroundWorkers`
+for background pools, and an `if` chain where Java 21 would switch on types.
+
 **Architecture tests.** The `:architecture` module checks the rest with three test classes in
 `architecture/src/test/java/com/ivomens/mcheli/architecture`:
 
 * `ArchitectureRulesTest` reads the compiled classes with ArchUnit (dependencies and fields).
 * `ComponentRulesTest` reads them too, for the vehicle components (see "Components" below).
 * `SourceSizeRulesTest` parses the sources with JavaParser (class and method length).
+* `Java17ApiTest` reads the compiled classes again and checks every JDK class, method, constructor and field
+  they use against the Java 17 API, as javac knows it for `--release 17`. Unlike the other tests it reads the
+  game test classes and the example addon too. It is the second lock behind `--release 17`: it fails even if
+  a module's compile settings change. `Java17ApiSelfTest` proves it finds the Java 18 to 21 additions.
 
 The module needs no Minecraft: it reads class files and sources from disk. The classes are those
 of the `:neoforge` and `:fabric` main source sets, each of which holds the whole mod as it ships
 (`:core`, `:api` and `:common` compiled together with that loader's glue). The sources are the
-`src/main/java` folders of `:core`, `:api`, `:common`, `:neoforge` and `:fabric`. Only main code is checked. Game tests and
+`src/main/java` folders of `:core`, `:api`, `:common`, `:neoforge` and `:fabric`. Only main code is checked (except by `Java17ApiTest`). Game tests and
 unit tests are not.
 
 ## The rules are absolute

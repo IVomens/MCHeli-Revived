@@ -117,12 +117,12 @@ final class PartConversions {
         List<List<VehicleParts.Weapon>> mounts = new ArrayList<>();
         for (var mount : file.weapons()) {
             String type = mount.weapon().name();
-            if (types.isEmpty() || !types.getLast().equals(type)) {
+            if (types.isEmpty() || !types.get(types.size() - 1).equals(type)) {
                 types.add(type);
                 mounts.add(new ArrayList<>());
             }
             Vec3 position = mount.position();
-            mounts.getLast().add(new VehicleParts.Weapon((float) position.x, (float) position.y,
+            mounts.get(mounts.size() - 1).add(new VehicleParts.Weapon((float) position.x, (float) position.y,
                     (float) position.z, mount.yaw(), mount.pitch(), mount.pilotCanUse(), mount.seat(),
                     mount.defaultYaw(), mount.minYaw(), mount.maxYaw(), mount.minPitch(), mount.maxPitch(),
                     mount.turret()));

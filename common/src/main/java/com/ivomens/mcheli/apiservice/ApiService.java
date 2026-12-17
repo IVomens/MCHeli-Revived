@@ -51,13 +51,14 @@ public final class ApiService implements McheliApi {
 
     @Override
     public Optional<Vehicle> vehicleOf(@Nullable Entity entity) {
-        return Optional.ofNullable(switch (entity) {
-            case Vehicle vehicle -> vehicle;
-            case VehicleSeat seat -> seat.getParent();
-            case VehicleHitBox hitBox -> hitBox.owner() instanceof Vehicle owner ? owner : null;
-            case null -> null;
-            default -> Riders.vehicleOf(entity);
-        });
+        if (entity instanceof Vehicle vehicle) {
+            return Optional.of(vehicle);
+        } else if (entity instanceof VehicleSeat seat) {
+            return Optional.ofNullable(seat.getParent());
+        } else if (entity instanceof VehicleHitBox hitBox) {
+            return hitBox.owner() instanceof Vehicle owner ? Optional.of(owner) : Optional.empty();
+        }
+        return Optional.ofNullable(Riders.vehicleOf(entity));
     }
 
     @Override

@@ -68,7 +68,7 @@ class HudExpressionCorpusTest {
             results.add(evaluate(formula, frame));
         }
         if (results.stream().distinct().count() == 1) {
-            return "every frame: " + results.getFirst();
+            return "every frame: " + results.get(0);
         }
         return String.join(" | ", results);
     }
@@ -89,7 +89,7 @@ class HudExpressionCorpusTest {
 
     @Test
     void theVariablesHaveTheTypesTheGridGivesThem() {
-        Map<String, Object> frame = HudVariables.frames(1).getFirst();
+        Map<String, Object> frame = HudVariables.frames(1).get(0);
         assertEquals(HudVariable.values().length, frame.size());
         HudFrames.of(frame);
     }

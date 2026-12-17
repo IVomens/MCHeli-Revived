@@ -5,6 +5,7 @@ import com.ivomens.mcheli.core.sim.body.BodyState;
 import com.ivomens.mcheli.core.sim.body.MotionStep;
 import com.ivomens.mcheli.core.sim.control.ControlInput;
 import com.ivomens.mcheli.core.sim.control.ThrottleCommand;
+import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.core.sim.math.Vec3d;
 import com.ivomens.mcheli.core.sim.port.SimSettings;
 import com.ivomens.mcheli.core.sim.propulsion.RotorThrottle;
@@ -103,7 +104,7 @@ class AltitudeHoldFlightTest {
         ControlInput input = new ControlInput(keys.up(), keys.down(), false, false, false);
         ThrottleLever lever = new ThrottleLever(this.throttle, 0.0F, () -> false);
         RotorThrottle.pilot(lever, input, KEY_STEP, settings);
-        this.throttle = Math.clamp(lever.throttle(), 0.0, 1.0);
+        this.throttle = Clamp.clamp(lever.throttle(), 0.0, 1.0);
         MotionStep step = this.model.step(this.body, SimFakes.throttle(this.throttle), input, HANDLING,
                 SimFakes.context(SimFakes.FixedTerrain.OPEN_SKY, this.collider));
         this.climb = this.collider.last().velocity().y();

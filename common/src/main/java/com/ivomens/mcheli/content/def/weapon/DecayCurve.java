@@ -6,6 +6,7 @@ import com.ivomens.mcheli.core.content.schema.ReadContext;
 import com.ivomens.mcheli.core.content.schema.ValueCodec;
 import com.ivomens.mcheli.core.content.schema.ValueShape;
 import com.ivomens.mcheli.core.content.schema.YamlEntry;
+import com.ivomens.mcheli.core.math.Lists;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -68,7 +69,7 @@ public record DecayCurve(List<Segment> segments) {
         public Object toYaml(List<DecayCurve> curves) {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("Type", SEGMENTED);
-            map.put("Segments", curves.getFirst().segments.stream()
+            map.put("Segments", Lists.first(curves).segments.stream()
                     .map(segment -> List.of(segment.startDistance, segment.damageMultiplier))
                     .toList());
             return map;

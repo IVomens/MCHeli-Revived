@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.config;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -57,7 +59,7 @@ public record DoubleOption(String key, Double defaultValue, double min, double m
         if (value >= this.min && value <= this.max) {
             return value;
         }
-        double fallback = this.outOfRange == RangePolicy.CLAMP ? Math.clamp(value, this.min, this.max)
+        double fallback = this.outOfRange == RangePolicy.CLAMP ? Clamp.clamp(value, this.min, this.max)
                 : this.defaultValue;
         String bound = value < this.min ? "below the minimum, " + format(this.min)
                 : "above the maximum, " + format(this.max);

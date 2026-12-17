@@ -14,6 +14,7 @@ import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.helicopter.HelicopterEntity;
 import com.ivomens.mcheli.networking.Network;
 import com.ivomens.mcheli.plane.PlaneEntity;
+import com.ivomens.mcheli.util.BackgroundWorkers;
 import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -33,12 +34,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * Sends each player the radar contacts around them. Every {@code RadarUpdateInterval} ticks the tracked entities
  * (players, lockable MCHeli entities and the targets addons registered) are snapshotted on the server thread;
- * the per-player range filtering and message building run on virtual threads. One per server ({@link #of}),
+ * the per-player range filtering and message building run on background threads ({@link BackgroundWorkers}),
+ * one task per player. One per server ({@link #of}),
  * closed when the server stops.
  * <p>
  * Only players aboard a vehicle get contacts: the radar is drawn by the vehicle's instruments, and nothing
@@ -59,7 +60,7 @@ public final class RadarContactSync implements AutoCloseable {
     private final Map<Integer, EntityInfo> contacts = new ConcurrentHashMap<>();
     /** The players aboard a vehicle at the last snapshot, by UUID. */
     private final Map<UUID, RadarReceiver> receivers = new ConcurrentHashMap<>();
-    private final ExecutorService radarExecutor = Executors.newVirtualThreadPerTaskExecutor();
+    private final ExecutorService radarExecutor = BackgroundWorkers.create("MCHeli radar");
     private int tickCounter;
     private long snapshotSeq = 0L;
 

@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.core.input;
 
+import com.ivomens.mcheli.core.sim.math.Clamp;
+
 /**
  * A joystick axis read as a throttle. The server owns the throttle and only knows the throttle keys,
  * so the axis sets a target the keys then chase (see {@code core.sim.control.ThrottleServo}).
@@ -21,7 +23,7 @@ public final class ThrottleAxis {
 
     /** The throttle a lever at {@code value} (-1 forward to 1 back) asks for, 0 to 1. */
     public static double leverPosition(float value) {
-        return Math.clamp((1.0 - Math.clamp(value, -1.0F, 1.0F)) / 2.0, 0.0, 1.0);
+        return Clamp.clamp((1.0 - Clamp.clamp(value, -1.0F, 1.0F)) / 2.0, 0.0, 1.0);
     }
 
     /**
@@ -41,7 +43,7 @@ public final class ThrottleAxis {
             return this.target;
         }
         double from = Double.isNaN(this.target) ? throttle : this.target;
-        this.target = Math.clamp(from - value * ratePerSecond * dtSeconds, 0.0, 1.0);
+        this.target = Clamp.clamp(from - value * ratePerSecond * dtSeconds, 0.0, 1.0);
         return this.target;
     }
 

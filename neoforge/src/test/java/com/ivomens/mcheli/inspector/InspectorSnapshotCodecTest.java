@@ -45,7 +45,7 @@ class InspectorSnapshotCodecTest {
         assertEquals(snapshot, copy);
         assertFalse(copy.truncated());
         assertEquals("0.450", copy.value(InspectorTab.OVERVIEW, "State", "throttle").orElseThrow());
-        assertEquals(List.of("Speed"), copy.sections(InspectorTab.DEFINITION).getFirst().entries().stream()
+        assertEquals(List.of("Speed"), copy.sections(InspectorTab.DEFINITION).get(0).entries().stream()
                 .map(InspectorEntry::key).toList());
     }
 
@@ -87,8 +87,8 @@ class InspectorSnapshotCodecTest {
     void builderCutsTextsToTheirCodecLengths() {
         SnapshotBuilder builder = new SnapshotBuilder(1, "tank/m1a2", 0L);
         builder.section(InspectorTab.WEAPONS, "w".repeat(200), "").put("k".repeat(100), "v".repeat(500));
-        InspectorSection section = builder.build().sections().getFirst();
-        InspectorEntry entry = section.entries().getFirst();
+        InspectorSection section = builder.build().sections().get(0);
+        InspectorEntry entry = section.entries().get(0);
 
         assertEquals(InspectorSection.MAX_TITLE, section.title().length());
         assertEquals(InspectorEntry.MAX_KEY, entry.key().length());

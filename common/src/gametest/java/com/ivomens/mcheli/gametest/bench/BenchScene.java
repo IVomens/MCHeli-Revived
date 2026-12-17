@@ -118,7 +118,7 @@ final class BenchScene {
         }
         vehicle.fuel().setAmount(vehicle.fuel().capacity());
         WingmanService.of(this.level).roster().put(vehicle.getUUID(),
-                Wingman.follower(this.leaders.getLast(), slot, null));
+                Wingman.follower(this.leaders.get(this.leaders.size() - 1), slot, null));
         this.followers.add(vehicle);
     }
 
@@ -204,7 +204,7 @@ final class BenchScene {
     /** The first player to board, whose traffic the benchmark measures as a pilot's; null without crew. */
     @Nullable
     MockPlayer firstCrew() {
-        return this.crew.isEmpty() ? null : this.crew.getFirst().player();
+        return this.crew.isEmpty() ? null : this.crew.get(0).player();
     }
 
     /** Every mock player of the scene, for draining their connections. */

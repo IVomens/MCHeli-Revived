@@ -33,7 +33,11 @@ final class GroundPartCapture {
     /** The part tree's state, or null for vehicles that are not ground vehicles or carry no weapon. */
     @Nullable
     static GroundParts capture(AircraftEntity ac, float tickTime) {
-        if (!(ac instanceof GroundVehicleEntity vehicle) || !(vehicle.groundVehicleSpec() instanceof VehicleSpec info)) {
+        if (!(ac instanceof GroundVehicleEntity vehicle)) {
+            return null;
+        }
+        VehicleSpec info = vehicle.groundVehicleSpec();
+        if (info == null) {
             return null;
         }
         WeaponGroup weaponSet = vehicle.weapons().pilotWeapon();

@@ -5,6 +5,9 @@ import com.ivomens.mcheli.util.ModLogger;
 import com.ivomens.mcheli.vehicle.client.render.flywheel.FlywheelVehicleStats;
 import net.minecraft.client.Minecraft;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
@@ -33,6 +36,8 @@ final class FlywheelProbe {
     private static final int MIN_HISTORY = 30;
     private static final com.sun.management.ThreadMXBean THREADS =
             (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+    /** Java 21's total over every thread that ever ran; null on Java 17 (see {@link #allocatedBytes()}). */
+    private static final MethodHandle TOTAL_ALLOCATED = totalAllocated();
     private static final List<GarbageCollectorMXBean> COLLECTORS = ManagementFactory.getGarbageCollectorMXBeans();
 
     private static FlywheelVehicleStats.Counts last = FlywheelVehicleStats.counts();
@@ -41,7 +46,7 @@ final class FlywheelProbe {
 
     private static FlywheelVehicleStats.Counts lastFrame = FlywheelVehicleStats.counts();
     private static long lastFrameEnd;
-    private static long lastAllocated = THREADS.getTotalThreadAllocatedBytes();
+    private static long lastAllocated = allocatedBytes();
     private static long lastGcCount = gcCount();
     private static long lastGcMillis = gcMillis();
     private static int lastInstancers = -1;
@@ -112,7 +117,7 @@ final class FlywheelProbe {
         FlywheelVehicleStats.Counts counts = FlywheelVehicleStats.counts();
         FlywheelVehicleStats.Counts delta = counts.since(lastFrame);
         lastFrame = counts;
-        long allocated = THREADS.getTotalThreadAllocatedBytes();
+        long allocated = allocatedBytes();
         long gcs = gcCount();
         long gcTime = gcMillis();
         int instancers = delta.frames() > 0 ? instancers() : lastInstancers;
@@ -206,5 +211,30 @@ final class FlywheelProbe {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return -1;
         }
+    }
+
+    private static MethodHandle totalAllocated() {
+        try {
+            return MethodHandles.publicLookup().findVirtual(com.sun.management.ThreadMXBean.class,
+                    "getTotalThreadAllocatedBytes", MethodType.methodType(long.class));
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /** The bytes the threads allocated so far: all threads on Java 21, the live ones on Java 17. */
+    private static long allocatedBytes() {
+        if (TOTAL_ALLOCATED != null) {
+            try {
+                return (long) TOTAL_ALLOCATED.invokeExact(THREADS);
+            } catch (Throwable e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        long total = 0;
+        for (long bytes : THREADS.getThreadAllocatedBytes(THREADS.getAllThreadIds())) {
+            total += Math.max(0, bytes);
+        }
+        return total;
     }
 }

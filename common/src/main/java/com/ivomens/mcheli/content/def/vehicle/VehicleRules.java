@@ -134,7 +134,7 @@ public final class VehicleRules {
         List<String> types = new ArrayList<>();
         for (Mount mount : file.weapons()) {
             String type = mount.weapon().name();
-            if (types.isEmpty() || !types.getLast().equals(type)) {
+            if (types.isEmpty() || !types.get(types.size() - 1).equals(type)) {
                 types.add(type);
             }
         }

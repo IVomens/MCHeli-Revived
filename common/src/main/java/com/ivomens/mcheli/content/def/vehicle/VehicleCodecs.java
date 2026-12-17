@@ -67,7 +67,7 @@ final class VehicleCodecs {
     static final ValueCodec<List<String>> ONE_OR_MORE_NAMES = ValueCodec.of(
             VehicleCodecs::namesFromYaml,
             text -> List.of(text.toLowerCase(Locale.ROOT).split("\\s*/\\s*")),
-            names -> names.size() == 1 ? names.getFirst() : names).shaped(ValueShape.oneOrMore(ValueShape.text()));
+            names -> names.size() == 1 ? names.get(0) : names).shaped(ValueShape.oneOrMore(ValueShape.text()));
 
     /** Weapon types separated by {@code /}, in lower case. */
     static final ValueCodec<List<String>> SLASHED_NAMES = ValueCodec.of(
@@ -342,7 +342,7 @@ final class VehicleCodecs {
         Map<String, List<Integer>> byVehicle = new LinkedHashMap<>();
         racks.forEach(rack -> byVehicle.computeIfAbsent(rack.name(), name -> new ArrayList<>()).add(rack.rack()));
         Map<String, Object> map = new LinkedHashMap<>();
-        byVehicle.forEach((name, numbers) -> map.put(name, numbers.size() == 1 ? numbers.getFirst()
+        byVehicle.forEach((name, numbers) -> map.put(name, numbers.size() == 1 ? numbers.get(0)
                 : new InlineList(numbers)));
         return map;
     }

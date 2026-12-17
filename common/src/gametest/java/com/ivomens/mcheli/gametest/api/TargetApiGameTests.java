@@ -133,7 +133,7 @@ public final class TargetApiGameTests {
                 + radar.lockCount() + " of " + radar.lockTicks() + ", target " + radar.target() + ", in level "
                 + (level.getEntity(cart.getId()) == cart));
         check(profile.locks.size() == 1, "the profile heard " + profile.locks.size() + " locks");
-        check(profile.locks.getFirst().seeker() == SeekerType.RADAR && profile.locks.getFirst().user() == shooter,
+        check(profile.locks.get(0).seeker() == SeekerType.RADAR && profile.locks.get(0).user() == shooter,
                 "the lock reached the profile wrong");
 
         ProjectileEntity missile = new ProjectileEntity(ProjectileKind.AA_MISSILE.entityType(), level);
@@ -142,7 +142,7 @@ public final class TargetApiGameTests {
         missile.setTarget(cart);
         missile.setTarget(cart);
         check(profile.missiles.size() == 1, "the profile heard of " + profile.missiles.size() + " missiles");
-        check(profile.missiles.getFirst().missile() == missile && "aim120".equals(profile.missiles.getFirst().weaponId()),
+        check(profile.missiles.get(0).missile() == missile && "aim120".equals(profile.missiles.get(0).weaponId()),
                 "the missile reached the profile wrong");
         missile.setTarget(null);
         missile.discard();

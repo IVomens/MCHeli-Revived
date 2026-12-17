@@ -479,6 +479,6 @@ public class GltdEntity extends McheliEntity implements SinglePassenger {
     @Override
     public Entity getRiddenByEntity() {
         List<Entity> passengers = getPassengers();
-        return passengers.isEmpty() ? null : passengers.getFirst();
+        return passengers.isEmpty() ? null : passengers.get(0);
     }
 }

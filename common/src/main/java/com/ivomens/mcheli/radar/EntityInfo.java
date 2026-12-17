@@ -67,20 +67,26 @@ public record EntityInfo(int entityId, String worldName, String entityName, Rada
      * {@code mcheli:aa_missile} kind.
      */
     public static RadarContactKind kindOf(Entity e) {
-        return switch (e) {
-            case ShipEntity ignored -> RadarContactKind.SHIP;
-            case AbstractPlaneEntity ignored -> RadarContactKind.PLANE;
-            case HelicopterEntity ignored -> RadarContactKind.HELICOPTER;
-            case TankEntity ignored -> RadarContactKind.TANK;
-            case GroundVehicleEntity ignored -> RadarContactKind.GROUND_VEHICLE;
-            case ChaffEntity ignored -> RadarContactKind.CHAFF;
-            case FlareEntity ignored -> RadarContactKind.FLARE;
-            case ProjectileEntity projectile when projectile.kind() == ProjectileKind.AA_MISSILE ->
-                    RadarContactKind.AIR_TO_AIR_MISSILE;
-            case ProjectileEntity projectile when projectile.kind().isGuidedMissile() ->
-                    RadarContactKind.OTHER_MISSILE;
-            default -> RadarContactKind.OTHER;
-        };
+        if (e instanceof ShipEntity) {
+            return RadarContactKind.SHIP;
+        } else if (e instanceof AbstractPlaneEntity) {
+            return RadarContactKind.PLANE;
+        } else if (e instanceof HelicopterEntity) {
+            return RadarContactKind.HELICOPTER;
+        } else if (e instanceof TankEntity) {
+            return RadarContactKind.TANK;
+        } else if (e instanceof GroundVehicleEntity) {
+            return RadarContactKind.GROUND_VEHICLE;
+        } else if (e instanceof ChaffEntity) {
+            return RadarContactKind.CHAFF;
+        } else if (e instanceof FlareEntity) {
+            return RadarContactKind.FLARE;
+        } else if (e instanceof ProjectileEntity projectile && projectile.kind() == ProjectileKind.AA_MISSILE) {
+            return RadarContactKind.AIR_TO_AIR_MISSILE;
+        } else if (e instanceof ProjectileEntity projectile && projectile.kind().isGuidedMissile()) {
+            return RadarContactKind.OTHER_MISSILE;
+        }
+        return RadarContactKind.OTHER;
     }
 
     public double getDistanceToEntity(Entity e) {

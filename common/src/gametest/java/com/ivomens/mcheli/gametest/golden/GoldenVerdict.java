@@ -19,7 +19,7 @@ final class GoldenVerdict {
     /** A failure message, or null when the case passes. */
     static String check(GoldenCase golden, List<GoldenFile> recordings) {
         Path file = GoldenMode.goldenDir().resolve(golden.relativePath());
-        GoldenFile actual = recordings.getFirst();
+        GoldenFile actual = recordings.get(0);
         if (GoldenMode.CURRENT.records()) {
             return record(file, recordings);
         }
@@ -43,12 +43,12 @@ final class GoldenVerdict {
     private static String record(Path file, List<GoldenFile> recordings) {
         for (int i = 1; i < recordings.size(); i++) {
             Optional<String> difference =
-                    TrajectoryComparator.firstDifference(recordings.getFirst(), recordings.get(i));
+                    TrajectoryComparator.firstDifference(recordings.get(0), recordings.get(i));
             if (difference.isPresent()) {
                 return "not deterministic: run " + (i + 1) + " differs from run 1 at " + difference.get();
             }
         }
-        GoldenFile recorded = recordings.getFirst();
+        GoldenFile recorded = recordings.get(0);
         try {
             // keep the old file (and its commit) when nothing but the header would change
             if (!Files.isRegularFile(file) || !read(file).sameData(recorded)) {

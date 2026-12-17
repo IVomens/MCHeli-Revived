@@ -116,48 +116,46 @@ public final class LegacyHudView {
     /** The old elements kept no line for YAML commands, which had none to keep. */
     private void element(String path, HudOp op, boolean legacyTxt) {
         int line = legacyTxt ? op.line() : 0;
-        switch (op) {
-            case HudOp.Exit exit -> header(path, "Exit", line);
-            case HudOp.Call call -> {
-                header(path, "Call", line);
-                text(path + ".hudName", call.hud());
-            }
-            case HudOp.Color color -> {
-                header(path, "Color", line);
-                color(path + ".color", color.argb());
-            }
-            case HudOp.DrawString text -> drawString(path, line, text);
-            case HudOp.DrawRect rect -> {
-                header(path, "Rect", line);
-                expressions(path, List.of("left", "top", "width", "height"), x(rect.position()), y(rect.position()),
-                        x(rect.size()), y(rect.size()));
-            }
-            case HudOp.DrawLine drawn -> drawLine(path, line, drawn);
-            case HudOp.DrawTexture texture -> drawTexture(path, line, texture);
-            case HudOp.DrawRadar radar -> {
-                header(path, "Radar", line);
-                expressions(path, List.of("rot", "left", "top", "width", "height"), radar.rotation(),
-                        x(radar.position()), y(radar.position()), x(radar.size()), y(radar.size()));
-                this.lines.accept(path + ".isEntityRadar", Boolean.toString(radar.entityRadar()));
-                this.lines.accept(path + ".buffer.size", "0");
-            }
-            case HudOp.DrawGraduation scale -> {
-                header(path, "Graduation", line);
-                expressions(path, List.of("rot", "roll", "posX", "posY"), scale.rotation(), scale.roll(),
-                        x(scale.position()), y(scale.position()));
-                this.lines.accept(path + ".type", Integer.toString(scale.type() == null ? -1 : scale.type().ordinal()));
-                zeros(path + ".lineBuffer", BOX);
-                zeros(path + ".ticks", GRADUATION_TICKS);
-                zeros(path + ".bracket", BOX);
-            }
-            case HudOp.CameraRotation camera -> {
-                header(path, "CameraRot", line);
-                expressions(path, List.of("posX", "posY"), x(camera.position()), y(camera.position()));
-                zeros(path + ".frame", BOX);
-                zeros(path + ".crosshair", CROSSHAIR);
-                zeros(path + ".marker", BOX);
-            }
-            case HudOp.If block -> throw new IllegalArgumentException("an If block is not one element");
+        if (op instanceof HudOp.Exit exit) {
+            header(path, "Exit", line);
+        } else if (op instanceof HudOp.Call call) {
+            header(path, "Call", line);
+            text(path + ".hudName", call.hud());
+        } else if (op instanceof HudOp.Color color) {
+            header(path, "Color", line);
+            color(path + ".color", color.argb());
+        } else if (op instanceof HudOp.DrawString text) {
+            drawString(path, line, text);
+        } else if (op instanceof HudOp.DrawRect rect) {
+            header(path, "Rect", line);
+            expressions(path, List.of("left", "top", "width", "height"), x(rect.position()), y(rect.position()),
+                    x(rect.size()), y(rect.size()));
+        } else if (op instanceof HudOp.DrawLine drawn) {
+            drawLine(path, line, drawn);
+        } else if (op instanceof HudOp.DrawTexture texture) {
+            drawTexture(path, line, texture);
+        } else if (op instanceof HudOp.DrawRadar radar) {
+            header(path, "Radar", line);
+            expressions(path, List.of("rot", "left", "top", "width", "height"), radar.rotation(),
+                    x(radar.position()), y(radar.position()), x(radar.size()), y(radar.size()));
+            this.lines.accept(path + ".isEntityRadar", Boolean.toString(radar.entityRadar()));
+            this.lines.accept(path + ".buffer.size", "0");
+        } else if (op instanceof HudOp.DrawGraduation scale) {
+            header(path, "Graduation", line);
+            expressions(path, List.of("rot", "roll", "posX", "posY"), scale.rotation(), scale.roll(),
+                    x(scale.position()), y(scale.position()));
+            this.lines.accept(path + ".type", Integer.toString(scale.type() == null ? -1 : scale.type().ordinal()));
+            zeros(path + ".lineBuffer", BOX);
+            zeros(path + ".ticks", GRADUATION_TICKS);
+            zeros(path + ".bracket", BOX);
+        } else if (op instanceof HudOp.CameraRotation camera) {
+            header(path, "CameraRot", line);
+            expressions(path, List.of("posX", "posY"), x(camera.position()), y(camera.position()));
+            zeros(path + ".frame", BOX);
+            zeros(path + ".crosshair", CROSSHAIR);
+            zeros(path + ".marker", BOX);
+        } else if (op instanceof HudOp.If block) {
+            throw new IllegalArgumentException("an If block is not one element");
         }
     }
 
@@ -220,7 +218,7 @@ public final class LegacyHudView {
     /** One ARGB formula, or four components combined the way the old colour element combined them. */
     private void color(String path, List<String> argb) {
         if (argb.size() == 1) {
-            expression(path, argb.getFirst());
+            expression(path, argb.get(0));
             return;
         }
         List<String> normalised = argb.stream().map(Formula::normalise).toList();

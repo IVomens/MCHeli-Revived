@@ -157,12 +157,11 @@ public final class JsonSchemaEmitter {
     private <S> void collectPaths(Section<?, S> section, String path) {
         for (Member<S> member : section.members()) {
             String memberPath = path.isEmpty() ? member.key() : path + "." + member.key();
-            switch (member) {
-                case Field<S, ?> field -> this.paths.putIfAbsent(field, memberPath);
-                case Section<S, ?> child -> collectPaths(child, memberPath);
-                case KeyAlias<S> alias -> {
-                    // its target is collected where it is declared
-                }
+            // a KeyAlias's target is collected where it is declared
+            if (member instanceof Field<S, ?> field) {
+                this.paths.putIfAbsent(field, memberPath);
+            } else if (member instanceof Section<S, ?> child) {
+                collectPaths(child, memberPath);
             }
         }
     }
@@ -234,11 +233,12 @@ public final class JsonSchemaEmitter {
     }
 
     private <S> JsonObject member(Member<S> member) {
-        return switch (member) {
-            case Field<S, ?> field -> field(field);
-            case Section<S, ?> child -> childSection(child);
-            case KeyAlias<S> alias -> keyAlias(alias);
-        };
+        if (member instanceof Field<S, ?> field) {
+            return field(field);
+        } else if (member instanceof Section<S, ?> child) {
+            return childSection(child);
+        }
+        return keyAlias((KeyAlias<S>) member);
     }
 
     private JsonObject childSection(Section<?, ?> child) {
@@ -310,23 +310,24 @@ public final class JsonSchemaEmitter {
 
     /** A YAML value as the emitter writes it, as JSON. */
     static JsonElement json(Object value) {
-        return switch (value) {
-            case null -> JsonNull.INSTANCE;
-            case Boolean flag -> new JsonPrimitive(flag);
-            case Float number -> new JsonPrimitive(ShapeWriter.number(Double.parseDouble(Float.toString(number))));
-            case Number number -> new JsonPrimitive(ShapeWriter.number(number.doubleValue()));
-            case List<?> list -> {
-                JsonArray array = new JsonArray();
-                list.forEach(item -> array.add(json(item)));
-                yield array;
-            }
-            case Map<?, ?> map -> {
-                JsonObject object = new JsonObject();
-                map.forEach((key, item) -> object.add(String.valueOf(key), json(item)));
-                yield object;
-            }
-            default -> new JsonPrimitive(String.valueOf(value));
-        };
+        if (value == null) {
+            return JsonNull.INSTANCE;
+        } else if (value instanceof Boolean flag) {
+            return new JsonPrimitive(flag);
+        } else if (value instanceof Float number) {
+            return new JsonPrimitive(ShapeWriter.number(Double.parseDouble(Float.toString(number))));
+        } else if (value instanceof Number number) {
+            return new JsonPrimitive(ShapeWriter.number(number.doubleValue()));
+        } else if (value instanceof List<?> list) {
+            JsonArray array = new JsonArray();
+            list.forEach(item -> array.add(json(item)));
+            return array;
+        } else if (value instanceof Map<?, ?> map) {
+            JsonObject object = new JsonObject();
+            map.forEach((key, item) -> object.add(String.valueOf(key), json(item)));
+            return object;
+        }
+        return new JsonPrimitive(String.valueOf(value));
     }
 
     private static JsonObject aliasOf(JsonObject property, String key) {

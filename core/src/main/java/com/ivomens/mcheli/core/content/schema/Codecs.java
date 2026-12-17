@@ -195,16 +195,21 @@ public final class Codecs {
 
     /** How a YAML value reads to a pack author: {@code the whole number 3}, {@code the text "fast"}. */
     public static String describe(Object raw) {
-        return switch (raw) {
-            case null -> "nothing";
-            case String text -> "the text \"" + text + "\"";
-            case Integer whole -> "the whole number " + whole;
-            case Long whole -> "the whole number " + whole;
-            case Number number -> "the number " + number;
-            case Boolean flag -> flag.toString();
-            case Map<?, ?> map -> "a section of keys";
-            case List<?> list -> "a list";
-            default -> raw.getClass().getSimpleName();
-        };
+        if (raw == null) {
+            return "nothing";
+        } else if (raw instanceof String text) {
+            return "the text \"" + text + "\"";
+        } else if (raw instanceof Integer || raw instanceof Long) {
+            return "the whole number " + raw;
+        } else if (raw instanceof Number) {
+            return "the number " + raw;
+        } else if (raw instanceof Boolean flag) {
+            return flag.toString();
+        } else if (raw instanceof Map<?, ?>) {
+            return "a section of keys";
+        } else if (raw instanceof List<?>) {
+            return "a list";
+        }
+        return raw.getClass().getSimpleName();
     }
 }

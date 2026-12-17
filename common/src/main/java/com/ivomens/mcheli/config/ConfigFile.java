@@ -100,23 +100,25 @@ public record ConfigFile(List<Layout> layout, List<BoolOption> flags, boolean ve
     }
 
     private static Stream<Option<?>> entries(List<Layout> pieces) {
-        return pieces.stream().flatMap(piece -> switch (piece) {
-            case Layout.Entry entry -> Stream.of(entry.option());
-            case Layout.When when -> entries(when.then());
-            case Layout.Text text -> Stream.empty();
+        return pieces.stream().flatMap(piece -> {
+            if (piece instanceof Layout.Entry entry) {
+                return Stream.of(entry.option());
+            } else if (piece instanceof Layout.When when) {
+                return entries(when.then());
+            }
+            // Layout.Text
+            return Stream.empty();
         });
     }
 
     private static void render(List<Layout> pieces, ConfigValues values, List<String> lines) {
         for (Layout piece : pieces) {
-            switch (piece) {
-                case Layout.Text text -> lines.add(text.line());
-                case Layout.Entry entry -> renderEntry(entry.option(), values, lines);
-                case Layout.When when -> {
-                    if (when.condition().test(values)) {
-                        render(when.then(), values, lines);
-                    }
-                }
+            if (piece instanceof Layout.Text text) {
+                lines.add(text.line());
+            } else if (piece instanceof Layout.Entry entry) {
+                renderEntry(entry.option(), values, lines);
+            } else if (piece instanceof Layout.When when && when.condition().test(values)) {
+                render(when.then(), values, lines);
             }
         }
     }

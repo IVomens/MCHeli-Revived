@@ -84,7 +84,7 @@ record HudTraceFrame(String name, boolean autoScaleRequested, Map<String, Object
     private static HudTraceFrame frame(String name, boolean autoScale, Consumer<Map<String, Object>> overrides,
                                        int altitude, int hp, String weapon, String ammo, String reserve,
                                        boolean hasWeapon, int magazine) {
-        Map<String, Object> vars = new LinkedHashMap<>(HudVariables.frames(1).getFirst());
+        Map<String, Object> vars = new LinkedHashMap<>(HudVariables.frames(1).get(0));
         overrides.accept(vars);
         HudVariables.derive(vars);
 

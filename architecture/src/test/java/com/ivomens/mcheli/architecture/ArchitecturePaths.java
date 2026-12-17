@@ -26,6 +26,18 @@ final class ArchitecturePaths {
                 "../neoforge/build/classes/java/main", "../fabric/build/classes/java/main")));
     }
 
+    /**
+     * Everything compiled from the shared sources and the loader glue, game tests included, and the example
+     * addon: what has to build for Minecraft 1.20.1 on Java 17 as well.
+     */
+    static List<Path> java17Classes() {
+        return paths(System.getProperty("architecture.java17Classes", String.join(File.pathSeparator,
+                "../neoforge/build/classes/java/main", "../neoforge/build/classes/java/gametest",
+                "../fabric/build/classes/java/main", "../fabric/build/classes/java/gametest",
+                "../examples/example-addon/build/classes/java/main",
+                "../examples/example-addon/build/classes/java/gametest")));
+    }
+
     /** The main source folders of every module. */
     static List<Path> mainSources() {
         return paths(System.getProperty("architecture.mainSources", String.join(File.pathSeparator,
