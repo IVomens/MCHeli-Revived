@@ -9,7 +9,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,6 +18,8 @@ import org.jetbrains.annotations.NotNull;
  * existing worlds load unchanged. Loader glue exposes it to pipes and hoppers.
  */
 public class ItemSlots {
+
+    private static final int SLOT_LIMIT = 64;
 
     private final NonNullList<ItemStack> stacks;
     private final Runnable onChanged;
@@ -43,8 +44,12 @@ public class ItemSlots {
         this.onChanged.run();
     }
 
+    /**
+     * 64 on every Minecraft version: 1.21 allows stacks of 99, 1.20.1 does not, and a vehicle's
+     * inventory must hold the same amount (and load the same save) on both.
+     */
     public int getSlotLimit(int slot) {
-        return Item.ABSOLUTE_MAX_STACK_SIZE;
+        return SLOT_LIMIT;
     }
 
     public boolean isItemValid(int slot, ItemStack stack) {

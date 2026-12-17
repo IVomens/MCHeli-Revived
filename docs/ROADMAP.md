@@ -24,15 +24,18 @@ Everything below is planned work, in the order of the next section.
 
 Supporting three loaders and several Minecraft versions is only maintainable if a bug is fixed once.
 
-1. **One branch, built per version with Stonecutter.** All versions live on `main`. The few places
-   that differ between Minecraft versions carry Stonecutter version markers, and the build produces
-   one jar per version and loader. A fix lands once and ships in every jar. No long-lived version
-   branches and no cherry-picking.
+1. **One branch, one source tree, a small overlay per version.** All versions live on `main`. Shared
+   code never mentions a Minecraft version. Each version difference is a named class in
+   `com.ivomens.mcheli.compat` (or a mixin in `mixin.compat`), written once per version in
+   `src/mc1201/java` and `src/mc1211/java` with identical signatures, and a contract test stops the
+   pairs from drifting. `-Pmc=1.20.1` selects the version. A fix lands once and ships in every jar.
+   No long-lived version branches and no cherry-picking. The design and the measured drift are in
+   [PORT_1_20_1.md](PORT_1_20_1.md).
 2. **`core`** – the simulation (flight models, ballistics, guidance, radar maths): plain Java, no
    Minecraft, identical on every version.
 3. **`common`** – vehicles, weapons, content parsers, HUD logic, networking payloads, written
-   against vanilla Minecraft (Mojang mappings). This is where most version markers go: rendering,
-   networking and item data.
+   against vanilla Minecraft (Mojang mappings). Rendering, networking and item data reach Minecraft
+   through the compat seams.
 4. **Thin loader modules** – `neoforge`, `fabric`, and `forge` for 1.20.1. Each implements the
    platform services: registration, networking, events, config and mod file access, capabilities
    and transfer APIs, chunk tickets.
