@@ -8,37 +8,54 @@ every build.
 
 | Version | Loader | State |
 |---|---|---|
-| 1.21.1 | NeoForge | **Primary.** Feature-complete port of McHeli CE, cleaned up, tested on a dedicated server. |
+| 1.21.1 | NeoForge, Fabric | **Primary.** Feature-complete port of McHeli CE, rewritten, tested on both loaders by the game tests and on a dedicated server. API 1.1 for addons. |
 
-Everything below is planned work.
+Everything below is planned work, in the order of the next section.
 
-Fabric 1.21.1 is the first loader to add: findings and the step-by-step plan are in
-[FABRIC_PORT.md](FABRIC_PORT.md).
+## Next targets
 
-## How the code has to be organised first
+1. **1.20.1 on Forge** (and Fabric). The first port after the 2.0.0 beta, because 1.20.1 is where
+   most modpacks still are and Forge is their loader. The Forge jar also runs on NeoForge's 1.20.1
+   fork, which loads Forge mods, so there is no separate NeoForge 1.20.1 build.
+2. **26.1** on NeoForge and Fabric, for players on current Minecraft.
+3. The older backports below, by player count, once people ask for them.
 
-Supporting three loaders and ~10 Minecraft versions is only maintainable if most of the code does
-not know which loader or version it runs on.
+## How the versions share one codebase
 
-1. **`common` module** – vehicles, weapons, physics, the content parsers, HUD logic, networking
-   payload classes. Written against vanilla Minecraft (Mojang mappings) only.
-2. **Thin platform modules** – `neoforge`, `forge`, `fabric`. Each one implements a small set of
-   platform services:
-   * registration (items, blocks, entity types, menus, sounds),
-   * networking channel and payload registration,
-   * events (ticks, entity join/leave, damage, input, HUD layers, render stages),
-   * config file location, mod file access (for built-in content and addon packs),
-   * capabilities / transfer APIs (fluid tank on aircraft, FE charger),
-   * chunk tickets for the opt-in UAV and projectile leases.
-3. **Version branches** – one long-lived branch per Minecraft version family (`mc/1.20.1`,
-   `mc/1.21.1`, `mc/26.x`, ...). A fix lands on the newest branch and is cherry-picked down.
-   The multi-loader layout lives inside each branch.
+Supporting three loaders and several Minecraft versions is only maintainable if a bug is fixed once.
 
-Build tooling: the NeoForged MultiLoader template (ModDevGradle for NeoForge/Forge, Fabric Loom for
-Fabric) gives one Gradle build that produces all loader jars for a version.
+1. **One branch, built per version with Stonecutter.** All versions live on `main`. The few places
+   that differ between Minecraft versions carry Stonecutter version markers, and the build produces
+   one jar per version and loader. A fix lands once and ships in every jar. No long-lived version
+   branches and no cherry-picking.
+2. **`core`** – the simulation (flight models, ballistics, guidance, radar maths): plain Java, no
+   Minecraft, identical on every version.
+3. **`common`** – vehicles, weapons, content parsers, HUD logic, networking payloads, written
+   against vanilla Minecraft (Mojang mappings). This is where most version markers go: rendering,
+   networking and item data.
+4. **Thin loader modules** – `neoforge`, `fabric`, and `forge` for 1.20.1. Each implements the
+   platform services: registration, networking, events, config and mod file access, capabilities
+   and transfer APIs, chunk tickets.
+5. **CI builds and game-tests every version** on every push. The golden trajectories come from
+   `core`, so they must match on every version: a fix that changes behaviour on one version fails
+   the build before it ships.
 
-The port already has the right seams for this: `LegacyGL` isolates rendering, `StackData` isolates
-item data storage, packets go through one registration point, and the content system is plain Java.
+The code already has the seams for this: `LegacyGL` isolates rendering, `StackData` item data,
+packets go through one registration point, and the content system is plain Java.
+
+### Java 17 for 1.20.1
+
+Minecraft 1.20.1 runs on Java 17; 1.21.1 runs on Java 21, and the shared code currently uses some
+Java 21 features. Before the 1.20.1 port, `core`, `common` and `api` move to Java 17 source
+compatibility:
+
+* `List.getFirst()`/`getLast()`/`removeLast()`/`reversed()` (sequenced collections) become index
+  access or small helpers. `Deque` calls of the same names are already Java 6 and stay.
+* `switch` pattern guards (`case Type t when ...`) become `if` chains.
+* The two virtual-thread uses (`RadarContactSync`, `OnDemandModels`) move to a small shared daemon
+  executor, measured with the benchmark gate.
+
+CI then compiles those modules with `--release 17`, so no Java 21 code comes back in.
 
 ## Forward ports
 
@@ -54,7 +71,7 @@ Going straight from 1.21.1 to 26.1 is the big step; 26.2 and 26.3 should be smal
 
 | Target | Java | Loaders | Main work |
 |---|---|---|---|
-| 1.20.1 | 17 | Forge, NeoForge (1.20.1 fork), Fabric | Item NBT instead of data components (only `StackData` changes), `FriendlyByteBuf` channels instead of payloads, older `GuiGraphics`. **Highest value backport**: the biggest modpack population. |
+| 1.20.1 | 17 | Forge, Fabric (the Forge jar also runs on NeoForge's 1.20.1 fork) | Item NBT instead of data components (only `StackData` changes), `FriendlyByteBuf` channels instead of payloads, older `GuiGraphics`. **Highest value backport**: the biggest modpack population. |
 | 1.19.2 / 1.19.4 | 17 | Forge, Fabric | No `GuiGraphics` (PoseStack-based screens), older damage source API, older registry access. |
 | 1.18.2 | 17 | Forge, Fabric | World height and chunk API differences, older render types. |
 | 1.17.1 | 16 | Forge, Fabric | First version with the modern shader-based renderer; otherwise close to 1.18. |
@@ -63,7 +80,8 @@ Going straight from 1.21.1 to 26.1 is the big step; 26.2 and 26.3 should be smal
 | 1.14.4 | 8 | Forge, Fabric | Oldest target; Mojang mappings exist from here on, which is why it is the floor. |
 
 Suggested order: **1.20.1 → 26.1 → 1.19.2 → 1.18.2 → 1.16.5 → 26.2/26.3 → 1.17.1 → 1.15.2 →
-1.14.4**, i.e. by player count, with the forward ports slotted in as those versions mature.
+1.14.4**, i.e. by player count, with the forward ports slotted in as those versions mature. Only
+1.20.1 and 26.1 are committed; the rest depend on demand.
 
 ## Things that need a decision
 
@@ -84,4 +102,4 @@ Suggested order: **1.20.1 → 26.1 → 1.19.2 → 1.18.2 → 1.16.5 → 26.2/26.
   loaded. A clean solution needs client and server mixins and is best designed once, in `common`.
 * Every version needs the same performance guarantees: no unconditional chunk loading, tracking
   capped by view distance, culling-friendly render bounds. The game tests in `common/src/gametest`
-  (vehicle smoke test, load test) should be ported to every branch so regressions show up in CI.
+  and the benchmark gate run for every version so regressions show up in CI.
