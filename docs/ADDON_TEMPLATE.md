@@ -132,7 +132,7 @@ and set `mcheli_version_range` and `mcheli_fabric_version_range` to accept that 
 there instead of online. Switch back once the release is out.
 
 `-Pmcheli_maven_url=file:///some/folder/` points the build at a copy of the Maven repository, for example
-MCHeli's `build/maven-repo` from `./gradlew publishMavenRepo`.
+MCHeli's `build/1.21.1/maven-repo` from `./gradlew publishMavenRepo`.
 
 ## 7. The workflows
 

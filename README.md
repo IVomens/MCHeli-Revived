@@ -17,8 +17,8 @@ This compiles every module and runs the unit and architecture tests. It builds o
 
 | Jar | Loader | Needs |
 |---|---|---|
-| `neoforge/build/libs/mcheli-revived-<version>-neoforge.jar` | NeoForge 21.1 | nothing else |
-| `fabric/build/libs/mcheli-revived-<version>-fabric.jar` | Fabric Loader 0.16.10 or later | Fabric API; Team Reborn Energy is optional |
+| `neoforge/build/1.21.1/libs/mcheli-revived-<version>-neoforge.jar` | NeoForge 21.1 | nothing else |
+| `fabric/build/1.21.1/libs/mcheli-revived-<version>-fabric.jar` | Fabric Loader 0.16.10 or later | Fabric API; Team Reborn Energy is optional |
 
 Both jars hold the same content and gameplay; a client joins a server running the same loader.
 
@@ -49,12 +49,39 @@ Development runs and tests:
 | `./gradlew :fabric:runClient` | Starts the game with the mod on Fabric. |
 | `./gradlew :fabric:runServer` | Starts a Fabric dedicated server. |
 | `./gradlew :fabric:runGameTestServer` | Runs the same game tests on Fabric; the goldens must match exactly. |
-| `./gradlew :fabric:runDevScene` | The client render check on Fabric (copy the `devscene` save into `fabric/run/saves`). |
+| `./gradlew :fabric:runDevScene` | The client render check on Fabric (copy the `devscene` save into `fabric/run/1.21.1/saves`). |
 | `./gradlew :fabric:runStressTest -Pscenario=flying`, `:fabric:runClientStress` | The load tests on Fabric. |
 
-The NeoForge runs share the game directory `run/` at the repository root (configs, saves, logs and
-the profiler recordings); the Fabric runs use `fabric/run/`, so the two loaders' configs and saves
-never mix. The Fabric game tests run in `fabric/build/gametest/`.
+The NeoForge runs share the game directory `run/1.21.1/` at the repository root (configs, saves, logs and
+the profiler recordings); the Fabric runs use `fabric/run/1.21.1/`, so the two loaders' configs and saves
+never mix. The Fabric game tests run in `fabric/build/1.21.1/gametest/`.
+
+### Building another Minecraft version
+
+The same sources build for more than one Minecraft version: 1.21.1, the default, and 1.20.1, which is being
+ported ([docs/PORT_1_20_1.md](docs/PORT_1_20_1.md); it sets up Minecraft but does not compile yet). One
+version builds per Gradle invocation, chosen with the `mc` property:
+
+```
+./gradlew -Pmc=1.20.1 build
+```
+
+`versions/<version>.properties` holds everything that depends on the version: Minecraft, the loaders and
+their versions (NeoForge for 1.21.1; Forge, which also runs on NeoForge's 1.20.1 fork, for 1.20.1; Fabric for
+both), Parchment, Fabric API, Flywheel, the Java version and the pack format. Only the loader modules a
+version lists are part of its build. Each version builds into its own folders, `build/<version>/` and
+`run/<version>/`, so switching back and forth keeps both builds.
+
+The code that differs between versions is in small overlay folders next to the shared ones,
+`common/src/mc1211/java` and `common/src/mc1201/java` (package `com.ivomens.mcheli.compat`): the same classes
+with the same signatures, written once per version. The build compiles the selected version's overlay with
+the shared code, and the architecture tests check that the overlays stay in step (docs/ARCHITECTURE_RULES.md,
+"Version overlays").
+
+**In the IDE**, the Gradle project shows one version at a time. To work on another, put `mc=1.20.1` in
+`~/.gradle/gradle.properties` (it takes precedence over the project's `gradle.properties`) and reload the Gradle
+project; remove it, and reload, to go back. The selected version's overlay folders are source folders, the
+others are plain folders.
 
 ## Nightly builds
 

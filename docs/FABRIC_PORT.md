@@ -42,7 +42,7 @@ cockpit, the HUD, the effects and the livery screens the way the NeoForge client
   module, as for NeoForge. Common's access transformer is left out of the jar.
 * The mixins need no refmap: Loom rewrites their targets to intermediary names when it remaps the jar.
 * Fabric's runs use `fabric/run`, so the two loaders' configs and saves never mix. The game tests run
-  in `fabric/build/gametest`.
+  in `fabric/build/1.21.1/gametest`.
 
 ### Access widener
 

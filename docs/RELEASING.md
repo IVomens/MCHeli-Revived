@@ -134,9 +134,9 @@ To try the publishing without GitHub, run
 ./gradlew publishMavenRepo
 ```
 
-which writes the same layout to `build/maven-repo` (or to `-PmavenRepoDir=<folder>`), and point a build at
-it with `maven { url = uri("file:///.../build/maven-repo/") }`. The addon template takes such a folder with
-`-Pmcheli_maven_url=file:///.../build/maven-repo/`.
+which writes the same layout to `build/1.21.1/maven-repo` (or to `-PmavenRepoDir=<folder>`), and point a build at
+it with `maven { url = uri("file:///.../build/1.21.1/maven-repo/") }`. The addon template takes such a folder with
+`-Pmcheli_maven_url=file:///.../build/1.21.1/maven-repo/`.
 
 ### The addon template repository
 

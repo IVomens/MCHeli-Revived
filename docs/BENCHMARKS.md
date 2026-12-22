@@ -54,7 +54,7 @@ MCHeli messages, moves and rotations, entity data, teleports, motion, spawns and
 other vanilla packets), with the bytes and packets of each per tick. Its last column, **pilot B/tick**, is
 everything the first crew member to board was sent about MCHeli; MCHeli's channels are open on its
 connection too, so it gets the radar picture and the weapon messages a real pilot gets. The JSON
-(`build/benchmarks/server-full.json`) has more: `netByKind` and `netCountByKind` per packet or message
+(`build/1.21.1/benchmarks/server-full.json`) has more: `netByKind` and `netCountByKind` per packet or message
 type, `netEntityData` per synced value (`VehicleEntity#FUEL`), `netByEntityType` per entity type and
 packet (`seat Pos`), and `pilotByKind`.
 
@@ -129,8 +129,8 @@ everything one crew member was sent about MCHeli.
 | mixed/500 | - | - | 2.06 (0.03) | 1342 (117) | 24.50 (2.44) | 18.08 (0.57) | 552 (50.14) | 11.16 (0.39) | - | 0.69 (0.17) | 1950 | 5.74 | 465 |
 
 Reproduce with `./gradlew :neoforge:runBenchmarks --offline` (about 10 minutes here; writes
-`build/benchmarks/server-full.json` and `.md`). `-Pworkloads=parked,mixed` and `-Pvehicles=1,100`
-narrow it, `-Pwarmup=` and `-Pmeasure=` change the windows, `-Pjfr` records `run/benchmarks.jfr`.
+`build/1.21.1/benchmarks/server-full.json` and `.md`). `-Pworkloads=parked,mixed` and `-Pvehicles=1,100`
+narrow it, `-Pwarmup=` and `-Pmeasure=` change the windows, `-Pjfr` records `run/1.21.1/benchmarks.jfr`.
 `./gradlew :fabric:runBenchmarks` runs the same on Fabric.
 
 How to read it:
@@ -638,7 +638,7 @@ does not own.
 (600 warm-up and 600 measured ticks, about one minute) and compares them with
 [`common/src/gametest/resources/bench/server-gate-baseline.json`](../common/src/gametest/resources/bench/server-gate-baseline.json).
 The `benchmark` job of `.github/workflows/ci.yml` runs it on every push and uploads the results
-(`build/benchmarks/server-gate.json` and `.md`) whether it passes or not.
+(`build/1.21.1/benchmarks/server-gate.json` and `.md`) whether it passes or not.
 
 A tier fails when
 
@@ -665,7 +665,7 @@ allocation did not move beyond noise (flying -9 %, firefight +6 % allocation) an
 The firefight tier's network numbers, allocation and entity count were taken again after the bundled
 weapons got back the bomblets McHeli CE's YAML conversion had dropped: their rockets and dispensed items
 add about 580 entities, 11 % more bytes per vehicle (43.3 to 47.9 B/tick) and about 6 % more allocation.
-They were recorded on a fresh `run/world`: a world left over from an earlier benchmark run keeps its
+They were recorded on a fresh `run/1.21.1/world`: a world left over from an earlier benchmark run keeps its
 projectiles and fails every tier, so `runBenchmarks` and `runBenchmarkGate` now delete the world (and the
 extracted copy of the bundled content) before they start, on both loaders.
 They were taken once more after the bundled vehicles got back the values the same conversion had
@@ -744,7 +744,7 @@ it in the `devscene` world: it types the command, waits for the files, then chec
 distance, frame cap, vsync, pause on lost focus, camera and mcheli.cfg settings are back, the player is
 back where it stood and out of the vehicle, and no tagged vehicle is left; it logs `[benchcheck] PASS`.
 `-PbenchCheck=full` runs the full benchmark, `-Pflywheel` adds Flywheel. The run needs
-`run/saves/devscene` and `run/options.txt` (see [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md)).
+`run/1.21.1/saves/devscene` and `run/1.21.1/options.txt` (see [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md)).
 
 ### Results on this machine (software rendering)
 
@@ -826,7 +826,7 @@ the shared instancers and are freed 60 s after their model's last user. Steady f
 scene create nothing (`[flywheelsteady] PASS` in `runClientStress`, and `VehicleInstancesTest`).
 
 Mesa llvmpipe under Xvfb, NeoForge, `runClientStress -Pvehicles=100 -Pflywheel` (108 vehicles with
-the `devscene` ones), the backend forced in `run/config/flywheel-client.toml`; all runs of a row within
+the `devscene` ones), the backend forced in `run/1.21.1/config/flywheel-client.toml`; all runs of a row within
 20 minutes of each other (the machine is shared, so runs further apart differ by up to 50 %):
 
 | Scene, Flywheel backend | Instancers before → after | FPS, built-in | Flywheel before | Flywheel after |
