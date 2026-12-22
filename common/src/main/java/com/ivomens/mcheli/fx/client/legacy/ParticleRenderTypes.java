@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.fx.client.legacy;
 
+import com.ivomens.mcheli.compat.client.VersionedParticleRenderType;
 import com.ivomens.mcheli.util.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
@@ -26,14 +23,13 @@ public final class ParticleRenderTypes {
     }
 
     private static ParticleRenderType translucent(ResourceLocation texture, String name) {
-        return new ParticleRenderType() {
+        return new VersionedParticleRenderType() {
             @Override
-            public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            protected void setUp(TextureManager textureManager) {
                 RenderSystem.depthMask(true);
                 RenderSystem.setShaderTexture(0, texture);
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
-                return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
             }
 
             @Override

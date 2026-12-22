@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.client.render;
 
+import com.ivomens.mcheli.compat.client.Poses;
+import com.ivomens.mcheli.compat.client.Vertices;
 import com.ivomens.mcheli.util.Ids;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -136,11 +138,11 @@ public final class LegacyGL {
     }
 
     public static void scale(float x, float y, float z) {
-        frame().pose.scale(x, y, z);
+        Poses.scale(frame().pose, x, y, z);
     }
 
     public static void scale(double x, double y, double z) {
-        frame().pose.scale((float) x, (float) y, (float) z);
+        Poses.scale(frame().pose, (float) x, (float) y, (float) z);
     }
 
     /** Same semantics as {@code glRotatef(angleDegrees, x, y, z)}; a zero angle costs nothing. */
@@ -332,14 +334,14 @@ public final class LegacyGL {
 
     /** One POSITION_COLOR vertex through the current pose. */
     public static void vertexColor(VertexConsumer consumer, float x, float y, float z, float r, float g, float b, float a) {
-        consumer.addVertex(frame().pose.last(), x, y, z).setColor(r, g, b, a);
+        Vertices.positionColor(consumer, frame().pose.last(), x, y, z, r, g, b, a);
     }
 
     /** One POSITION_COLOR vertex in the current colour. */
     public static void vertexColor(VertexConsumer consumer, float x, float y, float z) {
         RenderFrame current = frame();
         RenderState state = current.state;
-        consumer.addVertex(current.pose.last(), x, y, z).setColor(state.r, state.g, state.b, state.a);
+        Vertices.positionColor(consumer, current.pose.last(), x, y, z, state.r, state.g, state.b, state.a);
     }
 
     /** One textured vertex through the current pose, colour, light and overlay. */
@@ -347,13 +349,8 @@ public final class LegacyGL {
                               float nx, float ny, float nz) {
         RenderFrame current = frame();
         RenderState state = current.state;
-        PoseStack.Pose pose = current.pose.last();
-        consumer.addVertex(pose, x, y, z)
-                .setColor(state.r, state.g, state.b, state.a)
-                .setUv(u, v)
-                .setOverlay(current.overlay)
-                .setLight(current.effectiveLight())
-                .setNormal(pose, nx, ny, nz);
+        Vertices.entity(consumer, current.pose.last(), x, y, z, state.r, state.g, state.b, state.a, u, v,
+                current.overlay, current.effectiveLight(), nx, ny, nz);
     }
 
     /** Coloured line segment into a consumer from {@link #lineBuffer(float, boolean)}. */
@@ -370,8 +367,8 @@ public final class LegacyGL {
         dy /= length;
         dz /= length;
         PoseStack.Pose pose = frame().pose.last();
-        consumer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, a).setNormal(pose, dx, dy, dz);
-        consumer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(r, g, b, a).setNormal(pose, dx, dy, dz);
+        Vertices.positionColorNormal(consumer, pose, (float) x1, (float) y1, (float) z1, r, g, b, a, dx, dy, dz);
+        Vertices.positionColorNormal(consumer, pose, (float) x2, (float) y2, (float) z2, r, g, b, a, dx, dy, dz);
     }
 
     /** Coloured line in the current colour and the vanilla line width. */
@@ -437,7 +434,8 @@ public final class LegacyGL {
     /** Renders a vanilla {@link ModelPart} with the current pose, texture, colour and light. */
     public static void renderModelPart(ModelPart part) {
         RenderFrame current = frame();
-        part.render(current.pose, buffer(), current.effectiveLight(), current.overlay, current.state.packedColor());
+        Vertices.modelPart(part, current.pose, buffer(), current.effectiveLight(), current.overlay,
+                current.state.packedColor());
     }
 
     /** Draws text at the current pose, like {@code fontRenderer.drawString} inside a world transform. */

@@ -5,12 +5,12 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.client.model.BakedModelBase;
+import com.ivomens.mcheli.compat.client.RenderSetup;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.util.ModLogger;
 import com.ivomens.mcheli.vehicle.client.VehicleModelRegistry;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -27,7 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 
 import java.io.File;
 import java.io.IOException;
@@ -133,15 +132,12 @@ public final class VehicleRenderCheck {
         dir.mkdirs();
         RenderTarget target = new TextureTarget(SIZE, SIZE, true, Minecraft.ON_OSX);
         RenderSystem.backupProjectionMatrix();
-        Matrix4fStack modelView = RenderSystem.getModelViewStack();
-        modelView.pushMatrix();
+        RenderSetup.pushIdentityModelView();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         try {
             dispatcher.setRenderShadow(false);
-            modelView.identity();
-            RenderSystem.applyModelViewMatrix();
             FogRenderer.setupNoFog();
-            Lighting.setupLevel();
+            RenderSetup.levelLighting();
             for (AircraftEntity vehicle : vehicles) {
                 for (int view = 0; view < VIEWS.length; view++) {
                     // the saved image is the third draw of the view: the first two draw the meshes and the
@@ -157,8 +153,7 @@ public final class VehicleRenderCheck {
             }
         } finally {
             dispatcher.setRenderShadow(true);
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            RenderSetup.popModelView();
             RenderSystem.restoreProjectionMatrix();
             target.destroyBuffers();
             mc.getMainRenderTarget().bindWrite(true);
