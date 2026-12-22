@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.aircraft.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -14,9 +11,9 @@ public record WeaponStatusMessage(int aircraftId, List<Byte> weaponIds) implemen
 
     public static final int MAX_SEATS = 256;
 
-    private static final StreamCodec<ByteBuf, WeaponStatusMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, WeaponStatusMessage::aircraftId,
-            Codecs.list(ByteBufCodecs.BYTE, MAX_SEATS), WeaponStatusMessage::weaponIds,
+    private static final WireCodec<WeaponStatusMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, WeaponStatusMessage::aircraftId,
+            WireCodec.list(WireCodec.BYTE, MAX_SEATS), WeaponStatusMessage::weaponIds,
             WeaponStatusMessage::new);
 
     public static final MessageType<WeaponStatusMessage> TYPE =

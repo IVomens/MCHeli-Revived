@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.combat.weapon;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * What the client asks for with a shot: the weapon mode it fires in, and the target its seeker locked.
@@ -19,9 +17,9 @@ public record FireRequest(int mode, int targetId) {
 
     public static final FireRequest NONE = new FireRequest(0, NO_TARGET);
 
-    public static final StreamCodec<ByteBuf, FireRequest> CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, FireRequest::mode,
-            ByteBufCodecs.INT, FireRequest::targetId,
+    public static final WireCodec<FireRequest> CODEC = WireCodec.composite(
+            WireCodec.INT, FireRequest::mode,
+            WireCodec.INT, FireRequest::targetId,
             FireRequest::new);
 
     public FireRequest withMode(int newMode) {

@@ -2,11 +2,9 @@ package com.ivomens.mcheli.aircraft.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.vehicle.settings.ClientPreferences;
 import com.ivomens.mcheli.vehicle.settings.PilotSettings;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Client-side settings that change how the server drives the sender's aircraft: whether dismounting
@@ -15,12 +13,12 @@ import net.minecraft.network.codec.StreamCodec;
 public record ClientSettingsMessage(boolean dismountAll, boolean heliAutoThrottleDown, boolean planeAutoThrottleDown,
                                     boolean tankAutoThrottleDown, boolean shaderSupport) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, ClientSettingsMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, ClientSettingsMessage::dismountAll,
-            ByteBufCodecs.BOOL, ClientSettingsMessage::heliAutoThrottleDown,
-            ByteBufCodecs.BOOL, ClientSettingsMessage::planeAutoThrottleDown,
-            ByteBufCodecs.BOOL, ClientSettingsMessage::tankAutoThrottleDown,
-            ByteBufCodecs.BOOL, ClientSettingsMessage::shaderSupport,
+    private static final WireCodec<ClientSettingsMessage> CODEC = WireCodec.composite(
+            WireCodec.BOOL, ClientSettingsMessage::dismountAll,
+            WireCodec.BOOL, ClientSettingsMessage::heliAutoThrottleDown,
+            WireCodec.BOOL, ClientSettingsMessage::planeAutoThrottleDown,
+            WireCodec.BOOL, ClientSettingsMessage::tankAutoThrottleDown,
+            WireCodec.BOOL, ClientSettingsMessage::shaderSupport,
             ClientSettingsMessage::new);
 
     public static final MessageType<ClientSettingsMessage> TYPE =

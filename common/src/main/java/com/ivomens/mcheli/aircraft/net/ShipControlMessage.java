@@ -2,13 +2,12 @@ package com.ivomens.mcheli.aircraft.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** One tick of crew input for the ship the sender controls. */
 public record ShipControlMessage(ControlInput input) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, ShipControlMessage> CODEC = StreamCodec.composite(
+    private static final WireCodec<ShipControlMessage> CODEC = WireCodec.composite(
             ControlInput.CODEC, ShipControlMessage::input,
             ShipControlMessage::new);
 
