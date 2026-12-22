@@ -40,7 +40,15 @@ addVersionOverlay(sourceSets.gametest.java, 'gametest', 'sharedGametestJava')
 
 // The unit tests run on plain vanilla Minecraft (mcheli.minecraft-conventions). Tests that need the mod set up by
 // a loader (the content, config, HUD and network goldens) live in :neoforge.
-minecraftSetup.setAccessTransformers(files('src/main/resources/META-INF/accesstransformer.cfg'))
+// The access transformer is written in Mojang names. On 1.20.1 (ModDevGradle legacy, mcp_version) the setup applies it
+// to the SRG-named game before renaming it, so it gets the SRG copy, with the 1.20.1 overlay's own entries
+// (AccessTransformerFile in buildSrc; docs/PORT_1_20_1.md §2.4).
+if (project.hasProperty('mcp_version')) {
+    minecraftSetup.setAccessTransformers(AccessTransformerFile.srg(project, files('src/main/resources/META-INF/accesstransformer.cfg',
+            "src/${mcOverlay}/resources/META-INF/accesstransformer.cfg").filter { it.isFile() }))
+} else {
+    minecraftSetup.setAccessTransformers(files('src/main/resources/META-INF/accesstransformer.cfg'))
+}
 minecraftSetup.addModdingDependenciesTo(sourceSets.gametest)
 
 dependencies {
