@@ -6,8 +6,7 @@ package com.ivomens.mcheli.api.client;
  *
  * <pre>{@code
  * // in the addon's client set-up (NeoForge: FMLClientSetupEvent; Fabric: the client entrypoint)
- * McheliClientApi.get().hudWidgets().register(
- *         ResourceLocation.fromNamespaceAndPath("mymod", "clock"), new ClockWidget());
+ * McheliClientApi.get().hudWidgets().register(id("clock"), new ClockWidget());   // id: the addon's own helper
  * }</pre>
  *
  * <p><b>Side and thread.</b> Physical client only: call it from client set-up code, never from code a

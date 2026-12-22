@@ -9,8 +9,8 @@ package com.ivomens.mcheli.api.weapon;
  * <pre>{@code
  * public final class MyBehaviours implements WeaponBehaviourProvider {
  *     public void registerBehaviours(WeaponBehaviourRegistrar behaviours) {
- *         behaviours.guidance(ResourceLocation.fromNamespaceAndPath("mymod", "beam_rider"), BeamRider::new);
- *         behaviours.projectileEffect(ResourceLocation.fromNamespaceAndPath("mymod", "emp"), Emp::new);
+ *         behaviours.guidance(id("beam_rider"), BeamRider::new);
+ *         behaviours.projectileEffect(id("emp"), Emp::new);
  *     }
  * }
  * }</pre>

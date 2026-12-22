@@ -50,10 +50,13 @@ McHeli CE.
   and dismount crew, and read or change the owner and the lock. Actions return an `ActionResult`
   that says why one was not done.
 - Addon data on vehicles: addons declare typed keys (`VehicleDataKey.of`, with a `Codec` and an
-  optional `StreamCodec`), read them with `Vehicle.data()` and change them with
+  optional `SyncCodec`), read them with `Vehicle.data()` and change them with
   `VehicleControl.data()`. Values are saved with the vehicle under `McheliAddonData`, values of
   removed addons are kept, and synced keys reach the players who see the vehicle, batched once per
-  tick. A vehicle without addon data saves exactly as before.
+  tick. A vehicle without addon data saves exactly as before. `SyncCodec` is the API's own codec on
+  `FriendlyByteBuf`, so the API is the same on every Minecraft version; its constants (`VAR_INT`,
+  `STRING_UTF8`, `UUID`, `ID`, ...) and factories (`utf`, `list`, `optional`, `enumOf`, `composite`, `of`)
+  write the same bytes as vanilla's `ByteBufCodecs`.
 - Network protocol 14 (one new message, `vehicledata/values`): clients and servers must update
   together.
 

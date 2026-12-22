@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.networking.codec;
 
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
@@ -30,10 +31,15 @@ import java.util.function.ToIntFunction;
  * decoder refuses to read more, so a peer cannot make the receiver allocate more than the bound.
  * <p>
  * Codecs are immutable and stateless and may be shared between threads.
+ * <p>
+ * Every {@code WireCodec} is also the public API's {@link SyncCodec}, the codec addons give their synced
+ * vehicle data: one interface for both, and the constants of the same name write the same bytes
+ * ({@code SyncCodecBytesTest}). The API's own primitives are separate classes only because the API cannot
+ * depend on this module.
  *
  * @param <T> the type of the value
  */
-public interface WireCodec<T> {
+public interface WireCodec<T> extends SyncCodec<T> {
 
     /** A 32-bit integer in 1 to 5 bytes, small non-negative values being shortest. */
     OfInt VAR_INT = PrimitiveCodecs.VarIntCodec.INSTANCE;
@@ -57,11 +63,14 @@ public interface WireCodec<T> {
     /** A position as three doubles. */
     WireCodec<Vec3> VEC3 = ValueCodecs.Vec3Codec.INSTANCE;
 
+    @Override
     void encode(FriendlyByteBuf buf, T value);
 
+    @Override
     T decode(FriendlyByteBuf buf);
 
     /** This codec seen as another type: {@code to} turns a decoded value into it, {@code from} turns it back. */
+    @Override
     default <O> WireCodec<O> map(Function<? super T, ? extends O> to, Function<? super O, ? extends T> from) {
         return new ValueCodecs.Mapped<>(this, to, from);
     }

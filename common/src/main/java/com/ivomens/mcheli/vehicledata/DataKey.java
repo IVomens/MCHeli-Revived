@@ -1,9 +1,8 @@
 package com.ivomens.mcheli.vehicledata;
 
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.api.vehicle.data.VehicleDataKey;
 import com.mojang.serialization.Codec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -15,11 +14,10 @@ final class DataKey<T> implements VehicleDataKey<T> {
     private final ResourceLocation id;
     private final Codec<T> codec;
     @Nullable
-    private final StreamCodec<? super RegistryFriendlyByteBuf, T> syncCodec;
+    private final SyncCodec<T> syncCodec;
     private final T defaultValue;
 
-    DataKey(ResourceLocation id, Codec<T> codec, @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> syncCodec,
-            T defaultValue) {
+    DataKey(ResourceLocation id, Codec<T> codec, @Nullable SyncCodec<T> syncCodec, T defaultValue) {
         this.id = id;
         this.codec = codec;
         this.syncCodec = syncCodec;
@@ -37,8 +35,14 @@ final class DataKey<T> implements VehicleDataKey<T> {
     }
 
     @Override
-    public Optional<StreamCodec<? super RegistryFriendlyByteBuf, T>> syncCodec() {
+    public Optional<SyncCodec<T>> syncCodec() {
         return Optional.ofNullable(this.syncCodec);
+    }
+
+    /** The sync codec, or null when the value stays on the server; {@link #syncCodec()} without the Optional. */
+    @Nullable
+    SyncCodec<T> syncCodecOrNull() {
+        return this.syncCodec;
     }
 
     @Override
