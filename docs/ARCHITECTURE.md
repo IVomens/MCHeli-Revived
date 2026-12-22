@@ -639,7 +639,8 @@ com.ivomens.mcheli
 ├─ multiplay/                   teams, spotting, markers (+ client/)
 ├─ livery/                      server store (+ client/)
 ├─ sound/  fx/client/           one particle system with legacy/modern "styles" as data
-├─ compat/                      optional-mod adapters (HBM payload no-op, energy)
+├─ integration/                 optional-mod adapters (HBM payload no-op, energy)
+├─ compat/                      Minecraft-version seams only (per-version overlays, PORT_1_20_1.md §5.2)
 ├─ client/                      client shell: input, keys, camera, overlay layer registration
 └─ neoforge/ (later fabric/)    loader glue only
 ```
@@ -844,7 +845,7 @@ weapons/bar.txt:7 unknown key "relaodtime" (did you mean "reloadtime"?)
 - Each feature owns the registries of its content types (`HudManager`, `Weapons`, `VehicleTypes`, `Throwables`) and hands them to `ContentRegistries`, which reads the files and has each registry build its value: `Hud`, `WeaponSpec`, `VehicleSpec` (the file, the core's `VehicleDefinition` and the layouts `CrewLayout`, `Armament`, `DrawnParts`, `KindParts`, `HitBoxes`), and the `ThrowableDefinition` itself. Lookups return `Optional`.
 - `ContentBindings` holds the items, round stacks and dispensed items by `ContentId`; client caches (projectile models, spent casings, seat HUDs, exhaust flame frames) live in client maps.
 - `content` depends on no feature: the vocabulary definitions use (`VehicleKind`, `RadarType`, `RWRType`, `HitBoxType`, `SightType`, `MineFuze`) moved into `content.def`, the fuel and rangefinder recharge recipes moved to their features, and the drafting table's recipe sources are handed in by the setup code. The `content -> core`, `content -> combat`, `content -> equipment` and `content -> hud` cycle entries are gone.
-- The NTM payload is read into the records of `NtmSections`; `compat.hbm.NuclearTech` keeps the no-op calls.
+- The NTM payload is read into the records of `NtmSections`; `integration.hbm.NuclearTech` keeps the no-op calls.
 - `content.recipe.Recipes` became `GeneratedRecipes`, `RecipeJson`, `RecipeStrings`, `InventoryIngredients`, `LegacyRecipeConverter`, `LegacyRecipePacks` and `LegacyItemIds`.
 - The canonical dumps are unchanged: the tests write them through views that list today's values under the old field names.
 

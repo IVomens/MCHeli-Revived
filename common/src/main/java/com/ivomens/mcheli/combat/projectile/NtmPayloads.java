@@ -1,13 +1,13 @@
 package com.ivomens.mcheli.combat.projectile;
 
 import com.ivomens.mcheli.combat.weapon.WeaponSpec;
-import com.ivomens.mcheli.compat.hbm.NuclearTech;
+import com.ivomens.mcheli.integration.hbm.NuclearTech;
 import com.ivomens.mcheli.content.def.weapon.NtmPayload;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import static com.ivomens.mcheli.compat.ModCompatManager.MODID_HBM;
-import static com.ivomens.mcheli.compat.ModCompatManager.isLoaded;
+import static com.ivomens.mcheli.integration.ModCompatManager.MODID_HBM;
+import static com.ivomens.mcheli.integration.ModCompatManager.isLoaded;
 
 /** The payloads of HBM's Nuclear Tech mod a weapon definition can ask for, when that mod is installed. */
 final class NtmPayloads {

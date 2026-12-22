@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.compat;
+package com.ivomens.mcheli.integration;
 
 import com.ivomens.mcheli.platform.Services;
 

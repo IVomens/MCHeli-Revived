@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.compat.energy;
+package com.ivomens.mcheli.integration.energy;
 
 import com.ivomens.mcheli.platform.EnergyStore;
 import com.ivomens.mcheli.platform.Services;

@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-import static com.ivomens.mcheli.compat.ModCompatManager.MODID_HBM;
-import static com.ivomens.mcheli.compat.ModCompatManager.isLoaded;
+import static com.ivomens.mcheli.integration.ModCompatManager.MODID_HBM;
+import static com.ivomens.mcheli.integration.ModCompatManager.isLoaded;
 
 /** The loaded weapon types by file name, which vehicles and launchers refer to them by. */
 public final class Weapons {

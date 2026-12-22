@@ -1,6 +1,6 @@
 package com.ivomens.mcheli.aircraft;
 
-import com.ivomens.mcheli.compat.energy.EnergyCompat;
+import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.entity.ItemSlots;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.aircraft.parachute.ParachuteItem;

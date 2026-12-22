@@ -55,7 +55,8 @@ run checks every version:
   through the imports. Bodies, constant values and private or package-private members may differ, and so may
   methods marked `@Override`, which implement the vanilla method of that version in an adapter base class;
 * overlays hold only the packages `com.ivomens.mcheli.compat`, `com.ivomens.mcheli.mixin.compat` and
-  `com.ivomens.mcheli.gametest.compat` (and their subpackages), each class in its package's folder;
+  `com.ivomens.mcheli.gametest.compat` (and their subpackages), each class in its package's folder (`compat`
+  is for version seams only: adapters for optional mods, such as energy and HBM, are in `integration`);
 * only `:common` and `:fabric` have overlays: `:core` and `:api` are the same on every version, and the other
   loader modules each build for one version;
 * the size of every overlay is printed with the build (`[overlays] common: mc1201 1 files, 14 lines; ...`), so

@@ -2,7 +2,7 @@ package com.ivomens.mcheli.block;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftInventory;
-import com.ivomens.mcheli.compat.energy.EnergyCompat;
+import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.platform.EnergyStore;
 import net.minecraft.core.BlockPos;

@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.aircraft;
 
 import com.ivomens.mcheli.combat.weapon.WeaponGroup;
-import com.ivomens.mcheli.compat.energy.EnergyCompat;
+import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.entity.ItemSlots;
 import com.ivomens.mcheli.platform.FluidAmount;
 import com.ivomens.mcheli.platform.Services;

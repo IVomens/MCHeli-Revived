@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.compat.hbm;
+package com.ivomens.mcheli.integration.hbm;
 
 import com.ivomens.mcheli.content.def.weapon.NtmSections;
 import net.minecraft.world.entity.Entity;

@@ -3,7 +3,7 @@ package com.ivomens.mcheli.vehicle.component;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftInventory;
 import com.ivomens.mcheli.aircraft.FuelItem;
-import com.ivomens.mcheli.compat.energy.EnergyCompat;
+import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.platform.FluidHelper;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.registry.McheliCriteria;
