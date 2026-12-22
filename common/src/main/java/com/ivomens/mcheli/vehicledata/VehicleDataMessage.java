@@ -3,7 +3,6 @@ package com.ivomens.mcheli.vehicledata;
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.codec.WireCodec;
-import com.ivomens.mcheli.networking.codec.WireStreamCodecs;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -34,8 +33,7 @@ public record VehicleDataMessage(int entityId, List<Entry> entries) implements C
             WireCodec.list(Entry.CODEC, MAX_ENTRIES), VehicleDataMessage::entries,
             VehicleDataMessage::new);
 
-    public static final MessageType<VehicleDataMessage> TYPE = MessageType.clientbound("vehicledata/values",
-            WireStreamCodecs.toStreamCodec(CODEC));
+    public static final MessageType<VehicleDataMessage> TYPE = MessageType.clientbound("vehicledata/values", CODEC);
 
     @Override
     public MessageType<VehicleDataMessage> messageType() {
