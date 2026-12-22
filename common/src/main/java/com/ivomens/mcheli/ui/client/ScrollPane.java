@@ -141,7 +141,9 @@ public final class ScrollPane extends AbstractWidget {
         int contentMouseX = inside ? mouseX : -1;
         int contentMouseY = inside ? mouseY : -1;
         int top = this.getY() - this.scroll;
-        graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
+        int right = this.getX() + this.width;
+        int bottom = this.getY() + this.height;
+        graphics.enableScissor(this.getX(), this.getY(), right, bottom);
         this.placeChildren();
         this.painter.paint(graphics, this.getX(), top, contentMouseX, contentMouseY);
         for (Child child : this.children) {
@@ -151,8 +153,8 @@ public final class ScrollPane extends AbstractWidget {
         }
         graphics.disableScissor();
         if (this.indicator) {
-            ScrollIndicator.draw(graphics, this.theme, this.getRight() - ScrollIndicator.WIDTH - 2, this.getY(),
-                    this.getBottom(), this.scroll, this.height, this.contentHeight);
+            ScrollIndicator.draw(graphics, this.theme, right - ScrollIndicator.WIDTH - 2, this.getY(), bottom,
+                    this.scroll, this.height, this.contentHeight);
         }
     }
 
@@ -163,7 +165,7 @@ public final class ScrollPane extends AbstractWidget {
     }
 
     private boolean shows(AbstractWidget widget) {
-        return widget.getBottom() > this.getY() && widget.getY() < this.getBottom();
+        return widget.getY() + widget.getHeight() > this.getY() && widget.getY() < this.getY() + this.height;
     }
 
     @Override

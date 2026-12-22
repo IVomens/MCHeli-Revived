@@ -148,8 +148,8 @@ public final class MarkerSettingsScreen extends McScreen {
                 return;
             }
             Button selected = this.headingButtons.get(index);
-            g.fill(selected.getX() - 1, selected.getY() - 1, selected.getRight() + 1, selected.getBottom() + 1,
-                    SELECTED_FRAME);
+            g.fill(selected.getX() - 1, selected.getY() - 1, selected.getX() + selected.getWidth() + 1,
+                    selected.getY() + selected.getHeight() + 1, SELECTED_FRAME);
         }
     }
 

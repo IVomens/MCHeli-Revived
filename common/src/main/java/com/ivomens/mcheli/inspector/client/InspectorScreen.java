@@ -116,8 +116,8 @@ final class InspectorScreen extends McScreen {
             this.components.setItems(componentSections());
         }
         header(graphics, client);
-        graphics.fill(this.pane.getX(), this.pane.getY(), this.pane.getRight(), this.pane.getBottom(),
-                this.theme.panel());
+        graphics.fill(this.pane.getX(), this.pane.getY(), this.pane.getX() + this.pane.getWidth(),
+                this.pane.getY() + this.pane.getHeight(), this.theme.panel());
         this.table.paintColumnTitles(graphics, this.pane.getX(), TABLE_TOP, Component.translatable(
                 "mcheli.inspector.column.server"));
         if (rows.isEmpty()) {

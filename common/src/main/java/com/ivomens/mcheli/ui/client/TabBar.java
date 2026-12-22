@@ -54,7 +54,8 @@ public final class TabBar<K> implements Renderable {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         Button button = this.buttons.get(this.selected);
         if (button != null && button.visible) {
-            graphics.fill(button.getX(), button.getBottom(), button.getRight(), button.getBottom() + UNDERLINE,
+            int bottom = button.getY() + button.getHeight();
+            graphics.fill(button.getX(), bottom, button.getX() + button.getWidth(), bottom + UNDERLINE,
                     this.theme.accent());
         }
     }

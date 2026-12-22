@@ -113,8 +113,10 @@ public final class ListView<T> extends AbstractWidget {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int x = this.getX();
         int y = this.getY();
+        int right = x + this.width;
+        int bottom = y + this.height;
         if (this.framed) {
-            graphics.fill(x - FRAME, y - FRAME, this.getRight() + FRAME, this.getBottom() + FRAME, this.theme.panel());
+            graphics.fill(x - FRAME, y - FRAME, right + FRAME, bottom + FRAME, this.theme.panel());
         }
         int hovered = this.indexAt(mouseX, mouseY);
         int shown = Math.min(this.rows(), this.items.size() - this.scroll);
@@ -124,12 +126,12 @@ public final class ListView<T> extends AbstractWidget {
             if (this.rowBackgrounds) {
                 int background = index == this.selected ? this.theme.rowSelected()
                         : index == hovered ? this.theme.rowHovered() : this.theme.row();
-                graphics.fill(x, rowY, this.getRight(), rowY + this.rowHeight - 1, background);
+                graphics.fill(x, rowY, right, rowY + this.rowHeight - 1, background);
             }
             this.painter.paint(graphics, this.items.get(index), x, rowY, this.width, index == this.selected,
                     index == hovered);
         }
-        ScrollIndicator.draw(graphics, this.theme, this.getRight() + FRAME + 1, y, this.getBottom(), this.scroll,
+        ScrollIndicator.draw(graphics, this.theme, right + FRAME + 1, y, bottom, this.scroll,
                 this.rows(), this.items.size());
     }
 

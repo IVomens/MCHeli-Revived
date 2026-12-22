@@ -277,8 +277,8 @@ public final class NewRouteScreen extends McScreen {
         g.drawString(this.font, Component.translatable("mcheli.wingman.route.add_node"), left, formY - 73, this.theme.muted());
         if (this.type != null) {
             Button selected = this.typeButtons.get(this.type.ordinal());
-            g.fill(selected.getX() - 1, selected.getY() - 1, selected.getRight() + 1, selected.getBottom() + 1,
-                    SELECTED_FRAME);
+            g.fill(selected.getX() - 1, selected.getY() - 1, selected.getX() + selected.getWidth() + 1,
+                    selected.getY() + selected.getHeight() + 1, SELECTED_FRAME);
             this.renderFormLabels(g, cx, formY - 43);
             if (this.type.hints != null) {
                 this.renderHints(g, mouseX, mouseY);

@@ -186,7 +186,7 @@ public final class UavStationScreen extends McContainerScreen<UavStationMenu> {
     @Override
     protected void renderForeground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         UavEntry entry = this.list.itemAt(mouseX, mouseY);
-        if (entry == null || mouseX < this.list.getRight() - STATUS_DOT_WIDTH) {
+        if (entry == null || mouseX < this.list.getX() + this.list.getWidth() - STATUS_DOT_WIDTH) {
             return;
         }
         Component tip = entry.destroyed()

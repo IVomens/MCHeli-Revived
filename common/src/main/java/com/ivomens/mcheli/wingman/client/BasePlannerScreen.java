@@ -143,7 +143,8 @@ public final class BasePlannerScreen extends McScreen {
     // Helpers shared by the tabs
 
     static void frame(GuiGraphics g, AbstractWidget widget, int color) {
-        g.fill(widget.getX() - 1, widget.getY() - 1, widget.getRight() + 1, widget.getBottom() + 1, color);
+        g.fill(widget.getX() - 1, widget.getY() - 1, widget.getX() + widget.getWidth() + 1,
+                widget.getY() + widget.getHeight() + 1, color);
     }
 
     boolean isHelipad(String id) {
