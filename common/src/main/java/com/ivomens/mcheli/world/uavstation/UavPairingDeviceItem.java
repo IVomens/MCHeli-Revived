@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.world.uavstation;
 
+import com.ivomens.mcheli.compat.StackData;
 import com.ivomens.mcheli.util.McheliItem;
-import com.ivomens.mcheli.util.StackData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -50,8 +50,7 @@ public class UavPairingDeviceItem extends McheliItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip,
-                                @NotNull TooltipFlag flag) {
+    public void appendTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         UUID bound = getBoundUav(stack);
         if (bound != null) {
             tooltip.add(Component.literal("Bound UAV: ").withStyle(ChatFormatting.GRAY)

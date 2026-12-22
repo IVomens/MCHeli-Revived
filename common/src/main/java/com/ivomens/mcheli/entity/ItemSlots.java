@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.entity;
 
+import com.ivomens.mcheli.compat.Stacks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +16,8 @@ import org.jetbrains.annotations.NotNull;
 /**
  * A fixed number of item slots with simulate-able insert and extract, used for entity inventories.
  * Saved as {@code {Items: [{Slot: int, ...stack}], Size: int}}, the layout older versions wrote, so
- * existing worlds load unchanged. Loader glue exposes it to pipes and hoppers.
+ * existing worlds load unchanged; each stack in the Minecraft version's own item format
+ * ({@link Stacks#save}). Loader glue exposes it to pipes and hoppers.
  */
 public class ItemSlots {
 
@@ -72,7 +74,7 @@ public class ItemSlots {
         ItemStack existing = this.stacks.get(slot);
         int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameComponents(stack, existing)) {
+            if (!Stacks.isSameItemSameData(stack, existing)) {
                 return stack;
             }
             limit -= existing.getCount();
@@ -124,7 +126,7 @@ public class ItemSlots {
             if (!this.stacks.get(i).isEmpty()) {
                 CompoundTag itemTag = new CompoundTag();
                 itemTag.putInt("Slot", i);
-                list.add(this.stacks.get(i).save(registries, itemTag));
+                list.add(Stacks.save(this.stacks.get(i), registries, itemTag));
             }
         }
         CompoundTag tag = new CompoundTag();
@@ -144,7 +146,7 @@ public class ItemSlots {
             CompoundTag itemTag = list.getCompound(i);
             int slot = itemTag.getInt("Slot");
             if (slot >= 0 && slot < this.stacks.size()) {
-                ItemStack.parse(registries, itemTag).ifPresent(stack -> this.stacks.set(slot, stack));
+                Stacks.parse(registries, itemTag).ifPresent(stack -> this.stacks.set(slot, stack));
             }
         }
     }
