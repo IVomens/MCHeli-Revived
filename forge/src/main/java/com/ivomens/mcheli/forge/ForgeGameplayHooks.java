@@ -19,6 +19,7 @@ import java.util.List;
 /** Forge's events and block and item extensions, the same ones the NeoForge module calls (NeoForge kept them). */
 public class ForgeGameplayHooks implements GameplayHooks {
 
+    /** Forge's {@code ExplosionEvent.Detonate}, as NeoForge fires its own on 1.21.1. */
     @Override
     public void onExplosionDetonate(Level level, Explosion explosion, List<Entity> entities, double diameter) {
         ForgeEventFactory.onExplosionDetonate(level, explosion, entities, diameter);
@@ -40,18 +41,17 @@ public class ForgeGameplayHooks implements GameplayHooks {
         return state.getExplosionResistance(level, pos, explosion);
     }
 
-    /**
-     * Forge's per-block explosion drop rule. On 1.20.1 blocks have no explosion hit of their own, so the explosion
-     * seam asks the loader (this is {@code GameplayHooks.canDropFromExplosion} once that seam is in).
-     */
+    /** Forge's per-block explosion drop rule ({@code IForgeBlockState.canDropFromExplosion}). */
+    @Override
     public boolean canDropFromExplosion(BlockState state, Level level, BlockPos pos, Explosion explosion) {
         return state.canDropFromExplosion(level, pos, explosion);
     }
 
     /**
-     * Forge's per-block explosion removal (air, then {@code wasExploded}, unless the block says otherwise); this is
-     * {@code GameplayHooks.onBlockExploded} once the explosion seam is in.
+     * Forge's per-block explosion removal ({@code IForgeBlockState.onBlockExploded}: air, then {@code wasExploded},
+     * unless the block does something else).
      */
+    @Override
     public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
         state.onBlockExploded(level, pos, explosion);
     }

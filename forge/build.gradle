@@ -260,15 +260,16 @@ tasks.withType(Jar).matching { it.name in ['jar', 'reobfJar'] }.configureEach {
     manifest.attributes('MixinConfigs': "${mod_id}.mixins.json,${mod_id}.forge.mixins.json")
 }
 
-// The shared mixin config as Forge 47's Mixin 0.8.5 needs it: Java 17 compatibility, and the refmap written above.
+// The shared mixin config names the refmap written above, which Forge 47 needs (the SRG names of the targets). The
+// per-version mixins of the 1.20.1 overlay (mcheli.mixins.compat.json) are merged into this config afterwards, by
+// the same processResources step as on every loader (MixinConfigs in buildSrc, which keeps the refmap entry); they
+// are compiled here with the rest, so the refmap covers them too.
 tasks.named('processResources', ProcessResources) {
     var refmap = "${mod_id}.refmap.json".toString()
     inputs.property 'mixinRefmap', refmap
     filesMatching("${mod_id}.mixins.json") {
         filter { String line ->
-            line.contains('"compatibilityLevel"')
-                    ? line.replaceFirst(/"JAVA_\d+"/, '"JAVA_17"') + "\n  \"refmap\": \"${refmap}\","
-                    : line
+            line.contains('"compatibilityLevel"') ? line + "\n  \"refmap\": \"${refmap}\"," : line
         }
     }
     // The bundled resources' pack format is the selected version's (pack_format in versions/<mc>.properties).
