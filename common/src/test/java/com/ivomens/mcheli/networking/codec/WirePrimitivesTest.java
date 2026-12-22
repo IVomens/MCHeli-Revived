@@ -3,6 +3,7 @@ package com.ivomens.mcheli.networking.codec;
 import com.ivomens.mcheli.networking.Codecs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,15 @@ class WirePrimitivesTest {
             int value = this.random.nextInt() >> this.random.nextInt(32);
             sameAsVanilla(ByteBufCodecs.VAR_INT, WireCodec.VAR_INT, value);
             sameAsVanilla(ByteBufCodecs.INT, WireCodec.INT, value);
+        }
+    }
+
+    @Test
+    void varIntSizeIsVanillasAndTheEncodedLength() {
+        for (int i = 0; i < SAMPLES + INT_EDGES.length; i++) {
+            int value = i < INT_EDGES.length ? INT_EDGES[i] : this.random.nextInt() >> this.random.nextInt(32);
+            assertEquals(VarInt.getByteSize(value), WireCodec.varIntSize(value));
+            assertEquals(encode(WireCodec.VAR_INT, value).length, WireCodec.varIntSize(value));
         }
     }
 

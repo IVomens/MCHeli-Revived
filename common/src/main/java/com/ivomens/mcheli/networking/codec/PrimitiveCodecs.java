@@ -12,6 +12,9 @@ import java.util.function.ToIntFunction;
  */
 final class PrimitiveCodecs {
 
+    static final int VAR_INT_MAX_BYTES = 5;
+    static final int VAR_INT_BITS_PER_BYTE = 7;
+
     private PrimitiveCodecs() {
     }
 

@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.inspector;
 
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.vehicle.component.StateSink;
 import io.netty.buffer.ByteBufUtil;
-import net.minecraft.network.VarInt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +78,7 @@ public final class SnapshotBuilder {
     /** The encoded size of a string: its UTF-8 length as a varint, then the bytes. */
     static int utfSize(String text) {
         int bytes = ByteBufUtil.utf8Bytes(text);
-        return VarInt.getByteSize(bytes) + bytes;
+        return WireCodec.varIntSize(bytes) + bytes;
     }
 
     /** Writes the entries of one section; entries past the budget are dropped. */

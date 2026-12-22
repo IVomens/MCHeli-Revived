@@ -91,7 +91,7 @@ public final class JsonSchemaEmitter {
         document.addProperty("description", header.description());
         document.addProperty("x-mcheli-schema-version", header.version());
         root.entrySet().forEach(entry -> document.add(entry.getKey(), entry.getValue()));
-        if (!this.defs.isEmpty()) {
+        if (this.defs.size() != 0) {
             document.add("$defs", this.defs);
         }
         return document;

@@ -101,6 +101,19 @@ public interface WireCodec<T> extends SyncCodec<T> {
         }
     }
 
+    /**
+     * How many bytes {@link #VAR_INT} writes for {@code value}, 1 to 5, like vanilla's {@code VarInt.getByteSize}
+     * (1.21) and {@code FriendlyByteBuf.getVarIntSize} (1.20.1), neither of which every version has.
+     */
+    static int varIntSize(int value) {
+        for (int bytes = 1; bytes < PrimitiveCodecs.VAR_INT_MAX_BYTES; bytes++) {
+            if ((value & -1 << bytes * PrimitiveCodecs.VAR_INT_BITS_PER_BYTE) == 0) {
+                return bytes;
+            }
+        }
+        return PrimitiveCodecs.VAR_INT_MAX_BYTES;
+    }
+
     /** A codec from an encoder and a decoder, for values with a hand-written layout. */
     static <T> WireCodec<T> of(BiConsumer<FriendlyByteBuf, T> encoder, Function<FriendlyByteBuf, T> decoder) {
         return new ValueCodecs.Custom<>(encoder, decoder);

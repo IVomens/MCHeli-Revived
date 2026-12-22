@@ -105,7 +105,7 @@ final class InspectorExport {
             section.entries().stream().filter(entry -> !entry.detail().isEmpty() || entry.marked())
                     .forEach(entry -> details.addProperty(entry.key(), (entry.marked() ? "changed; " : "")
                             + entry.detail()));
-            if (!details.isEmpty()) {
+            if (details.size() != 0) {
                 json.add("details", details);
             }
             sections.add(json);

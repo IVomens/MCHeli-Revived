@@ -8,7 +8,6 @@ import io.netty.util.ReferenceCountUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -228,12 +227,12 @@ final class PacketMeter {
         ((WireCodec<Message>) message.messageType().codec()).encode(buf, message);
         byte[] id = message.messageType().id().toString().getBytes(StandardCharsets.UTF_8);
         // custom payload packet id, then the payload id as a string, then the payload
-        int body = 1 + VarInt.getByteSize(id.length) + id.length + this.scratch.writerIndex();
+        int body = 1 + WireCodec.varIntSize(id.length) + id.length + this.scratch.writerIndex();
         return framed(body);
     }
 
     private static int framed(int length) {
-        return VarInt.getByteSize(length) + length;
+        return WireCodec.varIntSize(length) + length;
     }
 
     private void add(String kind, int bytes, boolean mod) {
