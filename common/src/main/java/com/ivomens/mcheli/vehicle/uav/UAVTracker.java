@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.vehicle.uav;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
-import net.minecraft.core.HolderLookup;
+import com.ivomens.mcheli.compat.VersionedSavedData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -88,17 +87,16 @@ public final class UAVTracker {
     }
 
     /** Saved under the historical name so existing worlds keep their UAV positions. */
-    public static class GlobalUavData extends SavedData {
-        private static final String DATA_NAME = "MCH_GlobalUAVData";
-        private static final SavedData.Factory<GlobalUavData> FACTORY =
-                new SavedData.Factory<>(GlobalUavData::new, GlobalUavData::load, null);
+    public static class GlobalUavData extends VersionedSavedData {
+        private static final VersionedSavedData.Type<GlobalUavData> TYPE =
+                new VersionedSavedData.Type<>("MCH_GlobalUAVData", GlobalUavData::new, GlobalUavData::load);
         protected final Map<UUID, ChunkPos> entityLocations = new HashMap<>();
 
         public static GlobalUavData get(ServerLevel level) {
-            return level.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+            return TYPE.get(level);
         }
 
-        public static GlobalUavData load(CompoundTag nbt, HolderLookup.Provider registries) {
+        public static GlobalUavData load(CompoundTag nbt) {
             GlobalUavData data = new GlobalUavData();
             ListTag list = nbt.getList("LocationList", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
@@ -112,7 +110,7 @@ public final class UAVTracker {
         }
 
         @Override
-        public @NotNull CompoundTag save(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider registries) {
+        protected CompoundTag write(CompoundTag nbt) {
             ListTag list = new ListTag();
             for (Map.Entry<UUID, ChunkPos> entry : this.entityLocations.entrySet()) {
                 CompoundTag compound = new CompoundTag();
