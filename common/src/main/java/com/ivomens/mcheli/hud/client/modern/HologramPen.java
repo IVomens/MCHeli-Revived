@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.hud.client.modern;
 
 import com.ivomens.mcheli.client.overlay.HudCanvas;
-import net.minecraft.util.FastColor;
+import com.ivomens.mcheli.util.Argb;
 import net.minecraft.util.Mth;
 
 /**
@@ -137,6 +137,6 @@ public final class HologramPen {
     // Colour
 
     public static int withAlpha(int argb, float alpha) {
-        return FastColor.ARGB32.color((int) (alpha * 255), argb);
+        return Argb.color((int) (alpha * 255), argb);
     }
 }

@@ -2,6 +2,7 @@ package com.ivomens.mcheli.fx.client.legacy;
 
 import com.ivomens.mcheli.fx.Effects;
 import com.ivomens.mcheli.fx.ParticleParams;
+import com.ivomens.mcheli.util.Argb;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,7 +15,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
@@ -141,7 +141,7 @@ public class LegacyEffects implements Effects {
             case "smoke" -> ParticleTypes.SMOKE;
             case "mobspell" -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, (float) mx, (float) my, (float) mz);
             case "mobspellambient" -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT,
-                    FastColor.ARGB32.colorFromFloat(0.15F, (float) mx, (float) my, (float) mz));
+                    Argb.fromFloats(0.15F, (float) mx, (float) my, (float) mz));
             case "spell" -> ParticleTypes.EFFECT;
             case "instantspell" -> ParticleTypes.INSTANT_EFFECT;
             case "witchmagic" -> ParticleTypes.WITCH;

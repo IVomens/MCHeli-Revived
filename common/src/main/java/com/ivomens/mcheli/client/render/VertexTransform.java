@@ -1,6 +1,6 @@
 package com.ivomens.mcheli.client.render;
 
-import net.minecraft.util.FastColor;
+import com.ivomens.mcheli.util.Abgr;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -57,7 +57,7 @@ final class VertexTransform {
         this.n21 = normal.m21();
         this.n22 = normal.m22();
         this.renormalize = renormalize;
-        this.abgr = FastColor.ABGR32.fromArgb32(argb);
+        this.abgr = Abgr.fromArgb(argb);
         // overlay then light, two little-endian ints
         this.overlayAndLight = (overlay & 0xFFFFFFFFL) | ((long) light << 32);
     }
