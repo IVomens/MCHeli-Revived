@@ -10,10 +10,9 @@ package com.ivomens.mcheli.api.vehicle.extension;
  * <pre>{@code
  * public final class MyExtensions implements VehicleExtensionProvider {
  *     public void register(VehicleExtensionRegistrar registrar) {
- *         registrar.behaviour(ResourceLocation.fromNamespaceAndPath("mymod", "winch"),
- *                 BehaviourTiming.AFTER_MOVEMENT, WinchSettings::fromTag, WinchBehaviour::new);
- *         registrar.movementModel(ResourceLocation.fromNamespaceAndPath("mymod", "hovercraft"),
- *                 HoverSettings::fromTag, HovercraftModel::new);
+ *         registrar.behaviour(id("winch"), BehaviourTiming.AFTER_MOVEMENT, WinchSettings::fromTag,
+ *                 WinchBehaviour::new);
+ *         registrar.movementModel(id("hovercraft"), HoverSettings::fromTag, HovercraftModel::new);
  *     }
  * }
  * }</pre>

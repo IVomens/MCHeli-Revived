@@ -10,7 +10,7 @@ package com.ivomens.mcheli.api.client.weapon;
  * <pre>{@code
  * public final class MyVisuals implements ProjectileVisualProvider {
  *     public void registerVisuals(ProjectileVisualRegistrar visuals) {
- *         visuals.visual(ResourceLocation.fromNamespaceAndPath("mymod", "emp"), settings -> new EmpSparks());
+ *         visuals.visual(id("emp"), settings -> new EmpSparks());
  *     }
  * }
  * }</pre>

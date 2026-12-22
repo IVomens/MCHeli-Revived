@@ -233,13 +233,14 @@ How the actions relate to the game's own rules:
 ### Addon data on vehicles (package `com.ivomens.mcheli.api.vehicle.data`, since API 1.1)
 
 An addon keeps typed values of its own on vehicles. It declares each key once, with a vanilla `Codec` for
-saving and, if clients should see the value, a `StreamCodec` for syncing:
+saving and, if clients should see the value, a `SyncCodec` for syncing (`id(path)` is the addon's own helper
+for a `ResourceLocation` in its namespace):
 
 ```java
-public static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(
-        ResourceLocation.fromNamespaceAndPath("mymod", "sorties"), Codec.INT, ByteBufCodecs.VAR_INT, 0);
-public static final VehicleDataKey<String> LAST_PILOT = VehicleDataKey.of(
-        ResourceLocation.fromNamespaceAndPath("mymod", "last_pilot"), Codec.STRING, "");   // server only
+public static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(id("sorties"), Codec.INT,
+        SyncCodec.VAR_INT, 0);
+// no sync codec: the value stays on the server
+public static final VehicleDataKey<String> LAST_PILOT = VehicleDataKey.of(id("last_pilot"), Codec.STRING, "");
 
 int sorties = vehicle.data().get(SORTIES);                                  // either side; 0 when unset
 McheliApi.get().vehicleActions().control(vehicle).data().update(SORTIES, n -> n + 1);   // server
@@ -248,6 +249,7 @@ McheliApi.get().vehicleActions().control(vehicle).data().update(SORTIES, n -> n 
 | Type | Contract |
 |---|---|
 | `VehicleDataKey` | `of(id, codec, syncCodec or null, default)`; `id()`, `codec()`, `syncCodec()`, `isSynced()`, `defaultValue()`. Ids are unique; declaring one twice throws. |
+| `SyncCodec` | How a synced value is written to a `FriendlyByteBuf` and read back: `encode(buf, value)`, `decode(buf)`, `map(to, from)`. Constants `BOOL`, `BYTE`, `SHORT`, `INT`, `VAR_INT`, `LONG`, `VAR_LONG`, `FLOAT`, `DOUBLE`, `STRING_UTF8`, `UUID`, `BLOCK_POS`, `ID`, `VEC3`; factories `utf(maxLength)`, `list(element, maxSize)`, `optional(value)`, `enumOf(type)`, `composite(...)` (one to four fields) and `of(encoder, decoder)`. |
 | `VehicleDataKeys` | `McheliApi.get().vehicleData()`: `declare(...)` (what `of` calls), `key(id)`, `keys()`. |
 | `VehicleData` | `Vehicle.data()`, read-only: `get(key)` (the default when unset), `has(key)`. On a client only synced keys have values. |
 | `MutableVehicleData` | `VehicleControl.data()`, server only: `set(key, value)`, `update(key, function)`, `remove(key)`. |
@@ -269,6 +271,12 @@ McheliApi.get().vehicleActions().control(vehicle).data().update(SORTIES, n -> n 
 * **`Codec` in the API.** The keys take vanilla's `com.mojang.serialization.Codec`, the serialization
   library every Minecraft save format is written with and which ships with the game, so the API allows
   `com.mojang.serialization` next to `net.minecraft`.
+* **`SyncCodec` rather than vanilla's `StreamCodec`.** `StreamCodec` and `RegistryFriendlyByteBuf` only
+  exist from Minecraft 1.20.5, and the API is the same on every Minecraft version MCHeli supports, so it has
+  its own codec on `FriendlyByteBuf`, which they all have. Its constants and factories write the same bytes
+  as the `ByteBufCodecs` of the same name (VarInts, length-prefixed UTF-8, a VarInt count before a list, a
+  flag before an optional value). Strings and lists are bounded on both sides. The buffer has no registry
+  access: send registry entries (items, blocks) by id.
 
 The sync message is new in network protocol 14: clients and servers must both run a MCHeli with API 1.1
 or later.
