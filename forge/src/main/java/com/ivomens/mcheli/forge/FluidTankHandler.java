@@ -5,16 +5,16 @@ import com.ivomens.mcheli.platform.FluidTank;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nullable;
 import java.util.function.Supplier;
 
 /**
  * A {@link FluidTank} as a Forge fluid handler with one tank. Fluid NBT is not kept.
  * <p>
  * Forge caches a capability, so the handler asks for the tank on every call (an aircraft's tank comes and goes
- * with its spec), as NeoForge's capability does on every query. Without a tank it has no tanks and takes nothing.
+ * with its spec), as NeoForge's capability does on every query. The supplier gives null while there is no tank;
+ * then the handler has no tanks and takes nothing.
  */
-record FluidTankHandler(Supplier<@Nullable FluidTank> tankSource) implements IFluidHandler {
+record FluidTankHandler(Supplier<FluidTank> tankSource) implements IFluidHandler {
 
     static FluidAmount toAmount(FluidStack stack) {
         return stack.isEmpty() ? FluidAmount.EMPTY : new FluidAmount(stack.getFluid(), stack.getAmount());

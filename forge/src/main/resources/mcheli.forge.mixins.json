@@ -6,6 +6,7 @@
   "refmap": "mcheli.refmap.json",
   "mixins": [
     "ItemAccessor",
+    "McheliItemMixin",
     "LivingEntityMixin"
   ],
   "client": [

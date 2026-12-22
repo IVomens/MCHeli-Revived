@@ -73,8 +73,11 @@ abstract class AccessTransformerFile extends DefaultTask {
         out.text = lines.join('\n') + '\n'
     }
 
+    // The helpers are not private: the closures of write() run on Gradle's generated subclass of this task, which
+    // does not see private static methods.
+
     /** One entry: {@code <access> <class> [<field> | <method>(<descriptor>)<return>]}, comments kept as they are. */
-    private static String translate(String line, Map<String, String> names, List<String> unknown) {
+    static String translate(String line, Map<String, String> names, List<String> unknown) {
         int hash = line.indexOf('#')
         String entry = (hash < 0 ? line : line.substring(0, hash)).trim()
         String[] parts = entry.split(/\s+/)
@@ -102,7 +105,7 @@ abstract class AccessTransformerFile extends DefaultTask {
      * The field and method names of a TSRG file (v1, or v2 with two namespaces), keyed by
      * {@code "owner name"} for fields and {@code "owner name(descriptor)"} for methods, in the first namespace.
      */
-    private static Map<String, String> readTsrg(File file) {
+    static Map<String, String> readTsrg(File file) {
         Map<String, String> names = [:]
         String owner = null
         file.eachLine { String line ->

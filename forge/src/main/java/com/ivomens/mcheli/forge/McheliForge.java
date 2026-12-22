@@ -2,7 +2,6 @@ package com.ivomens.mcheli.forge;
 
 import com.ivomens.mcheli.McheliMod;
 import com.ivomens.mcheli.content.pack.AddonManager;
-import com.ivomens.mcheli.forge.client.ForgeClientSetup;
 import com.ivomens.mcheli.setup.McheliCreativeTabs;
 import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.wingman.McHeliWingman;
@@ -19,6 +18,8 @@ import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.RegisterEvent;
+
+import java.util.ServiceLoader;
 
 /**
  * Forge 1.20.1 entry point (also NeoForge's 1.20.1 fork): runs the common init and wires the mod bus and game bus to
@@ -46,7 +47,9 @@ public final class McheliForge {
         ForgePermissions.register(MinecraftForge.EVENT_BUS);
 
         if (FMLEnvironment.dist.isClient()) {
-            ForgeClientSetup.register(modBus);
+            ServiceLoader.load(ForgeClientEntry.class, McheliForge.class.getClassLoader()).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("The client wiring is missing"))
+                    .register(modBus);
         }
     }
 

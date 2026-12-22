@@ -31,6 +31,7 @@ The build is split into Gradle subprojects:
 | `common` | Everything that is not loader glue, compiled against vanilla Minecraft, plus the assets and data, and the game tests both loaders run. |
 | `neoforge` | The NeoForge glue, `neoforge.mods.toml` and the NeoForge registration of the game tests. Builds the NeoForge jar. |
 | `fabric` | The Fabric glue, `fabric.mod.json`, the access widener and the Fabric registration of the game tests. Builds the Fabric jar. |
+| `forge` | Minecraft 1.20.1 only: the Forge glue, `mods.toml` and the Forge registration of the game tests. Builds the 1.20.1 Forge jar, which also runs on NeoForge's 1.20.1 fork; `forge/neoforge` runs its game tests there. |
 | `architecture` | The architecture rule checks over all modules ([docs/ARCHITECTURE_RULES.md](docs/ARCHITECTURE_RULES.md)). |
 | `examples/example-addon` | An example NeoForge addon built against the API alone; built with the rest. |
 
@@ -65,6 +66,13 @@ version builds per Gradle invocation, chosen with the `mc` property:
 ```
 ./gradlew -Pmc=1.20.1 build
 ```
+
+For 1.20.1 the loaders are Forge and Fabric. The Forge build writes
+`forge/build/1.20.1/libs/mcheli-revived-<version>-1.20.1-forge.jar`, one jar for Forge 47.1.3 and later and for
+NeoForge 47.1. Its runs mirror the NeoForge ones (`./gradlew -Pmc=1.20.1 :forge:runClient`, `:forge:runGameTestServer`,
+`:forge:runBenchmarkGate`, `:forge:runStressTest`, `:forge:runDevScene`, ...), in `run/1.20.1/`;
+`./gradlew -Pmc=1.20.1 :forge:neoforge:runGameTestServer` runs the same game tests on NeoForge 47.1, in
+`run/1.20.1-neoforge/`.
 
 `versions/<version>.properties` holds everything that depends on the version: Minecraft, the loaders and
 their versions (NeoForge for 1.21.1; Forge, which also runs on NeoForge's 1.20.1 fork, for 1.20.1; Fabric for
