@@ -11,7 +11,6 @@ import com.ivomens.mcheli.sound.ModSounds;
 import com.ivomens.mcheli.util.McheliItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -216,13 +215,13 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return Enchantments.isSupportedItem(enchantment.value(), stack);
+    protected boolean takesEnchantment(ItemStack stack, Enchantment enchantment) {
+        return Enchantments.isSupportedItem(enchantment, stack);
     }
 
     @Override
-    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return Enchantments.isPrimaryItem(enchantment.value(), stack);
+    protected boolean offersEnchantment(ItemStack stack, Enchantment enchantment) {
+        return Enchantments.isPrimaryItem(enchantment, stack);
     }
 
     @Override
