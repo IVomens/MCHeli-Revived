@@ -11,11 +11,11 @@ import com.ivomens.mcheli.combat.weapon.net.RwrThreat;
 import com.ivomens.mcheli.combat.weapon.net.RwrThreatsMessage;
 import com.ivomens.mcheli.gametest.bench.MockPlayer;
 import com.ivomens.mcheli.gametest.snapshot.Vehicles;
+import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.vehicle.sensor.RWRThreatEvent;
 import io.netty.util.ReferenceCountUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -95,8 +95,8 @@ public final class MissileWarningGameTests {
 
     private static void threats(Object sent, int receiverId, java.util.function.Consumer<RwrThreat> handler) {
         try {
-            if (sent instanceof ClientboundCustomPayloadPacket custom
-                    && custom.payload() instanceof RwrThreatsMessage message && message.receiverId() == receiverId) {
+            if (Services.NETWORK.payloadOf(sent) instanceof RwrThreatsMessage message
+                    && message.receiverId() == receiverId) {
                 message.threats().forEach(handler);
             }
         } finally {

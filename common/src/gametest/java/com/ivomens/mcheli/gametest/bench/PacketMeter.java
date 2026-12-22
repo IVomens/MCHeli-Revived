@@ -2,6 +2,7 @@ package com.ivomens.mcheli.gametest.bench;
 
 import com.ivomens.mcheli.networking.Message;
 import com.ivomens.mcheli.networking.codec.WireCodec;
+import com.ivomens.mcheli.platform.Services;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.util.ReferenceCountUtil;
@@ -10,7 +11,6 @@ import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -157,7 +157,7 @@ final class PacketMeter {
 
     /** @return whether the packet was one of ours */
     private boolean countSingle(Packet<?> packet) {
-        if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof Message message) {
+        if (Services.NETWORK.payloadOf(packet) instanceof Message message) {
             add("mod " + message.messageType().id().getPath(), encodeMessage(message), true);
             return true;
         }
