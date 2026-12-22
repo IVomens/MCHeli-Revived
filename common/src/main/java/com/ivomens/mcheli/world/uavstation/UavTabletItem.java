@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.world.uavstation;
 
+import com.ivomens.mcheli.compat.StackData;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.util.McheliItem;
-import com.ivomens.mcheli.util.StackData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -101,8 +101,7 @@ public class UavTabletItem extends McheliItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip,
-                                @NotNull TooltipFlag flag) {
+    public void appendTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         int pairedCount = getPairedUavs(stack).size();
         tooltip.add(Component.literal("Paired UAVs: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.valueOf(pairedCount)).withStyle(ChatFormatting.WHITE)));

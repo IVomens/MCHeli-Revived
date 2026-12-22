@@ -2,11 +2,11 @@ package com.ivomens.mcheli.world.chain;
 
 import com.ivomens.mcheli.aircraft.HitBoxEntity;
 import com.ivomens.mcheli.aircraft.SeatEntity;
+import com.ivomens.mcheli.compat.StackData;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.sound.ModSounds;
 import com.ivomens.mcheli.util.EntityIds;
 import com.ivomens.mcheli.util.McheliItem;
-import com.ivomens.mcheli.util.StackData;
 import com.ivomens.mcheli.vehicle.GroundVehicleEntity;
 import com.ivomens.mcheli.aircraft.parachute.ParachuteEntity;
 import com.ivomens.mcheli.world.uavstation.UavStationEntity;

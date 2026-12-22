@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.equipment.rangefinder.net;
 
+import com.ivomens.mcheli.compat.Stacks;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.equipment.rangefinder.RangeFinderItem;
 import com.ivomens.mcheli.multiplay.Multiplay;
@@ -32,7 +33,7 @@ public final class SpotRequestHandler implements ServerMessageHandler<SpotReques
             success = Multiplay.markPoint(sender, sender.getX(), sender.getEyeY(), sender.getZ());
         } else if (held.getDamageValue() < held.getMaxDamage()) {
             if (McheliConfig.combat().rangeFinderConsume()) {
-                held.hurtAndBreak(1, sender, EquipmentSlot.MAINHAND);
+                Stacks.hurtAndBreak(held, 1, sender, EquipmentSlot.MAINHAND);
             }
             int spotTime = (filter & CATEGORY_FILTER_MASK) == 0
                     ? SHORT_SPOT_TIME : McheliConfig.combat().rangeFinderSpotTime();

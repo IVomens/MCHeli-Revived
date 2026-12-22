@@ -1,6 +1,6 @@
 package com.ivomens.mcheli.fabric.extension;
 
-import net.minecraft.core.component.DataComponents;
+import com.ivomens.mcheli.compat.Stacks;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -14,7 +14,7 @@ public interface RepairableItem {
 
     /** NeoForge's {@code ItemStack.isRepairable}: the item is not marked "no repair" and the stack has a durability. */
     static boolean isRepairable(ItemStack stack) {
-        return ((RepairableItem) stack.getItem()).mcheli$isRepairable() && stack.has(DataComponents.MAX_DAMAGE);
+        return ((RepairableItem) stack.getItem()).mcheli$isRepairable() && Stacks.hasDurability(stack);
     }
 
     interface Properties {

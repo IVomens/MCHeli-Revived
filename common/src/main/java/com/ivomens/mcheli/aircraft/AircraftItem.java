@@ -101,7 +101,7 @@ public abstract class AircraftItem extends McheliItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         // tooltips are built on the client, and the probe aircraft below needs the client level
         Entity viewer = LocalClient.get().player();
         if (viewer == null) {
@@ -116,8 +116,6 @@ public abstract class AircraftItem extends McheliItem {
         if (info != null && this.tooltipCacheInfo == info) {
             addVehicleLines(tooltip, info);
         }
-
-        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     /** The vehicle's category, weapons, features, capacities and author. */
