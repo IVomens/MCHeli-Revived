@@ -77,9 +77,9 @@ public class ChainEntity extends McheliEntity implements TowChain {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(TOWED_ID, 0);
-        builder.define(TOW_ID, 0);
+    protected void defineData() {
+        this.define(TOWED_ID, 0);
+        this.define(TOW_ID, 0);
     }
 
     @Override

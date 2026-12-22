@@ -62,10 +62,10 @@ public class HideEntity extends McheliEntity implements SinglePassenger, RappelR
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ROPE_INDEX, -1);
-        builder.define(AC_ID, 0);
+    protected void defineData() {
+        super.defineData();
+        this.define(ROPE_INDEX, -1);
+        this.define(AC_ID, 0);
     }
 
     public void setParent(AircraftEntity aircraft, Entity user, int ropeIndex) {
@@ -141,7 +141,7 @@ public class HideEntity extends McheliEntity implements SinglePassenger, RappelR
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
         this.lerpSteps = steps + 10;
         this.lerpX = x;
         this.lerpY = y;

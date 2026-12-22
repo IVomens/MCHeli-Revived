@@ -62,7 +62,7 @@ import com.ivomens.mcheli.vehicle.settings.VehicleSettingsSnapshot;
 import com.ivomens.mcheli.vehicle.world.EntityCollider;
 import com.ivomens.mcheli.vehicle.world.LevelTerrainProbe;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -322,12 +322,12 @@ public abstract class AircraftEntity extends VehicleEntity implements ArmedVehic
     }
 
     @Override
-    public void writeSpawnData(@NotNull RegistryFriendlyByteBuf buffer) {
+    public void writeSpawnData(@NotNull FriendlyByteBuf buffer) {
         VehicleSpawnData.write(this, buffer);
     }
 
     @Override
-    public void readSpawnData(@NotNull RegistryFriendlyByteBuf data) {
+    public void readSpawnData(@NotNull FriendlyByteBuf data) {
         VehicleSpawnData.read(this, data);
     }
 

@@ -127,25 +127,25 @@ public abstract class VehicleEntity extends InventoryEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ID_TYPE, "");
-        builder.define(DAMAGE, 0);
-        builder.define(STATUS, 0);
-        builder.define(USE_WEAPON, 0);
-        builder.define(FUEL, 0);
-        builder.define(FUEL_FF, "");
-        builder.define(TEXTURE_NAME, "");
-        builder.define(LIVERY, "");
-        builder.define(UAV_STATION, 0);
-        builder.define(ROT_ROLL, 0);
-        builder.define(COMMAND, "");
-        builder.define(THROTTLE, 0);
-        builder.define(PART_STAT, 0);
-        builder.define(ERA_STATE, "");
-        builder.define(OWNER, Optional.empty());
-        builder.define(OWNER_NAME, "");
-        builder.define(LOCK_STATE, 0);
+    protected void defineData() {
+        super.defineData();
+        this.define(ID_TYPE, "");
+        this.define(DAMAGE, 0);
+        this.define(STATUS, 0);
+        this.define(USE_WEAPON, 0);
+        this.define(FUEL, 0);
+        this.define(FUEL_FF, "");
+        this.define(TEXTURE_NAME, "");
+        this.define(LIVERY, "");
+        this.define(UAV_STATION, 0);
+        this.define(ROT_ROLL, 0);
+        this.define(COMMAND, "");
+        this.define(THROTTLE, 0);
+        this.define(PART_STAT, 0);
+        this.define(ERA_STATE, "");
+        this.define(OWNER, Optional.empty());
+        this.define(OWNER_NAME, "");
+        this.define(LOCK_STATE, 0);
     }
 
     // Size and drawing
@@ -257,22 +257,22 @@ public abstract class VehicleEntity extends InventoryEntity {
     // Client motion
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
         this.motionSync().receivePosition(x, y, z, yRot, xRot, steps);
     }
 
     @Override
-    public double lerpTargetX() {
+    protected double interpolationTargetX() {
         return this.motionSync().targetX();
     }
 
     @Override
-    public double lerpTargetY() {
+    protected double interpolationTargetY() {
         return this.motionSync().targetY();
     }
 
     @Override
-    public double lerpTargetZ() {
+    protected double interpolationTargetZ() {
         return this.motionSync().targetZ();
     }
 

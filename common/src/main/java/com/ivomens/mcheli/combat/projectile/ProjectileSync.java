@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.combat.projectile;
 
+import com.ivomens.mcheli.compat.EntityPackets;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -128,7 +129,7 @@ public final class ProjectileSync {
      */
     static Packet<ClientGamePacketListener> spawnPacket(ProjectileEntity projectile, ServerEntity tracker) {
         if (!projectile.kind().isFlownByClients()) {
-            return new ClientboundAddEntityPacket(projectile, tracker);
+            return EntityPackets.addEntity(projectile, tracker);
         }
         ((Tracker) tracker).mcheli$takeCurrentAsSent();
         State state = projectile.sync;
@@ -136,7 +137,7 @@ public final class ProjectileSync {
             state.clampedSent = true;
         }
         boolean flyingOnThisTick = state.lastTick != NEVER && state.lastTick != projectile.level().getGameTime();
-        return new ClientboundAddEntityPacket(projectile, tracker, projectile.age() * 2 + (flyingOnThisTick ? 1 : 0));
+        return EntityPackets.addEntity(projectile, tracker, projectile.age() * 2 + (flyingOnThisTick ? 1 : 0));
     }
 
     /**

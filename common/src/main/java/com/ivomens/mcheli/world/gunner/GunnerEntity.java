@@ -2,6 +2,7 @@ package com.ivomens.mcheli.world.gunner;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.SeatEntity;
+import com.ivomens.mcheli.compat.VersionedLivingEntity;
 import com.ivomens.mcheli.entityview.AiGunner;
 import com.ivomens.mcheli.registry.McheliItems;
 import com.ivomens.mcheli.sound.ModSounds;
@@ -32,7 +33,7 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 
 /** AI gunner that rides a vehicle seat and fires its weapon at monsters or at players of other teams. */
-public class GunnerEntity extends LivingEntity implements AiGunner {
+public class GunnerEntity extends VersionedLivingEntity implements AiGunner {
 
     private static final EntityDataAccessor<String> TEAM_NAME = SynchedEntityData.defineId(GunnerEntity.class,
             EntityDataSerializers.STRING);
@@ -81,9 +82,8 @@ public class GunnerEntity extends LivingEntity implements AiGunner {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(TEAM_NAME, "");
+    protected void defineData() {
+        this.define(TEAM_NAME, "");
     }
 
     public String getTeamName() {
@@ -229,8 +229,8 @@ public class GunnerEntity extends LivingEntity implements AiGunner {
     }
 
     @Override
-    public boolean canChangeDimensions(@NotNull Level oldLevel, @NotNull Level newLevel) {
-        return false;
+    protected boolean staysInDimension() {
+        return true;
     }
 
     /** Killed or removed for good (not unloaded): give the spawn item back unless placed in creative. */

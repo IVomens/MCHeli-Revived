@@ -95,8 +95,8 @@ public class ParachuteEntity extends McheliEntity implements SinglePassenger {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(TYPE, (byte) 0);
+    protected void defineData() {
+        this.define(TYPE, (byte) 0);
     }
 
     /** Parachute model type ({@code Entity#getType} is taken by the entity type). */
@@ -137,7 +137,7 @@ public class ParachuteEntity extends McheliEntity implements SinglePassenger {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    protected void onLerp(double x, double y, double z, float yaw, float pitch, int steps) {
         this.lerpSteps = steps + 10;
         this.lerpX = x;
         this.lerpY = y;

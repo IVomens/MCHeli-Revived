@@ -123,9 +123,9 @@ public class HelicopterEntity extends AircraftEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(FOLD_STAT, RotorBladesComponent.UNFOLDED);
+    protected void defineData() {
+        super.defineData();
+        this.define(FOLD_STAT, RotorBladesComponent.UNFOLDED);
     }
 
     @Override

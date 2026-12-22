@@ -100,7 +100,7 @@ public class SeatEntity extends McheliEntity implements SinglePassenger, Vehicle
 
     /** The aircraft positions seats; server updates must not drag them around on the client. */
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
     }
 
     @Override

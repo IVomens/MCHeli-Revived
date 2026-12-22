@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.aircraft;
 
 import com.ivomens.mcheli.util.ModLogger;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.nio.charset.StandardCharsets;
 
@@ -16,7 +16,7 @@ final class VehicleSpawnData {
     private VehicleSpawnData() {
     }
 
-    static void write(AircraftEntity v, RegistryFriendlyByteBuf buffer) {
+    static void write(AircraftEntity v, FriendlyByteBuf buffer) {
         VehicleSpec info = v.spec();
         if (info != null) {
             buffer.writeFloat(info.file().physics().bodySize().height());
@@ -36,7 +36,7 @@ final class VehicleSpawnData {
         buffer.writeFloat(v.roll());
     }
 
-    static void read(AircraftEntity v, RegistryFriendlyByteBuf data) {
+    static void read(AircraftEntity v, FriendlyByteBuf data) {
         try {
             float height = data.readFloat();
             float width = data.readFloat();

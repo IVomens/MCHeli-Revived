@@ -50,8 +50,8 @@ Target: **Minecraft 1.21.1, NeoForge 21.1.x, Java 21, Mojang mappings + Parchmen
 | `DamageSource` (static fields) | `level.damageSources().xxx()`; custom: `DamageSource` built from a `ResourceKey<DamageType>` |
 | `PotionEffect` / `Potion` / `MobEffects` | `MobEffectInstance` / `Holder<MobEffect>` / `MobEffects` |
 | `SoundEvent` (registered) | `SoundEvent.createVariableRangeEvent(rl)` wrapped in `Holder.direct(...)` when no registry entry exists |
-| `DataParameter<T>` / `EntityDataManager` | `EntityDataAccessor<T>` / `SynchedEntityData` (`defineSynchedData(SynchedEntityData.Builder)`) |
-| `IEntityAdditionalSpawnData` | `IEntityWithComplexSpawn` (`writeSpawnData/readSpawnData(RegistryFriendlyByteBuf)`) |
+| `DataParameter<T>` / `EntityDataManager` | `EntityDataAccessor<T>` / `SynchedEntityData` (the mod's `defineData()` and `define(accessor, value)`, see `compat.VersionedEntity`) |
+| `IEntityAdditionalSpawnData` | the mod's `SpawnDataEntity` (`writeSpawnData/readSpawnData(FriendlyByteBuf)`) |
 | `ByteBuf` in packets | `RegistryFriendlyByteBuf` |
 | `GuiScreen` / `GuiContainer` / `GuiButton` / `FontRenderer` | `Screen` / `AbstractContainerScreen` / `Button` / `Font` |
 | `Container` / `Slot` | `AbstractContainerMenu` / `Slot` (with a `MenuType`) |
@@ -78,7 +78,7 @@ Target: **Minecraft 1.21.1, NeoForge 21.1.x, Java 21, Mojang mappings + Parchmen
 | 1.12 | 1.21.1 |
 |---|---|
 | `onUpdate()` | `tick()` |
-| `entityInit()` | `defineSynchedData(SynchedEntityData.Builder)` |
+| `entityInit()` | `defineData()` (`compat.VersionedEntity`) |
 | `readEntityFromNBT` / `writeEntityToNBT` | `readAdditionalSaveData` / `addAdditionalSaveData` |
 | `attackEntityFrom(ds, amt)` | `hurt(ds, amt)` |
 | `setDead()` / `isDead` | `discard()` (or `remove(RemovalReason)`) / `isRemoved()` (`!isAlive()` for living) |
@@ -86,12 +86,12 @@ Target: **Minecraft 1.21.1, NeoForge 21.1.x, Java 21, Mojang mappings + Parchmen
 | `motionX/Y/Z` | `getDeltaMovement()` / `setDeltaMovement(...)` |
 | `rotationYaw/Pitch`, `prevRotationYaw/Pitch` | `getYRot()/setYRot()`, `getXRot()/setXRot()`, `yRotO/xRotO` |
 | `setPosition`, `setLocationAndAngles`, `setPositionAndRotation` | `setPos`, `moveTo(x,y,z,yaw,pitch)`, `absMoveTo` |
-| `setPositionAndRotationDirect(...)` (client interp) | `lerpTo(x,y,z,yRot,xRot,steps)` |
+| `setPositionAndRotationDirect(...)` (client interp) | `onLerp(x,y,z,yRot,xRot,steps)` (`compat.VersionedEntity`) |
 | `move(MoverType, x, y, z)` | `move(MoverType, Vec3)` |
 | `getEntityBoundingBox()` / `setEntityBoundingBox` | `getBoundingBox()` / `setBoundingBox` |
 | `getRidingEntity()` / `dismountRidingEntity()` / `startRiding` | `getVehicle()` / `stopRiding()` / `startRiding` |
 | `updatePassenger(Entity)` | `positionRider(Entity, MoveFunction)` |
-| `getMountedYOffset()` / `getYOffset()` | `getPassengerAttachmentPoint(...)` / `getMyRidingOffset` replaced by `getVehicleAttachmentPoint` |
+| `getMountedYOffset()` / `getYOffset()` | `getPassengerAttachmentPoint(...)` / `compat.Riding.vehicleAttachmentY(passenger, vehicle)` |
 | `canBeCollidedWith()` / `canBePushed()` | `isPickable()` / `isPushable()` |
 | `getCollisionBoundingBox` | `canBeCollidedWith()` (boolean) |
 | `processInitialInteract(EntityPlayer, EnumHand)` | `interact(Player, InteractionHand)` → `InteractionResult` |

@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.combat.weapon.fire;
 
+import com.ivomens.mcheli.compat.Ignite;
 import com.ivomens.mcheli.core.math.Lists;
 import com.ivomens.mcheli.entityview.RappelRope;
 import com.ivomens.mcheli.entityview.TowChain;
@@ -98,7 +99,7 @@ public final class BeamFire implements FireMode {
             damage *= Lists.last(info.bulletDecay()).calculateDecayFactor(dist);
         }
         if (hit instanceof LivingEntity) {
-            hit.igniteForSeconds(BURN_SECONDS);
+            Ignite.forSeconds(hit, BURN_SECONDS);
         }
         if (info.potionEffects() != null) {
             applyEffects(info, hit, dist);
