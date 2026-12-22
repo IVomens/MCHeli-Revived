@@ -247,7 +247,7 @@ On the MacBook (Flywheel's `instancing` backend, see [BENCHMARKS.md](BENCHMARKS.
 Flywheel beat the built-in renderer by 29-53 % average FPS from 25 vehicles up, but not on 1 % lows:
 33.0 against 33.9 at 100 vehicles, 21.8 against 28.8 at 150 (p99 34 ms against 31 ms). The benchmark's
 orbit was rebuilt as `runClientStress -Porbit=true` and run on `instancing` (forced in
-`run/config/flywheel-client.toml`) with the per-frame counters above. llvmpipe's frame times are too
+`run/1.21.1/config/flywheel-client.toml`) with the per-frame counters above. llvmpipe's frame times are too
 uniform and too noisy on the shared VM to show the spikes themselves (every frame is slow, and the same
 build varies by 30-50 % between runs), so the counters are the evidence. What the backend made per 20 s
 turn of the orbit, before (`a157a8d`, the backend as the MacBook ran it, with the counters) and after:
@@ -342,7 +342,7 @@ renderer's at 100 and 150 vehicles (it already leads on average FPS). Until that
 
 * `./gradlew runRenderCheck` (and `:fabric:runRenderCheck`) draws every vehicle of the content pack
   off screen, in four fixed views each (near, middle, far, and near with the hull turned and the crew
-  aiming sideways), and writes `run/renderchecks/*.png`. Comparing the images of two builds shows
+  aiming sideways), and writes `run/1.21.1/renderchecks/*.png`. Comparing the images of two builds shows
   whether the immediate renderer's output changed. The run also logs `[equivalence]` lines: for
   every vehicle and several poses, the matrices Flywheel would draw each part with must equal the
   `LegacyGL` matrix stack of the immediate renderer.

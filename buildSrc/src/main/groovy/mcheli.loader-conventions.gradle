@@ -1,4 +1,4 @@
-// A loader module (:neoforge, :fabric). Following the MultiLoader template, it compiles the sources
+// A loader module (:neoforge, :forge, :fabric). Following the MultiLoader template, it compiles the sources
 // of :core, :api and :common together with its own and packs their resources, so its classes, its jar and
 // its development runs each hold the whole mod as one unit. The shared modules are still built on
 // their own as well: that build is what proves them loader-free.
@@ -35,6 +35,14 @@ sourceSets {
         runtimeClasspath += sourceSets.main.output
     }
 }
+
+// The selected Minecraft version's overlay folders of this module (src/mc1211/java, .../resources and
+// .../gametest on 1.21.1): the loader glue that differs between the versions a loader module builds for. The
+// shared modules' overlays arrive with their shared folders below. Only :fabric builds for more than one version,
+// so only it has overlays (docs/PORT_1_20_1.md §5.2; SeamContractTest checks it).
+sourceSets.main.java.srcDir("src/${mcOverlay}/java")
+sourceSets.main.resources.srcDir("src/${mcOverlay}/resources")
+sourceSets.gametest.java.srcDir("src/${mcOverlay}/gametest")
 
 configurations {
     gametestCompileOnly.extendsFrom compileOnly

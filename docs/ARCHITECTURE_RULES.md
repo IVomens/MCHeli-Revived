@@ -9,8 +9,8 @@ against is a rule in itself:
 | Module | Compiles against | So it cannot |
 |---|---|---|
 | `:core` | Java 17, JOML and the `javax.annotation` annotations (JSR 305, compile only) | use Minecraft, Mojang's libraries, a loader, any other library, or the rest of the mod |
-| `:api` | Java 17 and vanilla Minecraft (NeoForm, Mojang names) | use a loader, any library, or the rest of the mod |
-| `:common` | `:core`, `:api`, vanilla Minecraft (NeoForm, Mojang names), SnakeYAML, Lombok, the mixin annotations | use NeoForge or Fabric, or reach the loader glue |
+| `:api` | Java 17 and vanilla Minecraft (NeoForm on 1.21.1, MCP on 1.20.1; Mojang names) | use a loader, any library, or the rest of the mod |
+| `:common` | `:core`, `:api`, vanilla Minecraft (NeoForm on 1.21.1, MCP on 1.20.1; Mojang names), SnakeYAML, Lombok, the mixin annotations | use NeoForge, Forge or Fabric, or reach the loader glue |
 | `:neoforge` | NeoForge, plus the sources of `:core` and `:common` compiled in | be used by `:core`, `:common` or `:fabric` |
 | `:fabric` | Fabric Loader and Fabric API (Loom), plus the sources of `:core` and `:common` compiled in | be used by `:core`, `:common` or `:neoforge` |
 
@@ -30,16 +30,38 @@ for background pools, and an `if` chain where Java 21 would switch on types.
 * `ArchitectureRulesTest` reads the compiled classes with ArchUnit (dependencies and fields).
 * `ComponentRulesTest` reads them too, for the vehicle components (see "Components" below).
 * `SourceSizeRulesTest` parses the sources with JavaParser (class and method length).
+* `SeamContractTest` parses the version overlays with JavaParser (see "Version overlays" below).
+  `SeamContractSelfTest` proves it finds unpaired, drifted and misplaced overlay classes.
 * `Java17ApiTest` reads the compiled classes again and checks every JDK class, method, constructor and field
   they use against the Java 17 API, as javac knows it for `--release 17`. Unlike the other tests it reads the
   game test classes and the example addon too. It is the second lock behind `--release 17`: it fails even if
   a module's compile settings change. `Java17ApiSelfTest` proves it finds the Java 18 to 21 additions.
 
 The module needs no Minecraft: it reads class files and sources from disk. The classes are those
-of the `:neoforge` and `:fabric` main source sets, each of which holds the whole mod as it ships
-(`:core`, `:api` and `:common` compiled together with that loader's glue). The sources are the
-`src/main/java` folders of `:core`, `:api`, `:common`, `:neoforge` and `:fabric`. Only main code is checked (except by `Java17ApiTest`). Game tests and
-unit tests are not.
+of the main source sets of the selected Minecraft version's loader modules (`:neoforge` and `:fabric` on 1.21.1),
+each of which holds the whole mod as it ships (`:core`, `:api` and `:common` compiled together with that
+loader's glue), so every rule runs on each version's classes in that version's build, with no version
+exception. The sources are the `src/main/java` folders of `:core`, `:api`, `:common` and the loader modules, and
+the `src/mc<version>/java` overlays of every version. Only main code is checked (except by `Java17ApiTest`).
+Game tests and unit tests are not.
+
+**Version overlays.** The code that differs between Minecraft versions lives in overlay folders next to the
+shared ones, `src/mc1211/java` for 1.21.1 and `src/mc1201/java` for 1.20.1 (and `.../gametest`), of which the
+build compiles only the selected version's (docs/PORT_1_20_1.md §5). `SeamContractTest` reads all of them, so one
+run checks every version:
+
+* every class in an overlay exists in every version's overlay (one per file in `versions/`), with the same
+  public and protected signatures: types, supertypes, fields, methods and constructors, type names resolved
+  through the imports. Bodies, constant values and private or package-private members may differ, and so may
+  methods marked `@Override`, which implement the vanilla method of that version in an adapter base class;
+* overlays hold only the packages `com.ivomens.mcheli.compat`, `com.ivomens.mcheli.mixin.compat` and
+  `com.ivomens.mcheli.gametest.compat` (and their subpackages), each class in its package's folder;
+* only `:common` and `:fabric` have overlays: `:core` and `:api` are the same on every version, and the other
+  loader modules each build for one version;
+* the size of every overlay is printed with the build (`[overlays] common: mc1201 1 files, 14 lines; ...`), so
+  its growth is visible.
+
+That shared code uses no class that only one version has is left to the compiler: CI compiles every version.
 
 ## The rules are absolute
 
@@ -125,6 +147,6 @@ Violations (1). The rules have no exceptions; fix the code (see docs/ARCHITECTUR
 
 The indented line shows where. The cycle rule reports in ArchUnit's own format, with the slices of
 each cycle and the dependencies between them. The full report is in
-`architecture/build/reports/tests/test/index.html`.
+`architecture/build/1.21.1/reports/tests/test/index.html` (the folder of the Minecraft version built).
 
 The rule definitions (package sets and limits) are constants at the top of the two test classes.

@@ -104,14 +104,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p dist
-          cp "neoforge/build/libs/mcheli-revived-$VERSION-neoforge.jar" dist/
-          cp "fabric/build/libs/mcheli-revived-$VERSION-fabric.jar" dist/
+          cp "neoforge/build/1.21.1/libs/mcheli-revived-$VERSION-neoforge.jar" dist/
+          cp "fabric/build/1.21.1/libs/mcheli-revived-$VERSION-fabric.jar" dist/
           # the API for addon authors, with its own version (docs/API.md); on the GitHub release and in the
           # Maven repository (next step but one), not on Modrinth or CurseForge. Addon builds download the two
           # mod jars from this release by their file names, so these names must not change.
           API_VERSION=$(grep '^api_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
-          cp "api/build/libs/mcheli-revived-api-$API_VERSION.jar" dist/
-          cp "api/build/libs/mcheli-revived-api-$API_VERSION-sources.jar" dist/
+          cp "api/build/1.21.1/libs/mcheli-revived-api-$API_VERSION.jar" dist/
+          cp "api/build/1.21.1/libs/mcheli-revived-api-$API_VERSION-sources.jar" dist/
           cp changelog.md dist/
           ls -l dist
 
@@ -128,10 +128,10 @@ jobs:
         with:
           name: test-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            */build/reports/
-            */build/test-results/
-            fabric/build/gametest/
-            run/logs/
+            */build/*/reports/
+            */build/*/test-results/
+            fabric/build/*/gametest/
+            run/*/logs/
           if-no-files-found: ignore
           retention-days: 14
 

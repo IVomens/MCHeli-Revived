@@ -102,26 +102,26 @@ both loaders in every run, and all 460 in the runs where those three agree.
 ## Commands
 
 ```sh
-# server, one scenario per run (each writes run/stress.jfr and logs a "[stress] <name>:" line)
+# server, one scenario per run (each writes run/1.21.1/stress.jfr and logs a "[stress] <name>:" line)
 ./gradlew runStressTest -Pscenario=parked --offline -q
 ./gradlew runStressTest -Pscenario=flying --offline -q
 ./gradlew runStressTest -Pscenario=firefight --offline -q
-grep "\[stress\]" run/logs/latest.log
+grep "\[stress\]" run/1.21.1/logs/latest.log
 
 # client, headless; needs a fresh copy of the devscene save every time, because the vehicles a
 # run spawns are saved into the world and the next run would count them too
-rm -rf run/saves/devscene && cp -r <pristine devscene save> run/saves/devscene
+rm -rf run/1.21.1/saves/devscene && cp -r <pristine devscene save> run/1.21.1/saves/devscene
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientStress -Pvehicles=200 -Pmoving=20 --offline -q
-grep "\[clientstress\]\|\[equivalence\]" run/logs/latest.log
-# the same with Flywheel (set VehicleRenderer = flywheel in run/config/mcheli.cfg first)
+grep "\[clientstress\]\|\[equivalence\]" run/1.21.1/logs/latest.log
+# the same with Flywheel (set VehicleRenderer = flywheel in run/1.21.1/config/mcheli.cfg first)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientStress -Pvehicles=200 -Pmoving=20 -Pflywheel
 # the client benchmark's scene with an orbiting camera, three 20 s turns; with -Pflywheel it logs
 # what the backend made per turn ([flywheelsteady], [flywheelspikes]) and every spike ([flywheelspike]);
-# force Flywheel's backend with backend = "flywheel:instancing" in run/config/flywheel-client.toml
+# force Flywheel's backend with backend = "flywheel:instancing" in run/1.21.1/config/flywheel-client.toml
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientStress -Pvehicles=150 -Porbit=true -Pflywheel
-grep "\[clientstress\]\|\[flywheelsteady\]\|\[flywheelspikes\]" run/logs/latest.log
+grep "\[clientstress\]\|\[flywheelsteady\]\|\[flywheelspikes\]" run/1.21.1/logs/latest.log
 
-# deterministic images of every vehicle, to compare two builds (run/renderchecks/*.png)
+# deterministic images of every vehicle, to compare two builds (run/1.21.1/renderchecks/*.png)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runRenderCheck --offline -q
 ```
 

@@ -17,13 +17,13 @@ tasks.named('jar', Jar) {
 /** The shared resources: assets, data, the access transformer and the mixin config. */
 def commonResources = project(':common').file('src/main/resources')
 
-// Every run uses the game directory at the repository root: configs, saves (the "devscene" world),
-// logs and the profiler recordings.
-def gameDir = rootProject.file('run')
+// Every run uses the game directory at the repository root, one per Minecraft version (run/1.21.1): configs,
+// saves (the "devscene" world), logs and the profiler recordings.
+def gameDir = rootProject.file("run/${mc}")
 
 /** Settings shared by the benchmark runs; see docs/BENCHMARKS.md. */
 def benchmarkProperties = [
-        'mcheli.bench.out'     : rootProject.file('build/benchmarks').absolutePath,
+        'mcheli.bench.out'     : rootProject.layout.buildDirectory.dir('benchmarks').get().asFile.absolutePath,
         'mcheli.bench.baseline': new File(sharedGametestResourcesDir, 'bench/server-gate-baseline.json').absolutePath,
         'mcheli.golden.commit' : GitCommit.shortHash(),
 ]
@@ -56,7 +56,7 @@ neoForge {
             systemProperty 'mcheli.devScene', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'devscene', '--username', 'Dev'
         }
-        // Stress scenarios: ./gradlew runStressTest -Pscenario=parked|flying|firefight|crowd (writes run/stress.jfr)
+        // Stress scenarios: ./gradlew runStressTest -Pscenario=parked|flying|firefight|crowd (writes run/<mc>/stress.jfr)
         stressTest {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
@@ -67,14 +67,14 @@ neoForge {
             jvmArgument '-Xmx3G'
             jvmArgument '-XX:StartFlightRecording=filename=stress.jfr,settings=profile,dumponexit=true'
         }
-        // Deterministic vehicle images for comparing two builds: ./gradlew runRenderCheck (writes run/renderchecks/)
+        // Deterministic vehicle images for comparing two builds: ./gradlew runRenderCheck (writes run/<mc>/renderchecks/)
         renderCheck {
             client()
             sourceSet = sourceSets.gametest
             systemProperty 'mcheli.renderCheck', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'devscene', '--username', 'Dev'
         }
-        // Client render load test: ./gradlew runClientStress -Pvehicles=120 [-Pmoving=20] [-Porbit=true] (writes run/clientstress.jfr)
+        // Client render load test: ./gradlew runClientStress -Pvehicles=120 [-Pmoving=20] [-Porbit=true] (writes run/<mc>/clientstress.jfr)
         clientStress {
             client()
             sourceSet = sourceSets.gametest
@@ -88,7 +88,7 @@ neoForge {
             jvmArgument '-XX:StartFlightRecording=filename=clientstress.jfr,settings=profile,dumponexit=true'
         }
         // Server benchmark, every workload at 1 to 500 vehicles: ./gradlew :neoforge:runBenchmarks
-        // [-Pworkloads=parked,flying] [-Pvehicles=1,25,100] [-Pjfr] (writes build/benchmarks/server-full.json and .md)
+        // [-Pworkloads=parked,flying] [-Pvehicles=1,25,100] [-Pjfr] (writes build/<mc>/benchmarks/server-full.json and .md)
         benchmarks {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
@@ -202,9 +202,9 @@ artifacts {
 dependencies {
     // Flywheel is optional: the shared sources compile against its API, and the development runs load
     // it only with -Pflywheel (./gradlew runClient -Pflywheel). Without it the immediate renderer draws.
-    compileOnly libs.flywheel.api
+    compileOnly flywheelModule('common-mojmap-api')
     if (project.hasProperty('flywheel')) {
-        localRuntime libs.flywheel.neoforge
+        localRuntime flywheelModule('neoforge')
     }
 
     // The shared sources compiled into this module use Lombok too.
@@ -264,7 +264,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata

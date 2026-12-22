@@ -10,6 +10,7 @@ import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.content.def.weapon.SightType;
 import com.ivomens.mcheli.helicopter.HelicopterEntity;
 import com.ivomens.mcheli.client.overlay.HudCanvas;
+import com.ivomens.mcheli.compat.MinecraftVersion;
 import com.ivomens.mcheli.core.hud.HudFrame;
 import com.ivomens.mcheli.core.hud.HudTextValue;
 import com.ivomens.mcheli.core.hud.HudVariable;
@@ -57,7 +58,7 @@ public final class HudTelemetry {
     private static final int SIGHT_LOCK = 2;
     private static final String RELOADING_NAME = "-- Reloading --";
     private static final String RELOADING_AMMO = "----";
-    private static final String MC_VERSION = "1.21.1";
+    private static final String MC_VERSION = MinecraftVersion.ID;
     private static final String MOD_NAME = "MC Helicopter MOD";
 
     private final MouseStick stick;

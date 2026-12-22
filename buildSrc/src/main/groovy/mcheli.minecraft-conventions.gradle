@@ -1,0 +1,49 @@
+// A shared module that compiles against vanilla Minecraft with Mojang names and Parchment, and no mod loader
+// (:api, :common). Which Minecraft depends on the selected version (versions/<mc>.properties):
+//
+//  * 1.21.1 and later: ModDevGradle's NeoForm mode (neo_form_version);
+//  * 1.20.1: ModDevGradle's legacy plugin in MCP mode (mcp_version), the same vanilla setup the Forge 1.20.1
+//    module builds on.
+//
+// Both plugins come from the ModDevGradle artefact the root project puts on the class path. The rest of a module
+// configures the setup through `minecraftSetup` (the neoForge or legacyForge extension), with what both have.
+//
+// It also adds the selected version's overlay folders next to the shared ones: src/mc1211/java and
+// src/mc1211/resources on 1.21.1, src/mc1201/... on 1.20.1. They hold the version seams, the classes written once
+// per Minecraft version with the same signatures (package com.ivomens.mcheli.compat; docs/PORT_1_20_1.md §5.2).
+// They are compiled here and handed to the loader modules with the shared folders. SeamContractTest
+// (:architecture) keeps the versions' overlays in step and allows none in :core and :api.
+plugins {
+    id 'mcheli.shared-conventions'
+}
+
+boolean legacy = project.hasProperty('mcp_version')
+pluginManager.apply(legacy ? 'net.neoforged.moddev.legacyforge' : 'net.neoforged.moddev')
+
+def minecraftSetup = extensions.getByName(legacy ? 'legacyForge' : 'neoForge')
+if (legacy) {
+    minecraftSetup.mcpVersion = project.mcp_version
+} else {
+    minecraftSetup.neoFormVersion = project.neo_form_version
+}
+minecraftSetup.parchment {
+    it.mappingsVersion = project.parchment_mappings_version
+    it.minecraftVersion = project.parchment_minecraft_version
+}
+// The unit tests run on plain vanilla Minecraft.
+minecraftSetup.addModdingDependenciesTo(sourceSets.test)
+ext.minecraftSetup = minecraftSetup
+
+/**
+ * Adds the selected version's overlay folder src/<mcOverlay>/<folder> to a source directory set and, once it
+ * exists, to the configuration that hands the module's folders to the loader modules.
+ */
+ext.addVersionOverlay = { SourceDirectorySet directories, String folder, String sharedConfiguration ->
+    var overlay = file("src/${mcOverlay}/${folder}")
+    directories.srcDir(overlay)
+    if (overlay.isDirectory()) {
+        artifacts.add(sharedConfiguration, overlay)
+    }
+}
+addVersionOverlay(sourceSets.main.java, 'java', 'sharedJava')
+addVersionOverlay(sourceSets.main.resources, 'resources', 'sharedResources')

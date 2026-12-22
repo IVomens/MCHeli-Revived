@@ -40,12 +40,14 @@ sourceSets {
     }
 }
 
-// Fabric runs use their own game directory, so the two loaders' configs and saves never mix.
-def gameDir = 'run'
+// Fabric runs use their own game directory, one per Minecraft version (fabric/run/<mc>), so the two loaders'
+// configs and saves never mix. The game tests and benchmarks run in the build folder (build/<mc>/gametest).
+def gameDir = "run/${mc}".toString()
+def gametestDir = "build/${mc}/gametest".toString()
 
 /** Settings shared by the benchmark runs; see docs/BENCHMARKS.md. */
 def benchmarkProperties = [
-        'mcheli.bench.out'     : rootProject.file('build/benchmarks').absolutePath,
+        'mcheli.bench.out'     : rootProject.layout.buildDirectory.dir('benchmarks').get().asFile.absolutePath,
         'mcheli.bench.baseline': new File(sharedGametestResourcesDir, 'bench/server-gate-baseline.json').absolutePath,
         'mcheli.golden.commit' : GitCommit.shortHash(),
 ]
@@ -93,11 +95,11 @@ loom {
             programArgs '--quickPlaySingleplayer', 'devscene', '--username', 'Dev'
         }
         // Stress scenarios: ./gradlew :fabric:runStressTest -Pscenario=parked|flying|firefight|crowd
-        // (writes fabric/build/gametest/stress.jfr)
+        // (writes fabric/build/<mc>/gametest/stress.jfr)
         stressTest {
             configName = 'Fabric stress test'
             server()
-            runDir = 'build/gametest'
+            runDir = gametestDir
             source sourceSets.gametest
             property 'fabric-api.gametest'
             property 'mcheli.stress', (project.findProperty('scenario') ?: 'flying').toString()
@@ -105,7 +107,7 @@ loom {
                     '-XX:StartFlightRecording=filename=stress.jfr,settings=profile,dumponexit=true'
         }
         // Deterministic vehicle images for comparing two builds: ./gradlew :fabric:runRenderCheck
-        // (writes fabric/run/renderchecks/)
+        // (writes fabric/run/<mc>/renderchecks/)
         renderCheck {
             configName = 'Fabric render check'
             client()
@@ -115,7 +117,7 @@ loom {
             programArgs '--quickPlaySingleplayer', 'devscene', '--username', 'Dev'
         }
         // Client render load test: ./gradlew :fabric:runClientStress -Pvehicles=120 [-Pmoving=20]
-        // (writes fabric/run/clientstress.jfr)
+        // (writes fabric/run/<mc>/clientstress.jfr)
         clientStress {
             configName = 'Fabric client stress test'
             client()
@@ -129,11 +131,11 @@ loom {
                     '-XX:StartFlightRecording=filename=clientstress.jfr,settings=profile,dumponexit=true'
         }
         // Server benchmark: ./gradlew :fabric:runBenchmarks [-Pworkloads=...] [-Pvehicles=...]
-        // (writes build/benchmarks/server-full.json and .md at the repository root)
+        // (writes build/<mc>/benchmarks/server-full.json and .md at the repository root)
         benchmarks {
             configName = 'Fabric benchmarks'
             server()
-            runDir = 'build/gametest'
+            runDir = gametestDir
             source sourceSets.gametest
             property 'fabric-api.gametest'
             property 'mcheli.bench', 'full'
@@ -144,7 +146,7 @@ loom {
         benchmarkGate {
             configName = 'Fabric benchmark gate'
             server()
-            runDir = 'build/gametest'
+            runDir = gametestDir
             source sourceSets.gametest
             property 'fabric-api.gametest'
             property 'mcheli.bench', (project.findProperty('bench') ?: 'gate').toString()
@@ -168,7 +170,7 @@ loom {
         gameTestServer {
             configName = 'Fabric game tests'
             server()
-            runDir = 'build/gametest'
+            runDir = gametestDir
             source sourceSets.gametest
             property 'fabric-api.gametest'
             property 'fabric-api.gametest.report-file', "${layout.buildDirectory.get().asFile}/gametest/report.xml"
@@ -186,12 +188,12 @@ loom {
 
 // see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete file('build/gametest/mcheli_addons/default') }
+    doFirst { delete file("${gametestDir}/mcheli_addons/default") }
 }
 
 // see the NeoForge benchmarks: every benchmark run starts from a fresh world
 tasks.matching { it.name in ['runBenchmarks', 'runBenchmarkGate'] }.configureEach {
-    doFirst { delete file('build/gametest/world'), file('build/gametest/mcheli_addons/default') }
+    doFirst { delete file("${gametestDir}/world"), file("${gametestDir}/mcheli_addons/default") }
 }
 
 dependencies {
@@ -200,19 +202,19 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
     }
-    modImplementation libs.fabric.loader
-    modImplementation libs.fabric.api
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // Flywheel is optional: the shared sources compile against its API (Mojang names, as this module's
     // sources), and the development runs load it only with -Pflywheel. Without it the immediate
     // renderer draws.
-    compileOnly libs.flywheel.api
+    compileOnly flywheelModule('common-mojmap-api')
     if (project.hasProperty('flywheel')) {
-        modLocalRuntime libs.flywheel.fabric
+        modLocalRuntime flywheelModule('fabric')
     }
 
     // Compiled against, never bundled: used only when Team Reborn Energy is installed.
-    modCompileOnly(libs.team.reborn.energy) { transitive = false }
+    modCompileOnly("teamreborn:energy:${team_reborn_energy_version}") { transitive = false }
 
     // The shared sources compiled into this module use Lombok and javax.annotation.Nullable too.
     compileOnly libs.jsr305
@@ -233,8 +235,8 @@ tasks.named('processResources', ProcessResources) {
 
     var replaceProperties = [
             minecraft_version  : minecraft_version,
-            fabric_loader      : libs.versions.fabric.loader.get(),
-            fabric_api         : libs.versions.fabric.api.get(),
+            fabric_loader      : fabric_loader_version,
+            fabric_api         : fabric_api_version,
             mod_id             : mod_id,
             mod_name           : mod_name,
             mod_license        : mod_license,

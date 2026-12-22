@@ -16,7 +16,8 @@ configurations {
     }
 }
 
+// The shared folders themselves; mcheli.minecraft-conventions adds the version overlay folders next to them.
 artifacts {
-    sharedJava sourceSets.main.java.sourceDirectories.singleFile
-    sharedResources sourceSets.main.resources.sourceDirectories.singleFile
+    sharedJava file('src/main/java')
+    sharedResources file('src/main/resources')
 }
