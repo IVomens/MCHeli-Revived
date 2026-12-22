@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.content.recipe;
 
+import com.ivomens.mcheli.util.Ids;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -93,7 +94,7 @@ public final class LegacyRecipePacks {
                 throw new RecipeConversionException("not a json object");
             }
             JsonObject converted = LegacyRecipeConverter.convert(parsed.getAsJsonObject(), constants, itemExists);
-            ResourceLocation target = ResourceLocation.fromNamespaceAndPath(ns, "recipe/" + relative);
+            ResourceLocation target = Ids.of(ns, "recipe/" + relative);
             out.put(target, RecipeJson.toJsonString(converted).getBytes(StandardCharsets.UTF_8));
             return Outcome.CONVERTED;
         } catch (RecipeConversionException ex) {

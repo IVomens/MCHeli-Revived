@@ -234,7 +234,8 @@ How the actions relate to the game's own rules:
 
 An addon keeps typed values of its own on vehicles. It declares each key once, with a vanilla `Codec` for
 saving and, if clients should see the value, a `SyncCodec` for syncing (`id(path)` is the addon's own helper
-for a `ResourceLocation` in its namespace):
+for a `ResourceLocation` in its namespace, as in the other examples here; the example addon's `ExampleAddon.id`
+builds it with `ResourceLocation.tryBuild`, which every Minecraft version has):
 
 ```java
 public static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(id("sorties"), Codec.INT,
@@ -397,7 +398,7 @@ a vehicle only through the context objects below. The YAML side is in
 public final class MyExtensions implements VehicleExtensionProvider {
     @Override
     public void register(VehicleExtensionRegistrar registrar) {
-        registrar.behaviour(ResourceLocation.fromNamespaceAndPath("mymod", "beacon"), BehaviourTiming.AFTER_MOVEMENT,
+        registrar.behaviour(id("beacon"), BehaviourTiming.AFTER_MOVEMENT,
                 tag -> tag.contains("Interval") ? tag.getInt("Interval") : 10,
                 (interval, context) -> new VehicleBehaviour() {
                     @Override
@@ -408,7 +409,7 @@ public final class MyExtensions implements VehicleExtensionProvider {
                         }
                     }
                 });
-        registrar.movementModel(ResourceLocation.fromNamespaceAndPath("mymod", "hovercraft"),
+        registrar.movementModel(id("hovercraft"),
                 tag -> tag.getDouble("Thrust"), thrust -> context -> {
                     double yaw = Math.toRadians(context.yaw());
                     double push = context.controls().forward() ? thrust : 0.0;
@@ -644,10 +645,10 @@ ProjectileEffects: [ mymod:emp, { Id: mymod:incendiary, Radius: 3 } ]
 ```java
 public final class MyBehaviours implements WeaponBehaviourProvider {
     public void registerBehaviours(WeaponBehaviourRegistrar behaviours) {
-        behaviours.guidance(ResourceLocation.fromNamespaceAndPath("mymod", "pure_pursuit"), settings -> missile ->
+        behaviours.guidance(id("pure_pursuit"), settings -> missile ->
                 missile.target() == null ? SteeringCommand.keepCourse()
                         : SteeringCommand.track(missile.target().position()));
-        behaviours.projectileEffect(ResourceLocation.fromNamespaceAndPath("mymod", "slow"), settings -> {
+        behaviours.projectileEffect(id("slow"), settings -> {
             int ticks = settings.contains("Ticks") ? settings.getInt("Ticks") : 100;
             return new ProjectileEffect() {
                 public void onEntityHit(ProjectileEffectContext projectile, EntityHitResult hit) {
@@ -752,7 +753,7 @@ public final class ThrottleWidget implements HudWidget {
 }
 
 // client set-up
-McheliClientApi.get().hudWidgets().register(ResourceLocation.fromNamespaceAndPath("mymod", "throttle"),
+McheliClientApi.get().hudWidgets().register(id("throttle"),
         new ThrottleWidget());
 ```
 

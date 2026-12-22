@@ -110,7 +110,7 @@ public final class McheliFabricClient implements ClientModInitializer {
     /** Fuel renders with the water textures, tinted brown. */
     private static void registerFuelLook() {
         FluidRenderHandlerRegistry.INSTANCE.register(FabricFluids.MCH_FUEL.get(), FabricFluids.MCH_FUEL_FLOWING.get(),
-                new SimpleFluidRenderHandler(ResourceLocation.withDefaultNamespace("block/water_still"),
-                        ResourceLocation.withDefaultNamespace("block/water_flow"), FabricFluids.FUEL_COLOR));
+                new SimpleFluidRenderHandler(Ids.vanilla("block/water_still"), Ids.vanilla("block/water_flow"),
+                        FabricFluids.FUEL_COLOR));
     }
 }

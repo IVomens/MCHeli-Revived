@@ -41,8 +41,7 @@ public final class DraftingTableScreen extends McContainerScreen<DraftingTableMe
 
     private enum Page { RECIPE, LIST }
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gui/drafting_table.png");
+    private static final ResourceLocation TEXTURE = Ids.of("textures/gui/drafting_table.png");
     private static final int TEXTURE_SIZE = 512;
     private static final int PANEL_WIDTH = 400;
     private static final int PANEL_HEIGHT = 240;

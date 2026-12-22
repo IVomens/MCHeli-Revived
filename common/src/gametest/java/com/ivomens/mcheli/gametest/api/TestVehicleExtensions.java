@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.api;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.vehicle.extension.BehaviourContext;
 import com.ivomens.mcheli.api.vehicle.extension.BehaviourTiming;
 import com.ivomens.mcheli.api.vehicle.extension.MovementContext;
@@ -21,11 +22,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class TestVehicleExtensions implements VehicleExtensionProvider {
 
-    static final ResourceLocation HOVER = ResourceLocation.fromNamespaceAndPath("mcheli_test", "hover");
-    static final ResourceLocation PROBE_EARLY = ResourceLocation.fromNamespaceAndPath("mcheli_test", "probe_early");
-    static final ResourceLocation PROBE_LATE = ResourceLocation.fromNamespaceAndPath("mcheli_test", "probe_late");
+    static final ResourceLocation HOVER = Ids.of("mcheli_test", "hover");
+    static final ResourceLocation PROBE_EARLY = Ids.of("mcheli_test", "probe_early");
+    static final ResourceLocation PROBE_LATE = Ids.of("mcheli_test", "probe_late");
     /** Takes a whole number {@code Required}; rejects anything else. */
-    static final ResourceLocation STRICT = ResourceLocation.fromNamespaceAndPath("mcheli_test", "strict");
+    static final ResourceLocation STRICT = Ids.of("mcheli_test", "strict");
 
     /** What the probes saw, per vehicle entity. */
     static final Map<Entity, Probe> PROBES = new ConcurrentHashMap<>();

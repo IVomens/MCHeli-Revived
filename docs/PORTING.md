@@ -44,7 +44,7 @@ Target: **Minecraft 1.21.1, NeoForge 21.1.x, Java 21, Mojang mappings + Parchmen
 | `MathHelper` | `Mth` |
 | `EnumHand` / `EnumFacing` / `EnumActionResult` | `InteractionHand` / `Direction` / `InteractionResult` |
 | `IBlockState` / `TileEntity` | `BlockState` / `BlockEntity` |
-| `ResourceLocation(ns, path)` | `ResourceLocation.fromNamespaceAndPath(ns, path)`; `ResourceLocation.parse(str)` |
+| `ResourceLocation(ns, path)` | `Ids.of(ns, path)`, `Ids.of(path)` (mcheli), `Ids.vanilla(path)`, `Ids.parse(str)` (`util.Ids`: the same on every Minecraft version) |
 | `ITextComponent` / `TextComponentString` / `TextComponentTranslation` | `Component` / `Component.literal` / `Component.translatable` |
 | `TextFormatting` | `ChatFormatting` |
 | `DamageSource` (static fields) | `level.damageSources().xxx()`; custom: `DamageSource` built from a `ResourceKey<DamageType>` |

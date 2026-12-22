@@ -13,8 +13,7 @@ import net.minecraft.world.phys.Vec3;
 /** Marks the active GPS target with a screen-space icon and its distance. */
 public final class GpsMarker implements Instrument {
 
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gps_position.png");
+    private static final ResourceLocation ICON = Ids.of("textures/gps_position.png");
     private static final int ICON_SIZE = 24;
     private static final double LOCK_ANGLE_DEG = 1.5;
     private static final int LOCKED_COLOR = 0xFF0000;

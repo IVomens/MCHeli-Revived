@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.multiplay.client;
 
+import com.ivomens.mcheli.util.Ids;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,9 +27,8 @@ import java.util.List;
 public final class TeamList {
 
     private static final ResourceLocation[] PING = {
-            ResourceLocation.withDefaultNamespace("icon/ping_5"), ResourceLocation.withDefaultNamespace("icon/ping_4"),
-            ResourceLocation.withDefaultNamespace("icon/ping_3"), ResourceLocation.withDefaultNamespace("icon/ping_2"),
-            ResourceLocation.withDefaultNamespace("icon/ping_1"), ResourceLocation.withDefaultNamespace("icon/ping_unknown")};
+            Ids.vanilla("icon/ping_5"), Ids.vanilla("icon/ping_4"), Ids.vanilla("icon/ping_3"),
+            Ids.vanilla("icon/ping_2"), Ids.vanilla("icon/ping_1"), Ids.vanilla("icon/ping_unknown")};
     private static final int PING_UNKNOWN = 5;
     private static final int[] PING_LIMITS = {150, 300, 600, 1000};
     private static final int ROW_HEIGHT = 9;

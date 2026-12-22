@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.sound.client;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.sound.ClientSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +17,7 @@ public final class ClientSoundsService implements ClientSounds {
      */
     @Override
     public boolean hasOgg(ResourceLocation sound) {
-        ResourceLocation file = ResourceLocation.fromNamespaceAndPath(sound.getNamespace(),
+        ResourceLocation file = Ids.of(sound.getNamespace(),
                 "sounds/" + sound.getPath() + ".ogg");
         ResourceManager resources = Minecraft.getInstance().getResourceManager();
         return resources != null && resources.getResource(file).isPresent();

@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.wingman.handler;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.vehicle.world.AircraftIndex;
 import com.ivomens.mcheli.config.McheliConfig;
@@ -13,7 +14,6 @@ import com.ivomens.mcheli.wingman.roster.Wingman;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +52,7 @@ import java.util.UUID;
 public final class ChunkLoadHandler {
 
     public static final ChunkTickets.TicketSet TICKETS = Services.CHUNK_TICKETS.create(
-            ResourceLocation.fromNamespaceAndPath(McHeliWingman.MODID, "uav_chunks"));
+            Ids.of(McHeliWingman.MODID, "uav_chunks"));
 
     /** Ticks between re-evaluations of a UAV that has not changed chunk (players move too). */
     private static final int RECHECK_INTERVAL = 20;

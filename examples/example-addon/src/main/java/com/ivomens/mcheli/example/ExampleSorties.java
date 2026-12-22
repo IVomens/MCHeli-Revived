@@ -26,7 +26,7 @@ public final class ExampleSorties {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID, path);
+        return ExampleAddon.id(path);
     }
 
     /** Counts sorties from now on; call once, while the addon is constructed. */

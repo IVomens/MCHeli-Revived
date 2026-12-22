@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.vehicledata;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
@@ -64,7 +65,7 @@ class VehicleDataWireTest {
                 SyncCodec.list(SyncCodec.ID, 8), List.of());
 
         Mission strike = new Mission("Strike \u4e2d", 3, Optional.of(new UUID(0x1234L, -5L)));
-        List<ResourceLocation> places = List.of(id("base"), ResourceLocation.parse("minecraft:plains"));
+        List<ResourceLocation> places = List.of(id("base"), Ids.parse("minecraft:plains"));
         List<VehicleDataMessage.Entry> entries = List.of(
                 sameEntry(sorties, 300, oldBytes(ByteBufCodecs.VAR_INT, 300)),
                 sameEntry(callsign, "Viper 1-1", oldBytes(ByteBufCodecs.STRING_UTF8, "Viper 1-1")),
@@ -107,6 +108,6 @@ class VehicleDataWireTest {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("mcheli_test", path);
+        return Ids.of("mcheli_test", path);
     }
 }

@@ -15,7 +15,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 public final class ExampleAddonClient {
 
     /** The clock widget's id. */
-    public static final ResourceLocation CLOCK = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID, "clock");
+    public static final ResourceLocation CLOCK = ExampleAddon.id("clock");
 
     public ExampleAddonClient(IEventBus modBus) {
         modBus.addListener(FMLClientSetupEvent.class,

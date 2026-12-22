@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.wingman.handler;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
 import com.ivomens.mcheli.combat.projectile.ProjectileKind;
 import com.ivomens.mcheli.config.McheliConfig;
@@ -13,7 +14,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +56,7 @@ import java.util.UUID;
 public final class ProjectileChunkLoader {
 
     public static final ChunkTickets.TicketSet TICKETS = Services.CHUNK_TICKETS.create(
-            ResourceLocation.fromNamespaceAndPath(McHeliWingman.MODID, "projectile_chunks"));
+            Ids.of(McHeliWingman.MODID, "projectile_chunks"));
 
     /** All projectile leases share one ticket owner; the ticket set is keyed by chunk. */
     private static final UUID LEASE_OWNER = UUID.nameUUIDFromBytes("mcheli:projectile_chunk_lease".getBytes(StandardCharsets.UTF_8));

@@ -13,7 +13,6 @@ import com.ivomens.mcheli.content.report.ReportCollector;
 import com.ivomens.mcheli.core.content.schema.ContentDefinition;
 import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.util.ModLogger;
-import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
@@ -158,7 +157,7 @@ public abstract class ContentLoader {
         @Nullable
         private LoadedContent<?, ?> read() {
             String name = Files.getNameWithoutExtension(this.filepath);
-            if (!ResourceLocation.isValidPath(name)) {
+            if (!Ids.isValidPath(name)) {
                 // the name becomes an id; an invalid one used to stop the whole load
                 ModLogger.get().error("Skipping '{}' in addon '{}': a content file name may only use lower-case "
                         + "letters, digits, '_', '-' and '.'", this.filepath, this.domain);

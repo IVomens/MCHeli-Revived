@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.config;
 
+import com.ivomens.mcheli.util.Ids;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.BambooStalkBlock;
@@ -111,7 +111,7 @@ public enum BlockMaterial {
         static final TagKey<Block> GLASS_PANES = common("glass_panes");
 
         private static TagKey<Block> common(String path) {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", path));
+            return TagKey.create(Registries.BLOCK, Ids.of("c", path));
         }
     }
 }

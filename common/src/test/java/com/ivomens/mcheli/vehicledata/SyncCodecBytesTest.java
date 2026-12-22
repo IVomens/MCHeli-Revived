@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.vehicledata;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.networking.codec.WireCodec;
 import io.netty.buffer.ByteBufUtil;
@@ -106,7 +107,7 @@ class SyncCodecBytesTest {
             same(null, SyncCodec.VEC3, WireCodec.VEC3, vec);
         }
         for (String id : new String[]{"minecraft:stone", "mcheli:weapon/a-10_gau8", "a:b", "x.y:z/w.v_u-t"}) {
-            same(ResourceLocation.STREAM_CODEC, SyncCodec.ID, WireCodec.ID, ResourceLocation.parse(id));
+            same(ResourceLocation.STREAM_CODEC, SyncCodec.ID, WireCodec.ID, Ids.parse(id));
         }
         byte[] badId = encode(SyncCodec.STRING_UTF8, "Bad:Id");
         assertThrows(RuntimeException.class, () -> SyncCodec.ID.decode(buffer(badId)));

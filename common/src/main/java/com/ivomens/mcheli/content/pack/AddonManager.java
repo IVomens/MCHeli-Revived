@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.content.pack;
 
+import com.ivomens.mcheli.util.Ids;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -170,7 +171,7 @@ public class AddonManager {
                 Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
                 for (Map.Entry<ResourceLocation, JsonObject> e : GeneratedRecipes.snapshot().entrySet()) {
                     ResourceLocation id = e.getKey();
-                    files.put(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipe/" + id.getPath() + ".json"),
+                    files.put(Ids.of(id.getNamespace(), "recipe/" + id.getPath() + ".json"),
                             RecipeJson.toJsonString(e.getValue()).getBytes(StandardCharsets.UTF_8));
                 }
                 return new MemoryPackResources(location, PackType.SERVER_DATA, files);

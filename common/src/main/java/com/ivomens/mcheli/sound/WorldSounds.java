@@ -44,7 +44,7 @@ public final class WorldSounds {
     /** Plays a heavy weapon sound by name (a plain name is resolved in the {@code mcheli} namespace). */
     public static void playHeavySound(Level level, double x, double y, double z, @Nullable String name, float volume, float pitch) {
         if (name == null || name.isEmpty()) return;
-        ResourceLocation id = name.indexOf(':') >= 0 ? ResourceLocation.parse(name) : Ids.of(name);
+        ResourceLocation id = name.indexOf(':') >= 0 ? Ids.parse(name) : Ids.of(name);
         playHeavySound(level, x, y, z, id, volume, pitch);
     }
 

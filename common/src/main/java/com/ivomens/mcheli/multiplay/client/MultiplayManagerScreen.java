@@ -36,8 +36,7 @@ public final class MultiplayManagerScreen extends McScreen {
             ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD, ChatFormatting.GRAY, ChatFormatting.DARK_GRAY,
             ChatFormatting.BLUE, ChatFormatting.GREEN, ChatFormatting.AQUA, ChatFormatting.RED,
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW};
-    private static final ResourceLocation TEAM_PANEL = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gui/mp_new_team.png");
+    private static final ResourceLocation TEAM_PANEL = Ids.of("textures/gui/mp_new_team.png");
     private static final int TEAM_PANEL_WIDTH = 222;
     private static final int TEAM_PANEL_HEIGHT = 200;
     private static final int MAX_NAME_LENGTH = 16;

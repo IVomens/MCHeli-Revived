@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.hud;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.client.HudAnchor;
 import com.ivomens.mcheli.api.client.HudWidget;
 import com.ivomens.mcheli.api.client.HudWidgetContext;
@@ -54,7 +55,7 @@ class HudWidgetTraceTest {
     @Test
     void unsubscribedWidgetsAreGoneAndIdsAreUnique() {
         HudWidgetRegistry registry = new HudWidgetRegistry();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "one");
+        ResourceLocation id = Ids.of("test", "one");
         Subscription subscription = registry.register(id, new Sample(HudAnchor.TOP_LEFT, 40, 12, 0, "ONE"));
         assertThrows(IllegalArgumentException.class,
                 () -> registry.register(id, new Sample(HudAnchor.TOP_LEFT, 40, 12, 0, "TWO")));
@@ -111,7 +112,7 @@ class HudWidgetTraceTest {
             }
         });
         for (int i = 0; i < widgets.size(); i++) {
-            registry.register(ResourceLocation.fromNamespaceAndPath("test", "widget_" + (char) ('a' + i)),
+            registry.register(Ids.of("test", "widget_" + (char) ('a' + i)),
                     widgets.get(i));
         }
     }

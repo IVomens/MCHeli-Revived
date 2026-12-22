@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.networking;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.networking.codec.WireStreamCodecs;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -49,6 +50,6 @@ public record MessageType<M extends Message>(CustomPacketPayload.Type<M> payload
     }
 
     private static <M extends Message> CustomPacketPayload.Type<M> payloadType(String name) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(NAMESPACE, name));
+        return new CustomPacketPayload.Type<>(Ids.of(NAMESPACE, name));
     }
 }

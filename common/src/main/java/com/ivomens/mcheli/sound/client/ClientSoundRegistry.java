@@ -120,7 +120,7 @@ public class ClientSoundRegistry {
         for (SoundSpec spec : specs) {
             if (spec.name == null || spec.name.isEmpty()) continue;
             ResourceLocation file = spec.name.contains(":")
-                    ? ResourceLocation.parse(spec.name)
+                    ? Ids.parse(spec.name)
                     : Ids.of(spec.name);
             events.addSound(new Sound(file, ConstantFloat.of(spec.volume), ConstantFloat.of(spec.pitch), spec.weight,
                     Sound.Type.FILE, spec.streaming, false, ATTENUATION_DISTANCE));

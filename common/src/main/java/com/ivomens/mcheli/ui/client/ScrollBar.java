@@ -17,8 +17,7 @@ import java.util.function.IntConsumer;
  */
 public final class ScrollBar extends AbstractWidget {
 
-    private static final ResourceLocation WIDGETS = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gui/widgets.png");
+    private static final ResourceLocation WIDGETS = Ids.of("textures/gui/widgets.png");
     private static final int TRACK_U = 46;
     private static final int TRACK_BOTTOM_V = 200;
     private static final int KNOB_U = 66;

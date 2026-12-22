@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.golden.content;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.combat.weapon.Cartridge;
 import com.ivomens.mcheli.combat.weapon.WeaponSpec;
@@ -307,7 +308,7 @@ final class LegacyViews {
             ResourceLocation name = ResourceLocation.tryParse(item.item().toString().trim().toLowerCase(Locale.ROOT));
             rounds.add(LegacyObject.of("com.ivomens.mcheli.combat.weapon.WeaponInfo$RoundItem")
                     .put("num", item.count())
-                    .put("itemName", name != null ? name : ResourceLocation.withDefaultNamespace("air"))
+                    .put("itemName", name != null ? name : Ids.vanilla("air"))
                     .put("damage", item.meta())
                     .put("itemStack", ItemStack.EMPTY)
                     .build());

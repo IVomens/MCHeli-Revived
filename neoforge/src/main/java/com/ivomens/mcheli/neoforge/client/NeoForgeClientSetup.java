@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.neoforge.client;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.client.render.ShaderRegistry;
 import com.ivomens.mcheli.setup.client.HudLayers;
 import com.ivomens.mcheli.neoforge.NeoForgeFluids;
@@ -40,6 +41,9 @@ import org.jetbrains.annotations.NotNull;
 
 /** Client-only wiring: mod-bus registration events plus the client game-bus listeners. */
 public final class NeoForgeClientSetup {
+
+    private static final ResourceLocation WATER_STILL = Ids.vanilla("block/water_still");
+    private static final ResourceLocation WATER_FLOW = Ids.vanilla("block/water_flow");
 
     private NeoForgeClientSetup() {
     }
@@ -106,12 +110,12 @@ public final class NeoForgeClientSetup {
         event.registerFluidType(new IClientFluidTypeExtensions() {
             @Override
             public @NotNull ResourceLocation getStillTexture() {
-                return ResourceLocation.withDefaultNamespace("block/water_still");
+                return WATER_STILL;
             }
 
             @Override
             public @NotNull ResourceLocation getFlowingTexture() {
-                return ResourceLocation.withDefaultNamespace("block/water_flow");
+                return WATER_FLOW;
             }
 
             @Override

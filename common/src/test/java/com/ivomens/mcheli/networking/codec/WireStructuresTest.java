@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.networking.codec;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.networking.Codecs;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
@@ -126,7 +127,7 @@ class WireStructuresTest {
     @Test
     void resourceLocations() {
         for (String id : new String[]{"minecraft:stone", "mcheli:weapon/a-10_gau8", "a:b", "x.y:z/w.v_u-t"}) {
-            sameAsVanilla(ResourceLocation.STREAM_CODEC, WireCodec.ID, ResourceLocation.parse(id));
+            sameAsVanilla(ResourceLocation.STREAM_CODEC, WireCodec.ID, Ids.parse(id));
         }
         bothRefuseToDecode(ResourceLocation.STREAM_CODEC, WireCodec.ID, encode(WireCodec.STRING_UTF8, "Bad:Id"));
         bothRefuseToDecode(ResourceLocation.STREAM_CODEC, WireCodec.ID, encode(WireCodec.STRING_UTF8, "a:b c"));

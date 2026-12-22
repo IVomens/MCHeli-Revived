@@ -66,7 +66,7 @@ public final class ExampleHudWidgetGameTests {
         player.moveTo(pos.x + 2, pos.y, pos.z);
         level.addFreshEntity(ac);
 
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID, "clock_test");
+        ResourceLocation id = ExampleAddon.id("clock_test");
         Subscription subscription = McheliClientApi.get().hudWidgets().register(id, new ExampleClockWidget());
         HudWidgetLayer layer = new HudWidgetLayer(ClientApiService.widgets());
 

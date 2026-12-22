@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.client.model.loader;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.client.model.IModelCustom;
 import com.ivomens.mcheli.client.model.ModelFormatException;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +20,6 @@ public interface IVertexModelLoader {
     IModelCustom load(ResourceManager resourceManager, ResourceLocation location) throws IOException, ModelFormatException;
 
     default ResourceLocation withExtension(ResourceLocation location) {
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath() + "." + this.getExtension());
+        return Ids.of(location.getNamespace(), location.getPath() + "." + this.getExtension());
     }
 }

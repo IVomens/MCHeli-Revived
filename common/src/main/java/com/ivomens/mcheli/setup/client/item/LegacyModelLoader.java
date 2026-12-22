@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.setup.client.item;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.content.registry.ContentBindings;
@@ -144,7 +145,7 @@ public enum LegacyModelLoader implements PackResources {
         cache = fresh;
         for (Map.Entry<String, String> e : fresh.entrySet()) {
             byte[] bytes = e.getValue().getBytes(StandardCharsets.UTF_8);
-            resourceOutput.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, e.getKey()), () -> new ByteArrayInputStream(bytes));
+            resourceOutput.accept(Ids.of(NAMESPACE, e.getKey()), () -> new ByteArrayInputStream(bytes));
         }
     }
 

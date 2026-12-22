@@ -2,7 +2,9 @@ package com.ivomens.mcheli.example;
 
 import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.event.WeaponFired;
+import net.minecraft.ResourceLocationException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -38,6 +40,19 @@ public final class ExampleAddon {
         ExampleAirspace.register(api.events());
         ExampleTargets.register(api.targets());
         ExampleSorties.register(api);
+    }
+
+    /**
+     * {@code mcheli_example:<path>}. Built with {@code ResourceLocation.tryBuild}, which every Minecraft version
+     * MCHeli supports has ({@code fromNamespaceAndPath} is 1.21 only).
+     */
+    public static ResourceLocation id(String path) {
+        ResourceLocation id = ResourceLocation.tryBuild(MOD_ID, path);
+        if (id == null) {
+            throw new ResourceLocationException("Non [a-z0-9/._-] character in path of location: " + MOD_ID + ":"
+                    + path);
+        }
+        return id;
     }
 
     /** The shots fired since the game started that were not cancelled. */

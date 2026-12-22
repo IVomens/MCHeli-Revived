@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.vehicle.client.render.flywheel;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.client.model.MeshDetail;
 import com.ivomens.mcheli.client.model.PartMesh;
 import com.ivomens.mcheli.client.render.LegacyGL;
@@ -38,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class VehicleInstancesTest {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("mcheli", "test");
+    private static final ResourceLocation TEXTURE = Ids.of("test");
     /** Flywheel's own instance types need its implementation, which only the loader jars carry. */
     private static final InstanceType<TransformedInstance> TYPE = new FakeType();
 

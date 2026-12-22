@@ -14,10 +14,9 @@ import net.minecraft.resources.ResourceLocation;
 public final class ExampleBehaviours implements WeaponBehaviourProvider {
 
     /** {@code Guidance: mcheli_example:beam_rider}. */
-    public static final ResourceLocation BEAM_RIDER = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID,
-            "beam_rider");
+    public static final ResourceLocation BEAM_RIDER = ExampleAddon.id("beam_rider");
     /** {@code ProjectileEffects: [mcheli_example:emp]}. */
-    public static final ResourceLocation EMP = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID, "emp");
+    public static final ResourceLocation EMP = ExampleAddon.id("emp");
 
     @Override
     public void registerBehaviours(WeaponBehaviourRegistrar behaviours) {

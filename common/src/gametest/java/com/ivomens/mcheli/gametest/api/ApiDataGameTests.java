@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.api;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
@@ -48,7 +49,7 @@ public final class ApiDataGameTests {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(NAMESPACE, path);
+        return Ids.of(NAMESPACE, path);
     }
 
     public static List<TestFunction> data() {

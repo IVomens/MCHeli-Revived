@@ -45,6 +45,6 @@ public final class ModSounds {
 
     /** A sound name, defaulting to the {@code mcheli} namespace, as a resource location. */
     public static ResourceLocation toLocation(String name) {
-        return name.indexOf(':') >= 0 ? ResourceLocation.parse(name) : Ids.of(name);
+        return name.indexOf(':') >= 0 ? Ids.parse(name) : Ids.of(name);
     }
 }

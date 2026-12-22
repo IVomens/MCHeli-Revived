@@ -133,7 +133,7 @@ public class AddonResourceLocation implements Comparable<AddonResourceLocation> 
 
     public ResourceLocation asVanillaDomainPath() {
         ResourceLocation rl = ResourceLocation.tryBuild(this.namespace, this.path);
-        return rl != null ? rl : ResourceLocation.fromNamespaceAndPath(this.namespace, sanitize(this.path));
+        return rl != null ? rl : Ids.of(this.namespace, sanitize(this.path));
     }
 
     private static String sanitize(String path) {

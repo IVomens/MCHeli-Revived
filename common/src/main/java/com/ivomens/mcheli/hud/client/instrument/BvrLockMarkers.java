@@ -36,10 +36,8 @@ public final class BvrLockMarkers implements Instrument {
         this.projection = projection;
     }
 
-    private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/bvr_lock_box.png");
-    private static final ResourceLocation MISSILE = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/msl.png");
+    private static final ResourceLocation FRAME = Ids.of("textures/bvr_lock_box.png");
+    private static final ResourceLocation MISSILE = Ids.of("textures/msl.png");
 
     private static final int BOX_SIZE = 24;
     private static final double MAX_ANGLE_DEG = 45.0;

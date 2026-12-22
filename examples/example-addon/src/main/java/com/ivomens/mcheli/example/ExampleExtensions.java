@@ -14,10 +14,8 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class ExampleExtensions implements VehicleExtensionProvider {
 
-    public static final ResourceLocation HOVERCRAFT = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID,
-            "hovercraft");
-    public static final ResourceLocation BEACON = ResourceLocation.fromNamespaceAndPath(ExampleAddon.MOD_ID,
-            "beacon");
+    public static final ResourceLocation HOVERCRAFT = ExampleAddon.id("hovercraft");
+    public static final ResourceLocation BEACON = ExampleAddon.id("beacon");
 
     @Override
     public void register(VehicleExtensionRegistrar registrar) {

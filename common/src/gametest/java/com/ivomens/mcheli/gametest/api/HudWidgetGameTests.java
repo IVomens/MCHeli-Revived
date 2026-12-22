@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.api;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
@@ -124,7 +125,7 @@ public final class HudWidgetGameTests {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("mcheli_gametest", "hud_" + path);
+        return Ids.of("mcheli_gametest", "hud_" + path);
     }
 
     private static void check(boolean condition, String message) {

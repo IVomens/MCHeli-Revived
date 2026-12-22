@@ -39,8 +39,7 @@ public final class ConfigScreen extends McScreen {
 
     private enum Page { CONTROLS, RENDER, KEYS, HANDLING, DEVELOPMENT }
 
-    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gui/config.png");
+    private static final ResourceLocation BACKGROUND = Ids.of("textures/gui/config.png");
     private static final int PANEL_WIDTH = 330;
     private static final int PANEL_HEIGHT = 200;
     private static final int TEXTURE_WIDTH = 512;

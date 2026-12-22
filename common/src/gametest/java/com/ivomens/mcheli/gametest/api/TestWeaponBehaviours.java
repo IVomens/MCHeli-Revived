@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.api;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.weapon.DetonationContext;
@@ -38,7 +39,7 @@ public final class TestWeaponBehaviours implements WeaponBehaviourProvider {
     static final Map<Integer, List<String>> RECORDED = new ConcurrentHashMap<>();
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("mcheli_gametest", path);
+        return Ids.of("mcheli_gametest", path);
     }
 
     @Override

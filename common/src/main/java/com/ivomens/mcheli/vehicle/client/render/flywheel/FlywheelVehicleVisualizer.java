@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.vehicle.client.render.flywheel;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftEntityTypes;
 import dev.engine_room.flywheel.api.backend.Backend;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.Level;
 public final class FlywheelVehicleVisualizer implements EntityVisualizer<AircraftEntity> {
 
     private static final FlywheelVehicleVisualizer INSTANCE = new FlywheelVehicleVisualizer();
-    private static final ResourceLocation INDIRECT = ResourceLocation.fromNamespaceAndPath("flywheel", "indirect");
+    private static final ResourceLocation INDIRECT = Ids.of("flywheel", "indirect");
 
     private FlywheelVehicleVisualizer() {
     }

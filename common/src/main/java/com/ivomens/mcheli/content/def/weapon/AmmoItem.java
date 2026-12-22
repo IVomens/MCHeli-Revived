@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.content.def.weapon;
 
+import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.core.content.schema.Codecs;
 import com.ivomens.mcheli.core.content.schema.ReadContext;
 import com.ivomens.mcheli.core.content.schema.ValueCodec;
@@ -62,7 +63,7 @@ public record AmmoItem(int count, ResourceLocation item, int meta) {
 
     public static AmmoItem of(int count, String name, int meta) {
         ResourceLocation item = ResourceLocation.tryParse(name.trim().toLowerCase(Locale.ROOT));
-        return new AmmoItem(count, item != null ? item : ResourceLocation.withDefaultNamespace("air"), meta);
+        return new AmmoItem(count, item != null ? item : Ids.vanilla("air"), meta);
     }
 
     private static AmmoItem readEntry(YamlEntry entry) {

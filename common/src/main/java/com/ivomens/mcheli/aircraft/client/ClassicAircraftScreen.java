@@ -29,8 +29,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class ClassicAircraftScreen extends McContainerScreen<AircraftMenu> {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Ids.MOD_ID,
-            "textures/gui/gui.png");
+    private static final ResourceLocation TEXTURE = Ids.of("textures/gui/gui.png");
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFFF0000;
     private static final int FULL_COLOR = 0xFF28D448;
