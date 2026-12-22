@@ -23,8 +23,7 @@ public class MineDefuserItem extends McheliItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+    public void appendTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.add(Component.literal("Sneak up to a mine and right-click it to defuse").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

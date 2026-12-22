@@ -3,6 +3,7 @@ package com.ivomens.mcheli.gametest.client;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftGuiFactory;
 import com.ivomens.mcheli.combat.weapon.client.GpsInputScreen;
+import com.ivomens.mcheli.gametest.compat.BlockClicks;
 import com.ivomens.mcheli.multiplay.client.MultiplayManagerScreen;
 import com.ivomens.mcheli.gametest.controls.ScriptedJoystick;
 import com.ivomens.mcheli.setup.client.config.ConfigScreen;
@@ -170,7 +171,7 @@ final class ScreensScene {
         Block table = BuiltInRegistries.BLOCK.get(Ids.of("drafting_table"));
         level.setBlock(pos, table.defaultBlockState(), Block.UPDATE_ALL);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        level.getBlockState(pos).useWithoutItem(level, player, hit);
+        BlockClicks.useWithMainHand(level.getBlockState(pos), level, player, hit);
     }
 
     private static ServerPlayer player(MinecraftServer server) {

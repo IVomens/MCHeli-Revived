@@ -3,10 +3,11 @@ package com.ivomens.mcheli.equipment.wrench;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftPicking;
 import com.ivomens.mcheli.aircraft.VehicleTool;
+import com.ivomens.mcheli.compat.StackData;
+import com.ivomens.mcheli.compat.Stacks;
 import com.ivomens.mcheli.platform.LocalClient;
 import com.ivomens.mcheli.sound.ModSounds;
 import com.ivomens.mcheli.util.McheliItem;
-import com.ivomens.mcheli.util.StackData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -16,17 +17,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
@@ -76,21 +73,12 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
 
     public WrenchItem(Item.Properties properties) {
-        super(properties.stacksTo(1).durability(MAX_USES).attributes(createAttributes()));
-    }
-
-    private static ItemAttributeModifiers createAttributes() {
-        return ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(BASE_ATTACK_DAMAGE_ID, DAMAGE_VS_ENTITY, AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND)
-                .build();
+        super(properties.stacksTo(1).durability(MAX_USES), DAMAGE_VS_ENTITY);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, List<Component> tooltip, @NotNull TooltipFlag flag) {
+    public void appendTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.add(Component.literal("Shift+Right click to change vehicle skin!").withStyle(ChatFormatting.YELLOW));
-        super.appendHoverText(stack, context, tooltip, flag);
     }
 
     /** Interpolated swing of the repair animation, 0 to 8. */
@@ -127,7 +115,7 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public boolean isCorrectToolForDrops(@NotNull ItemStack stack, @NotNull BlockState state) {
+    public boolean isCorrectTool(@NotNull ItemStack stack, @NotNull BlockState state) {
         return isMetal(state) || isCircuit(state);
     }
 
@@ -140,7 +128,7 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, LivingEntity attacker) {
+    public boolean hitEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         if (!attacker.level().isClientSide) {
             if (RANDOM.nextInt(IRON_DROP_CHANCE) == 0) {
                 target.spawnAtLocation(new ItemStack(Items.IRON_INGOT), 0.0F);
@@ -152,8 +140,8 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public void postHurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
-        stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND);
+    public void afterHitEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
+        Stacks.hurtAndBreak(stack, 2, attacker, EquipmentSlot.MAINHAND);
     }
 
     @Override
@@ -171,12 +159,13 @@ public class WrenchItem extends McheliItem implements VehicleTool {
             }
             return;
         }
-        if (remainingTicks >= this.getUseDuration(stack, user) || remainingTicks % REPAIR_INTERVAL_TICKS != 0) {
+        if (remainingTicks >= this.useDuration(stack) || remainingTicks % REPAIR_INTERVAL_TICKS != 0) {
             return;
         }
         AircraftEntity ac = AircraftPicking.lookedAtAircraft(user);
         if (ac != null && ac.damage().hp() > 0 && ac.damage().repair(REPAIR_AMOUNT)) {
-            stack.hurtAndBreak(1, user, user.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            Stacks.hurtAndBreak(stack, 1, user,
+                    user.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             float pitch = 0.9F + RANDOM.nextFloat() * 0.2F;
             ModSounds.playSound(level, ac.getX(), ac.getY(), ac.getZ(), "wrench", 1.0F, pitch);
         }
@@ -194,7 +183,7 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     public boolean mineBlock(@NotNull ItemStack stack, @NotNull Level level, BlockState state,
                              @NotNull BlockPos pos, @NotNull LivingEntity entity) {
         if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(2, entity, EquipmentSlot.MAINHAND);
+            Stacks.hurtAndBreak(stack, 2, entity, EquipmentSlot.MAINHAND);
         }
         return true;
     }
@@ -205,7 +194,7 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
+    public int useDuration(@NotNull ItemStack stack) {
         return USE_DURATION;
     }
 

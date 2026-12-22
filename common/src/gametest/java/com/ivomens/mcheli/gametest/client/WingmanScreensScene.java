@@ -1,6 +1,7 @@
 package com.ivomens.mcheli.gametest.client;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
+import com.ivomens.mcheli.gametest.compat.BlockClicks;
 import com.ivomens.mcheli.vehicle.world.AircraftIndex;
 import com.ivomens.mcheli.networking.Network;
 import com.ivomens.mcheli.ui.client.ScrollPane;
@@ -95,7 +96,7 @@ final class WingmanScreensScene {
         airfield.saveRoute(new TaxiRoute("devroute", BASE, "devpark", "devrwa", "devrwb", List.of(), List.of(),
                 TaxiRoute.HEADING_ANY, "", player.getUUID()));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(basePos), Direction.UP, basePos, false);
-        var result = level.getBlockState(basePos).useWithoutItem(level, player, hit);
+        var result = BlockClicks.useWithMainHand(level.getBlockState(basePos), level, player, hit);
         ModLogger.get().info("[devscene] base marker used: {}", result);
     }
 
