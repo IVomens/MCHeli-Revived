@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.block;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.aircraft.VehicleRecipeList;
 import com.ivomens.mcheli.config.DebugLog;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
@@ -15,7 +16,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
@@ -103,7 +103,7 @@ public class DraftingTableMenu extends AbstractContainerMenu {
         }
     }
 
-    public void createRecipeItem(@Nullable RecipeHolder<?> recipe) {
+    public void createRecipeItem(@Nullable RecipeRef recipe) {
         boolean creative = this.player.getAbilities().instabuild;
         if (recipe == null || (this.getSlot(this.outputSlotIndex).hasItem() && !creative)) return;
 
@@ -131,10 +131,10 @@ public class DraftingTableMenu extends AbstractContainerMenu {
      * anything else in the recipe manager (vanilla crafting, smelting...) must not be craftable here.
      */
     @Nullable
-    public static RecipeHolder<?> findListedRecipe(ResourceLocation id) {
+    public static RecipeRef findListedRecipe(ResourceLocation id) {
         for (RecipeList list : recipeLists()) {
             for (int i = 0; i < list.getRecipeListSize(); i++) {
-                RecipeHolder<?> recipe = list.getRecipe(i);
+                RecipeRef recipe = list.getRecipe(i);
                 if (recipe.id().equals(id)) {
                     return recipe;
                 }

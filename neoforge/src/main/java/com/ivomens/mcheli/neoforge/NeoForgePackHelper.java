@@ -1,17 +1,22 @@
 package com.ivomens.mcheli.neoforge;
 
+import com.ivomens.mcheli.datalayout.TagConvention;
 import com.ivomens.mcheli.platform.PackHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackCompatibility;
-import net.minecraft.world.flag.FeatureFlagSet;
-
-import java.util.List;
 
 public class NeoForgePackHelper implements PackHelper {
 
+    /** NeoForge's metadata has a hidden flag. */
     @Override
-    public Pack.Metadata hiddenPackMetadata(Component description) {
-        return new Pack.Metadata(description, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), true);
+    @SuppressWarnings("unchecked")
+    public <T> T hidden(T metadata) {
+        Pack.Metadata visible = (Pack.Metadata) metadata;
+        return (T) new Pack.Metadata(visible.description(), visible.compatibility(), visible.requestedFeatures(),
+                visible.overlays(), true);
+    }
+
+    @Override
+    public TagConvention tagConvention() {
+        return TagConvention.FORGE;
     }
 }

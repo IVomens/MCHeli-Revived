@@ -1,9 +1,9 @@
 package com.ivomens.mcheli.block.net;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
 import com.ivomens.mcheli.networking.codec.WireCodec;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 /** Crafts the recipe with this id in the drafting table the sender has open. */
 public record DraftingTableCraftMessage(String recipeId) implements ServerboundMessage {
@@ -17,7 +17,7 @@ public record DraftingTableCraftMessage(String recipeId) implements ServerboundM
     public static final MessageType<DraftingTableCraftMessage> TYPE =
             MessageType.serverbound("block/drafting_table_craft", CODEC);
 
-    public static DraftingTableCraftMessage of(RecipeHolder<?> recipe) {
+    public static DraftingTableCraftMessage of(RecipeRef recipe) {
         return new DraftingTableCraftMessage(recipe.id().toString());
     }
 

@@ -6,6 +6,9 @@
 // The game tests work the same way: their shared code lives in :common's gametest source set and is
 // compiled into the loader's own gametest source set, next to the thin layer that registers the tests
 // and their tick hooks with that loader.
+import com.ivomens.mcheli.datalayout.DataDowngrade
+import com.ivomens.mcheli.datalayout.TagConvention
+
 plugins {
     id 'mcheli.java-conventions'
 }
@@ -86,3 +89,49 @@ tasks.named('processGametestResources', ProcessResources) {
 
 /** Where the game tests keep their golden files and save fixtures; recording from either loader writes here. */
 ext.sharedGametestResourcesDir = project(':common').file('src/gametest/resources')
+
+// The shared resources are written in the data layout of pack format 34 and later (1.21.1). For a version whose
+// pack format is older (1.20.1: 15) they are rewritten as they are copied: the folders take their older names
+// (recipe/ to recipes/, tags/item/ to tags/items/...), recipe results name their item with "item", the common tags
+// take this loader's older names (forge:ingots/iron on Forge, c:iron_ingots on Fabric; common_tag_convention, FORGE
+// unless the module is :fabric) and pack.mcmeta gets the version's pack format. The common tags the rewritten data
+// may name are defined alongside with their vanilla items. The rewrite is com.ivomens.mcheli.datalayout of :common,
+// which the mod also runs over content packs at load time; DataDowngradeTest runs it over the bundled data.
+// See docs/PORT_1_20_1.md §5.4.
+int packFormat = Integer.parseInt(project.pack_format.toString())
+if (packFormat < DataDowngrade.NEWER_LAYOUT_PACK_FORMAT) {
+    var convention = TagConvention.valueOf(project.findProperty('common_tag_convention')?.toString()
+            ?: (project.name == 'fabric' ? 'FABRIC' : 'FORGE'))
+    var commonTags = tasks.register('commonTagDefinitions') {
+        var out = layout.buildDirectory.dir('generated/commonTagDefinitions')
+        inputs.property('convention', convention.name())
+        outputs.dir(out)
+        doLast {
+            var root = out.get().asFile
+            project.delete(root)
+            var gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create()
+            DataDowngrade.commonTagFiles(convention).each { path, json ->
+                var file = new File(root, path)
+                file.parentFile.mkdirs()
+                file.text = gson.toJson(json) + '\n'
+            }
+        }
+    }
+    [tasks.named('processResources', ProcessResources), tasks.named('processGametestResources', ProcessResources)]
+            .each { task ->
+        task.configure {
+            inputs.property('dataLayout', "${packFormat} ${convention}")
+            eachFile { FileCopyDetails details ->
+                String newer = details.path
+                if (newer == 'pack.mcmeta' || (newer.startsWith('data/') && newer.endsWith('.json'))) {
+                    details.filter(DataDowngradeFilter, path: newer, convention: convention.name(),
+                            packFormat: packFormat)
+                }
+                details.path = DataDowngrade.olderResourcePath(newer)
+            }
+        }
+    }
+    tasks.named('processResources', ProcessResources) {
+        from(commonTags)
+    }
+}

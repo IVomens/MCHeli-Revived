@@ -1,27 +1,24 @@
 package com.ivomens.mcheli.aircraft;
 
+import com.ivomens.mcheli.compat.VersionedCustomRecipe;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.registry.McheliItems;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Refills a partly used fuel can with coal (100 each) or charcoal (75 each). */
-public class FuelRefillRecipe extends CustomRecipe {
+public class FuelRefillRecipe extends VersionedCustomRecipe {
 
-    public static final Supplier<SimpleCraftingRecipeSerializer<FuelRefillRecipe>> SERIALIZER =
+    public static final Supplier<RecipeSerializer<FuelRefillRecipe>> SERIALIZER =
             Services.REGISTRY.register(Registries.RECIPE_SERIALIZER, "charge_fuel",
-                    () -> new SimpleCraftingRecipeSerializer<>(FuelRefillRecipe::new));
+                    () -> VersionedCustomRecipe.serializer(FuelRefillRecipe::new));
 
     private static final int COAL_FUEL = 100;
     private static final int CHARCOAL_FUEL = 75;
@@ -30,8 +27,8 @@ public class FuelRefillRecipe extends CustomRecipe {
     public static void register() {
     }
 
-    public FuelRefillRecipe(CraftingBookCategory category) {
-        super(category);
+    public FuelRefillRecipe(Key key) {
+        super(key);
     }
 
     private static boolean isFuelSource(ItemStack stack) {
@@ -40,11 +37,10 @@ public class FuelRefillRecipe extends CustomRecipe {
 
     /** Exactly one partly used fuel can plus at least one coal or charcoal, nothing else. */
     @Override
-    public boolean matches(CraftingInput input, @NotNull Level level) {
+    protected boolean matchesGrid(List<ItemStack> grid, @NotNull Level level) {
         int cans = 0;
         int fuelSources = 0;
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
+        for (ItemStack stack : grid) {
             if (stack.isEmpty()) {
                 continue;
             }
@@ -62,11 +58,10 @@ public class FuelRefillRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input, HolderLookup.@NotNull Provider registries) {
+    protected @NotNull ItemStack assembleGrid(List<ItemStack> grid) {
         int usedFuel = 0;
         int refill = 0;
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
+        for (ItemStack stack : grid) {
             if (stack.getItem() instanceof FuelItem) {
                 usedFuel = stack.getDamageValue();
             } else if (isFuelSource(stack)) {

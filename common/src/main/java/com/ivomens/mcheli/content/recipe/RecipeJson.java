@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.serialization.JsonOps;
+import com.ivomens.mcheli.compat.Recipes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +16,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Writes crafting recipes, their ingredients and results as 1.21 recipe JSON. */
+/**
+ * Writes crafting recipes, their ingredients and results as 1.21 recipe JSON. Where it goes into a data pack,
+ * {@code compat.DataLayout} rewrites it for the running version.
+ */
 public final class RecipeJson {
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
@@ -119,8 +122,7 @@ public final class RecipeJson {
      */
     public static JsonElement ingredient(Object ingredient) {
         if (ingredient instanceof Ingredient value) {
-            return Ingredient.CODEC_NONEMPTY.encodeStart(JsonOps.INSTANCE, value)
-                    .getOrThrow(IllegalArgumentException::new);
+            return Recipes.ingredientJson(value);
         } else if (ingredient instanceof ItemStack stack) {
             if (stack.isEmpty()) {
                 throw new IllegalArgumentException("Empty ingredient");

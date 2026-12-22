@@ -2,3 +2,24 @@
 plugins {
     id 'groovy-gradle-plugin'
 }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // the data layout rewrite below reads and writes JSON
+    implementation 'com.google.code.gson:gson:2.10.1'
+}
+
+// The data layout rewrite of :common (com.ivomens.mcheli.datalayout: plain Java and Gson) is compiled here as well,
+// so the build rewrites the bundled resources for versions that read the older layout with the very code the mod
+// runs over content packs at load time (mcheli.loader-conventions, docs/PORT_1_20_1.md §5.4).
+var commonSources = file('../common/src/main/java')
+sourceSets.main.java {
+    srcDir commonSources
+    exclude { element ->
+        !element.directory && element.file.toPath().startsWith(commonSources.toPath())
+                && !element.path.startsWith('com/ivomens/mcheli/datalayout/')
+    }
+}

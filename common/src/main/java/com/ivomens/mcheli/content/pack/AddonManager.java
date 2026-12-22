@@ -5,20 +5,18 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
+import com.ivomens.mcheli.compat.DataLayout;
+import com.ivomens.mcheli.compat.PackLocation;
+import com.ivomens.mcheli.compat.Packs;
 import com.ivomens.mcheli.content.recipe.GeneratedRecipes;
 import com.ivomens.mcheli.content.recipe.RecipeJson;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.FilePackResources;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 
 import javax.annotation.Nullable;
@@ -28,7 +26,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.regex.Pattern;
 
 public class AddonManager {
@@ -141,43 +138,30 @@ public class AddonManager {
             return null;
         }
         String id = "mcheli_addon/" + addon.getDomain() + (type == PackType.SERVER_DATA ? "/data" : "");
-        PackLocationInfo info = new PackLocationInfo(id, Component.literal("MCHeli addon: " + addon.getName()),
-                PackSource.BUILT_IN, Optional.empty());
-        Pack.ResourcesSupplier base = file.isDirectory()
-                ? new PathPackResources.PathResourcesSupplier(file.toPath())
-                : new FilePackResources.FileResourcesSupplier(file);
-        Pack.ResourcesSupplier supplier = type == PackType.SERVER_DATA
-                ? new AddonDataPackResources.Supplier(base, addon.getDomain())
-                : base;
-        Pack.Metadata metadata = Services.PACKS.hiddenPackMetadata(Component.literal(addon.getName()));
-        return new Pack(info, supplier, metadata, new PackSelectionConfig(true, Pack.Position.TOP, false));
+        PackLocation location = Packs.builtIn(id, Component.literal("MCHeli addon: " + addon.getName()));
+        Packs.Opener files = Packs.files(file);
+        Packs.Opener opener = type == PackType.SERVER_DATA
+                ? AddonDataPackResources.opener(files, addon.getDomain())
+                : files;
+        return Packs.hidden(location, Component.literal(addon.getName()), type, Pack.Position.TOP, false, opener);
     }
 
     private static Pack createGeneratedRecipePack() {
-        PackLocationInfo info = new PackLocationInfo("mcheli_generated_recipes", Component.literal("MCHeli generated recipes"),
-                PackSource.BUILT_IN, Optional.empty());
-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(PackLocationInfo location) {
-                return open(location);
-            }
+        Component title = Component.literal("MCHeli generated recipes");
+        PackLocation location = Packs.builtIn("mcheli_generated_recipes", title);
+        return Packs.hidden(location, title, PackType.SERVER_DATA,
+                Pack.Position.TOP, false, AddonManager::openGeneratedRecipes);
+    }
 
-            @Override
-            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
-                return open(location);
-            }
-
-            private PackResources open(PackLocationInfo location) {
-                Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
-                for (Map.Entry<ResourceLocation, JsonObject> e : GeneratedRecipes.snapshot().entrySet()) {
-                    ResourceLocation id = e.getKey();
-                    files.put(Ids.of(id.getNamespace(), "recipe/" + id.getPath() + ".json"),
-                            RecipeJson.toJsonString(e.getValue()).getBytes(StandardCharsets.UTF_8));
-                }
-                return new MemoryPackResources(location, PackType.SERVER_DATA, files);
-            }
-        };
-        Pack.Metadata metadata = Services.PACKS.hiddenPackMetadata(Component.literal("MCHeli generated recipes"));
-        return new Pack(info, supplier, metadata, new PackSelectionConfig(true, Pack.Position.TOP, false));
+    /** The generated recipes, written for the running version. */
+    private static PackResources openGeneratedRecipes(PackLocation location) {
+        Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
+        for (Map.Entry<ResourceLocation, JsonObject> e : GeneratedRecipes.snapshot().entrySet()) {
+            ResourceLocation id = e.getKey();
+            String path = "recipe/" + id.getPath() + ".json";
+            files.put(Ids.of(id.getNamespace(), DataLayout.dataPath(path)),
+                    RecipeJson.toJsonString(DataLayout.dataJson(path, e.getValue())).getBytes(StandardCharsets.UTF_8));
+        }
+        return new MemoryPackResources(location, PackType.SERVER_DATA, files);
     }
 }

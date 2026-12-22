@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.content.recipe;
 
+import com.ivomens.mcheli.compat.DataLayout;
 import com.ivomens.mcheli.util.Ids;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,7 +23,8 @@ import java.util.function.Predicate;
 
 /**
  * Converts the legacy 1.12 recipe JSON of a pack ({@code assets/<ns>/recipes/*.json}, with the shared
- * {@code _constants.json}) into 1.21 data pack recipes ({@code data/<ns>/recipe/*.json}). Every recipe that
+ * {@code _constants.json}) into 1.21 data pack recipes ({@code data/<ns>/recipe/*.json}, written for the running
+ * version by {@code compat.DataLayout}). Every recipe that
  * fails to convert, or that names an item which does not exist, is skipped with a warning naming the file and
  * the reason.
  */
@@ -39,7 +41,7 @@ public final class LegacyRecipePacks {
      * @param pack       the pack to read (read with {@link PackType#CLIENT_RESOURCES})
      * @param sourceName name used in warnings (addon domain)
      * @param itemExists item id validator; recipes referencing unknown items are skipped with a warning
-     * @return converted recipes keyed by their data pack location ({@code ns:recipe/<name>.json})
+     * @return converted recipes keyed by their data pack location ({@code ns:recipe/<name>.json} on 1.21)
      */
     public static Map<ResourceLocation, byte[]> convert(PackResources pack, String sourceName,
                                                         @Nullable Predicate<ResourceLocation> itemExists) {
@@ -94,8 +96,10 @@ public final class LegacyRecipePacks {
                 throw new RecipeConversionException("not a json object");
             }
             JsonObject converted = LegacyRecipeConverter.convert(parsed.getAsJsonObject(), constants, itemExists);
-            ResourceLocation target = Ids.of(ns, "recipe/" + relative);
-            out.put(target, RecipeJson.toJsonString(converted).getBytes(StandardCharsets.UTF_8));
+            String recipePath = "recipe/" + relative;
+            ResourceLocation target = Ids.of(ns, DataLayout.dataPath(recipePath));
+            out.put(target, RecipeJson.toJsonString(DataLayout.dataJson(recipePath, converted))
+                    .getBytes(StandardCharsets.UTF_8));
             return Outcome.CONVERTED;
         } catch (RecipeConversionException ex) {
             ModLogger.warn("Skipping recipe {}: {}", where, ex.getMessage());

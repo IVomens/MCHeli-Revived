@@ -1,43 +1,39 @@
 package com.ivomens.mcheli.equipment.rangefinder;
 
+import com.ivomens.mcheli.compat.VersionedCustomRecipe;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.registry.McheliItems;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Recharges a used rangefinder with one redstone dust. */
-public class RangeFinderRechargeRecipe extends CustomRecipe {
+public class RangeFinderRechargeRecipe extends VersionedCustomRecipe {
 
-    public static final Supplier<SimpleCraftingRecipeSerializer<RangeFinderRechargeRecipe>> SERIALIZER =
+    public static final Supplier<RecipeSerializer<RangeFinderRechargeRecipe>> SERIALIZER =
             Services.REGISTRY.register(Registries.RECIPE_SERIALIZER, "charge_power_range_finder",
-                    () -> new SimpleCraftingRecipeSerializer<>(RangeFinderRechargeRecipe::new));
+                    () -> VersionedCustomRecipe.serializer(RangeFinderRechargeRecipe::new));
 
     /** Loading the class registers the serializer. */
     public static void register() {
     }
 
-    public RangeFinderRechargeRecipe(CraftingBookCategory category) {
-        super(category);
+    public RangeFinderRechargeRecipe(Key key) {
+        super(key);
     }
 
     /** Exactly one used range finder and one redstone dust, nothing else. */
     @Override
-    public boolean matches(CraftingInput input, @NotNull Level level) {
+    protected boolean matchesGrid(List<ItemStack> grid, @NotNull Level level) {
         int rangeFinders = 0;
         int redstone = 0;
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
+        for (ItemStack stack : grid) {
             if (stack.isEmpty()) {
                 continue;
             }
@@ -53,7 +49,7 @@ public class RangeFinderRechargeRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull CraftingInput input, HolderLookup.@NotNull Provider registries) {
+    protected @NotNull ItemStack assembleGrid(List<ItemStack> grid) {
         return new ItemStack(McheliItems.RANGEFINDER.get());
     }
 

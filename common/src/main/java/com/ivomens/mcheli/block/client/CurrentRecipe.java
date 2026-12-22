@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.block.client;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.aircraft.VehicleRecipeList;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
@@ -15,7 +16,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ public class CurrentRecipe {
     /** Description pages are looked up as {@code <item>_0.png} up to this count (exclusive). */
     private static final int MAX_DESC_TEXTURES = 20;
 
-    public final RecipeHolder<?> recipe;
+    public final RecipeRef recipe;
     public final int index;
     public final String displayName;
     public final List<ResourceLocation> descTexture;
@@ -85,7 +85,7 @@ public class CurrentRecipe {
     }
 
     /** The result item of a recipe (empty for null). */
-    public static ItemStack getOutput(@Nullable RecipeHolder<?> recipe) {
+    public static ItemStack getOutput(@Nullable RecipeRef recipe) {
         return recipe != null ? recipe.value().getResultItem(registryAccess()) : ItemStack.EMPTY;
     }
 
