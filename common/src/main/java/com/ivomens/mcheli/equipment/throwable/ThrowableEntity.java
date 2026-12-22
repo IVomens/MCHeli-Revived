@@ -2,6 +2,7 @@ package com.ivomens.mcheli.equipment.throwable;
 
 import com.ivomens.mcheli.combat.explosion.ExplosionSpec;
 import com.ivomens.mcheli.combat.explosion.Explosions;
+import com.ivomens.mcheli.compat.VersionedThrowableProjectile;
 import com.ivomens.mcheli.core.content.def.throwable.ThrowableDefinition;
 import com.ivomens.mcheli.equipment.EquipmentEntityTypes;
 import com.ivomens.mcheli.fx.Effects;
@@ -17,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -31,7 +31,7 @@ import javax.annotation.Nullable;
  * Bounces off blocks using the definition's {@code bound} factor; explosive ones go off when the
  * time fuse runs out, the others puff smoke from then on until they expire.
  */
-public class ThrowableEntity extends ThrowableProjectile {
+public class ThrowableEntity extends VersionedThrowableProjectile {
 
     private static final EntityDataAccessor<String> INFO_NAME = SynchedEntityData.defineId(ThrowableEntity.class, EntityDataSerializers.STRING);
     private static final float THROW_SPEED_SCALE = 0.4F;
@@ -66,8 +66,8 @@ public class ThrowableEntity extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(INFO_NAME, "");
+    protected void defineData() {
+        this.define(INFO_NAME, "");
     }
 
     /** Throws along the thrower's view with a fixed inaccuracy of 1. */
@@ -82,7 +82,7 @@ public class ThrowableEntity extends ThrowableProjectile {
     }
 
     @Override
-    protected double getDefaultGravity() {
+    protected double defaultGravity() {
         return 0.0;
     }
 

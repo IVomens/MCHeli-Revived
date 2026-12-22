@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.DummyCommandSender;
 import com.ivomens.mcheli.aircraft.SeatEntity;
 import com.ivomens.mcheli.combat.damage.DamageScaling;
 import com.ivomens.mcheli.combat.explosion.Explosions;
+import com.ivomens.mcheli.compat.Ignite;
 import com.ivomens.mcheli.vehicle.settings.DurabilityRules;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -205,7 +206,7 @@ public final class WreckComponent implements VehicleComponent {
             Entity entity = this.seats.riderOf(seatId);
             if (entity != null && (seatId != 0 || !ac.isUAV())
                     && DamageScaling.vsEntity(entity, ac.damageSources().inFire(), 1.0F) > 0.0F) {
-                entity.igniteForSeconds(BURN_SECONDS);
+                Ignite.forSeconds(entity, BURN_SECONDS);
             }
         }
     }

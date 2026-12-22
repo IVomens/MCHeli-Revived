@@ -6,6 +6,7 @@ import com.ivomens.mcheli.aircraft.AircraftGuiFactory;
 import com.ivomens.mcheli.aircraft.SeatEntity;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTool;
+import com.ivomens.mcheli.compat.Reach;
 import com.ivomens.mcheli.event.PermissionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -57,7 +58,7 @@ public final class BoardingComponent implements VehicleComponent {
         }
         boolean onClient = ac.level().isClientSide;
         // measured to the hull, so large vehicles can be boarded from any side
-        if (onClient && !player.canInteractWithEntity(ac.getBoundingBox(), 1.0)) {
+        if (onClient && !Reach.canInteractWithEntity(player, ac.getBoundingBox(), 1.0)) {
             return false;
         }
 

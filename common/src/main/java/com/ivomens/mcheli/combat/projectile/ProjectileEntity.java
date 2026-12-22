@@ -126,11 +126,11 @@ public final class ProjectileEntity extends McheliEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(TARGET_ID, 0);
-        builder.define(WEAPON_NAME, "");
-        builder.define(BOMBLET_FLAG, (byte) 0);
-        builder.define(ROLE_STATE, (byte) 0);
+    protected void defineData() {
+        this.define(TARGET_ID, 0);
+        this.define(WEAPON_NAME, "");
+        this.define(BOMBLET_FLAG, (byte) 0);
+        this.define(ROLE_STATE, (byte) 0);
     }
 
     @Override
@@ -142,7 +142,7 @@ public final class ProjectileEntity extends McheliEntity {
 
     /** Client interpolation: smooth the height only, the rotation is derived from the motion locally. */
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
         this.setPos(x, (y + this.getY() * 2.0) / 3.0, z);
     }
 
@@ -472,7 +472,7 @@ public final class ProjectileEntity extends McheliEntity {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(@NotNull ServerEntity tracker) {
+    public @NotNull Packet<ClientGamePacketListener> addEntityPacket(@Nullable ServerEntity tracker) {
         return ProjectileSync.spawnPacket(this, tracker);
     }
 

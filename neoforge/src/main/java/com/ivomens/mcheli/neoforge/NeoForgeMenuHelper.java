@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.neoforge;
 
 import com.ivomens.mcheli.platform.MenuHelper;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,7 +18,7 @@ public class NeoForgeMenuHelper implements MenuHelper {
     }
 
     @Override
-    public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-        player.openMenu(provider, extraData);
+    public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> extraData) {
+        player.openMenu(provider, extraData::accept);
     }
 }

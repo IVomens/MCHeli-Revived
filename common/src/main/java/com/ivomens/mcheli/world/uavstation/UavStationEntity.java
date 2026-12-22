@@ -111,12 +111,12 @@ public class UavStationEntity extends InventoryEntity
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
+    protected void defineData() {
+        super.defineData();
         // stations start open
-        builder.define(STATUS, (byte) STATUS_OPEN);
-        builder.define(LAST_AC_ID, 0);
-        builder.define(UAV_POS, BlockPos.ZERO);
+        this.define(STATUS, (byte) STATUS_OPEN);
+        this.define(LAST_AC_ID, 0);
+        this.define(UAV_POS, BlockPos.ZERO);
     }
 
     public int getStatus() {
@@ -394,7 +394,7 @@ public class UavStationEntity extends InventoryEntity
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
         this.clientMotion.moveTo(x, y, z, yRot, xRot, steps);
     }
 

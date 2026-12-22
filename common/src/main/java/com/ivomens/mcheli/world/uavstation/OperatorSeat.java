@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.world.uavstation;
 
+import com.ivomens.mcheli.compat.Riding;
 import com.ivomens.mcheli.entity.McheliEntity;
 import com.ivomens.mcheli.vehicle.uav.IUavStation.StationType;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ final class OperatorSeat {
     static Vec3 riderPosition(UavStationEntity station, Entity passenger) {
         double x = -Math.sin(station.getYRot() * Math.PI / 180.0) * FORWARD;
         double z = Math.cos(station.getYRot() * Math.PI / 180.0) * FORWARD;
-        double y = station.getY() + mountedYOffset(station) - passenger.getVehicleAttachmentPoint(station).y
+        double y = station.getY() + mountedYOffset(station) - Riding.vehicleAttachmentY(passenger, station)
                 + McheliEntity.GLOBAL_SEAT_OFFSET + McheliEntity.GLOBAL_Y_OFFSET;
         return new Vec3(station.getX() + x, y, station.getZ() + z);
     }

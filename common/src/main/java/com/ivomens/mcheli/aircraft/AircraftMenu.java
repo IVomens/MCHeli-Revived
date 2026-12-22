@@ -5,7 +5,7 @@ import com.ivomens.mcheli.entity.ItemSlots;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.aircraft.parachute.ParachuteItem;
 import com.ivomens.mcheli.vehicle.uav.IUavStation;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -36,7 +36,7 @@ public class AircraftMenu extends AbstractContainerMenu {
     }
 
     /** Client constructor: the aircraft entity id is sent by the server. */
-    public AircraftMenu(int id, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
+    public AircraftMenu(int id, Inventory playerInventory, FriendlyByteBuf buf) {
         this(id, playerInventory, resolve(playerInventory.player, buf.readInt()));
     }
 

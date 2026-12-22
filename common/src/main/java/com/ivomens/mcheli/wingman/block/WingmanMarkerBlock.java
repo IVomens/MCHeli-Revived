@@ -1,6 +1,8 @@
 package com.ivomens.mcheli.wingman.block;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
+import com.ivomens.mcheli.compat.BlockCodecs;
+import com.ivomens.mcheli.compat.VersionedBlock;
 import com.ivomens.mcheli.core.wingman.airfield.MarkerType;
 import com.ivomens.mcheli.vehicle.world.AircraftIndex;
 import com.ivomens.mcheli.networking.Network;
@@ -51,14 +53,14 @@ import javax.annotation.Nullable;
  * Marker block for bases, runways, parking spots, helipads and taxi waypoints. Right-click opens the
  * marker settings, or the base planner for a BASE marker.
  */
-public class WingmanMarkerBlock extends Block implements EntityBlock {
+public class WingmanMarkerBlock extends VersionedBlock implements EntityBlock {
 
     /** Unassigned waypoints this close to a base are offered in its planner anyway. */
     private static final double NEARBY_WAYPOINT_RADIUS = 500.0;
     /** Aircraft this close to a base are listed in its planner. */
     private static final double NEARBY_AIRCRAFT_RADIUS = 512.0;
 
-    public static final MapCodec<WingmanMarkerBlock> CODEC = simpleCodec(WingmanMarkerBlock::new);
+    public static final MapCodec<WingmanMarkerBlock> CODEC = BlockCodecs.simple(WingmanMarkerBlock::new);
 
     public static final Property<MarkerType> TYPE = new MarkerTypeProperty("type");
 
@@ -92,8 +94,7 @@ public class WingmanMarkerBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player,
-                                               BlockHitResult hit) {
+    protected InteractionResult useBlock(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(world instanceof ServerLevel level)) return InteractionResult.SUCCESS;
         WingmanMarkerTileEntity te = getTe(level, pos);
         if (te == null || !(player instanceof ServerPlayer mp)) return InteractionResult.CONSUME;
@@ -213,7 +214,7 @@ public class WingmanMarkerBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (world instanceof ServerLevel level && !state.is(newState.getBlock())) {
             AirfieldData.of(level).removeMarker(pos);
         }

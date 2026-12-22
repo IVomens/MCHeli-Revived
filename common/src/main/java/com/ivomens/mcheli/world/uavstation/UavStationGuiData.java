@@ -1,6 +1,6 @@
 package com.ivomens.mcheli.world.uavstation;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,7 @@ public final class UavStationGuiData {
     public record UavEntry(UUID id, boolean loaded, String itemName, String displayName,
                            int x, int y, int z, int hp, int maxHp, boolean reachable, boolean destroyed) {
 
-        public void write(RegistryFriendlyByteBuf buf) {
+        public void write(FriendlyByteBuf buf) {
             buf.writeUUID(id);
             buf.writeBoolean(loaded);
             buf.writeUtf(itemName, MAX_NAME_LENGTH);
@@ -35,20 +35,20 @@ public final class UavStationGuiData {
             buf.writeBoolean(destroyed);
         }
 
-        public static UavEntry read(RegistryFriendlyByteBuf buf) {
+        public static UavEntry read(FriendlyByteBuf buf) {
             return new UavEntry(buf.readUUID(), buf.readBoolean(), buf.readUtf(MAX_NAME_LENGTH), buf.readUtf(MAX_NAME_LENGTH), buf.readInt(),
                     buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readBoolean(), buf.readBoolean());
         }
     }
 
-    public static void writeEntries(RegistryFriendlyByteBuf buf, List<UavEntry> entries) {
+    public static void writeEntries(FriendlyByteBuf buf, List<UavEntry> entries) {
         buf.writeVarInt(entries.size());
         for (UavEntry entry : entries) {
             entry.write(buf);
         }
     }
 
-    public static List<UavEntry> readEntries(RegistryFriendlyByteBuf buf) {
+    public static List<UavEntry> readEntries(FriendlyByteBuf buf) {
         int count = buf.readVarInt();
         List<UavEntry> list = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {

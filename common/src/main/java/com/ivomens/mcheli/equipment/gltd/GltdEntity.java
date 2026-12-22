@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.AircraftCamera;
 import com.ivomens.mcheli.aircraft.FriendlyFire;
 import com.ivomens.mcheli.combat.damage.DamageScaling;
 import com.ivomens.mcheli.combat.weapon.fire.CloseAirSupport;
+import com.ivomens.mcheli.compat.Riding;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.entity.McheliEntity;
 import com.ivomens.mcheli.entity.SinglePassenger;
@@ -142,9 +143,9 @@ public class GltdEntity extends McheliEntity implements SinglePassenger {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(TIME_SINCE_HIT, 0);
-        builder.define(DAMAGE_TAKEN, 0);
+    protected void defineData() {
+        this.define(TIME_SINCE_HIT, 0);
+        this.define(DAMAGE_TAKEN, 0);
     }
 
     @Override
@@ -199,7 +200,7 @@ public class GltdEntity extends McheliEntity implements SinglePassenger {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    protected void onLerp(double x, double y, double z, float yRot, float xRot, int steps) {
         lerpSteps = steps + 5;
         lerpX = x;
         lerpY = y;
@@ -401,7 +402,7 @@ public class GltdEntity extends McheliEntity implements SinglePassenger {
         }
         double x = Math.sin(getYRot() * Math.PI / 180.0) * 0.5;
         double z = -Math.cos(getYRot() * Math.PI / 180.0) * 0.5;
-        double y = getY() + getMountedYOffset() - passenger.getVehicleAttachmentPoint(this).y +
+        double y = getY() + getMountedYOffset() - Riding.vehicleAttachmentY(passenger, this) +
                 McheliEntity.GLOBAL_SEAT_OFFSET;
         callback.accept(passenger, getX() + x, y, getZ() + z);
     }

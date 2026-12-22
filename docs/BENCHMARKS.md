@@ -196,7 +196,7 @@ Three things made up most of it:
   positions as doubles (about 120 bytes a contact), whether or not the player could show a radar. In
   `flying/100` that was 3.5 KB a tick to the observer and to each pilot.
 * **Seat moves** (`seat Pos`, `seat PosRot`): every seat of every vehicle sent a move packet every other
-  tick, which the client ignores, since the vehicle places its seats itself (`SeatEntity#lerpTo`). In
+  tick, which the client ignores, since the vehicle places its seats itself (`SeatEntity#onLerp`). In
   `flying/100` that was 1.55 KB of the 2.24 KB of move packets.
 * **Explosion effects** (`combat/explosion_effect`): each affected block as an 8-byte absolute position.
 

@@ -2,7 +2,7 @@ package com.ivomens.mcheli.world.uavstation;
 
 import com.ivomens.mcheli.world.WorldMenuTypes;
 import com.ivomens.mcheli.world.uavstation.UavStationGuiData.UavEntry;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -48,7 +48,7 @@ public class UavStationMenu extends AbstractContainerMenu {
         }
     }
 
-    public UavStationMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public UavStationMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(id, inv, resolve(inv.player, buf.readInt()), UavStationGuiData.readEntries(buf));
     }
 

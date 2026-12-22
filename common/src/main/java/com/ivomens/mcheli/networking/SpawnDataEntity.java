@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.networking;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
@@ -14,13 +14,12 @@ import net.minecraft.world.entity.Entity;
  */
 public interface SpawnDataEntity {
 
-    void writeSpawnData(RegistryFriendlyByteBuf buffer);
+    void writeSpawnData(FriendlyByteBuf buffer);
 
-    void readSpawnData(RegistryFriendlyByteBuf buffer);
+    void readSpawnData(FriendlyByteBuf buffer);
 
     static <T extends Entity & SpawnDataEntity> void sendSpawnData(T entity, ServerPlayer player) {
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                entity.level().registryAccess());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             entity.writeSpawnData(buffer);
             byte[] data = new byte[buffer.readableBytes()];

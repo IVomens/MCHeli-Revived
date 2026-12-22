@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.entity;
 
+import com.ivomens.mcheli.compat.VersionedEntity;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -17,7 +17,7 @@ import java.util.List;
  * larger than its collision box overrides {@link #getBoundingBoxForCulling()} instead of being culled
  * too early.
  */
-public abstract class McheliEntity extends Entity {
+public abstract class McheliEntity extends VersionedEntity {
 
     /** Vertical offset applied to everything that spawns or renders relative to an MCHeli entity. */
     public static final float GLOBAL_Y_OFFSET = 0.35F;
@@ -39,9 +39,6 @@ public abstract class McheliEntity extends Entity {
     protected final void setRenderDistanceWeight(double weight) {
         this.renderDistanceWeight = weight;
     }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {}
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {}

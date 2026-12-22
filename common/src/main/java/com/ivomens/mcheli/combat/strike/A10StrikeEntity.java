@@ -89,8 +89,8 @@ public class A10StrikeEntity extends McheliEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        builder.define(WEAPON_NAME, "");
+    protected void defineData() {
+        this.define(WEAPON_NAME, "");
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.block;
 
+import com.ivomens.mcheli.compat.BlockCodecs;
+import com.ivomens.mcheli.compat.VersionedEntityBlock;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.registry.McheliBlocks;
 import com.ivomens.mcheli.core.math.Degrees;
@@ -18,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -38,11 +39,11 @@ import org.jetbrains.annotations.Nullable;
  * right click toggles its lamp (switching between the unlit and the lit block). Facing has eight
  * directions; the table is drawn by its block entity renderer.
  */
-public class DraftingTableBlock extends BaseEntityBlock {
+public class DraftingTableBlock extends VersionedEntityBlock {
 
     public static final PropertyDirection8 DIRECTION8 = PropertyDirection8.create("direction8");
     public static final MapCodec<DraftingTableBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            propertiesCodec(),
+            BlockCodecs.<DraftingTableBlock>properties(),
             Codec.BOOL.fieldOf("lit").forGetter(b -> b.isLighting)
     ).apply(i, DraftingTableBlock::new));
 
@@ -75,13 +76,13 @@ public class DraftingTableBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+    public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, Level level, @NotNull BlockPos pos,
-                                                        @NotNull Player player, @NotNull BlockHitResult hit) {
+    protected @NotNull InteractionResult useBlock(@NotNull BlockState state, Level level, @NotNull BlockPos pos,
+                                                  @NotNull Player player, @NotNull BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -109,17 +110,17 @@ public class DraftingTableBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(@NotNull LevelReader level, @NotNull BlockPos pos, @NotNull BlockState state) {
+    public ItemStack cloneItemStack(BlockState state) {
         return new ItemStack(McheliBlocks.DRAFTING_TABLE.get());
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(@NotNull BlockState state) {
+    public boolean useShapeForLightOcclusion(@NotNull BlockState state) {
         return true;
     }
 
     @Override
-    protected float getShadeBrightness(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+    public float getShadeBrightness(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
         return 1.0F;
     }
 }

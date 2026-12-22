@@ -93,11 +93,11 @@ public class CargoContainerEntity extends InventoryEntity implements IRideableAb
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(TIME_SINCE_HIT, 0);
-        builder.define(FORWARD_DIR, 1);
-        builder.define(DAMAGE_TAKEN, 0);
+    protected void defineData() {
+        super.defineData();
+        this.define(TIME_SINCE_HIT, 0);
+        this.define(FORWARD_DIR, 1);
+        this.define(DAMAGE_TAKEN, 0);
     }
 
     @Override
@@ -163,7 +163,7 @@ public class CargoContainerEntity extends InventoryEntity implements IRideableAb
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    protected void onLerp(double x, double y, double z, float yaw, float pitch, int steps) {
         this.lerpSteps = steps + 10;
         this.lerpX = x;
         this.lerpY = y;

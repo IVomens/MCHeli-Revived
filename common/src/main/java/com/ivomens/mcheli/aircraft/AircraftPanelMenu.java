@@ -7,7 +7,7 @@ import com.ivomens.mcheli.platform.FluidAmount;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.aircraft.parachute.ParachuteItem;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -165,7 +165,7 @@ public class AircraftPanelMenu extends AbstractContainerMenu {
         }
     }
 
-    public AircraftPanelMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public AircraftPanelMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(id, inv, resolve(inv.player, buf.readInt()), buf.readBoolean());
     }
 
