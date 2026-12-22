@@ -47,7 +47,7 @@ public final class ProjectileSyncGameTests {
     private static final double TOLERANCE = 0.05;
     /**
      * A steered projectile is corrected every tick, and the height of a correction is smoothed over a few ticks
-     * ({@code ProjectileEntity#lerpTo}): a copy that joins in mid-flight is off by up to a block until then.
+     * ({@code ProjectileEntity#onLerp}): a copy that joins in mid-flight is off by up to a block until then.
      */
     private static final double STEERED_TOLERANCE = 1.0;
     private static final int FLIGHT_TICKS = 60;
@@ -206,7 +206,7 @@ public final class ProjectileSyncGameTests {
                 this.motion = new Vec3(motion.getXa(), motion.getYa(), motion.getZa());
             } else if (packet instanceof ClientboundTeleportEntityPacket teleport && teleport.getId() == id
                     && this.position != null) {
-                // ProjectileEntity#lerpTo: the height is smoothed, the rest taken as it is
+                // ProjectileEntity#onLerp: the height is smoothed, the rest taken as it is
                 this.position = new Vec3(teleport.getX(), (teleport.getY() + this.position.y * 2.0) / 3.0,
                         teleport.getZ());
                 this.positionPackets++;
