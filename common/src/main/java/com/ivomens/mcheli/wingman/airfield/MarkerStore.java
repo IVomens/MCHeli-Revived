@@ -1,14 +1,13 @@
 package com.ivomens.mcheli.wingman.airfield;
 
+import com.ivomens.mcheli.compat.VersionedSavedData;
 import com.ivomens.mcheli.core.wingman.airfield.Marker;
 import com.ivomens.mcheli.core.wingman.airfield.MarkerType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,19 +19,18 @@ import java.util.List;
  * {@code z}, {@code type}, {@code id}, {@code baseId} and, for parking spots with a heading,
  * {@code parkingHeading}.
  */
-final class MarkerStore extends SavedData {
+final class MarkerStore extends VersionedSavedData {
 
-    private static final String FILE = "wingman_markers";
     private static final int ANY_HEADING = -1;
 
-    private static final SavedData.Factory<MarkerStore> FACTORY =
-            new SavedData.Factory<>(MarkerStore::new, MarkerStore::load, null);
+    private static final VersionedSavedData.Type<MarkerStore> TYPE =
+            new VersionedSavedData.Type<>("wingman_markers", MarkerStore::new, MarkerStore::load);
 
     /** In placement order, which is the order lookups return the first match in. */
     private final List<Marker> markers = new ArrayList<>();
 
     static MarkerStore of(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
+        return TYPE.get(level);
     }
 
     List<Marker> markers() {
@@ -63,7 +61,7 @@ final class MarkerStore extends SavedData {
         }
     }
 
-    private static MarkerStore load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static MarkerStore load(CompoundTag tag) {
         MarkerStore store = new MarkerStore();
         ListTag list = tag.getList("markers", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -86,7 +84,7 @@ final class MarkerStore extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    protected CompoundTag write(CompoundTag tag) {
         ListTag list = new ListTag();
         for (Marker m : this.markers) {
             CompoundTag c = new CompoundTag();

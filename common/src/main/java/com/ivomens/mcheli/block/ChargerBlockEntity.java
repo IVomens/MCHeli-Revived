@@ -2,18 +2,16 @@ package com.ivomens.mcheli.block;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftInventory;
-import com.ivomens.mcheli.integration.energy.EnergyCompat;
+import com.ivomens.mcheli.compat.VersionedBlockEntity;
 import com.ivomens.mcheli.config.McheliConfig;
+import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.platform.EnergyStore;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -23,7 +21,7 @@ import java.util.List;
  * It buffers energy in MCHeli's internal unit (FE-equivalent); the loader glue exposes it as a block
  * energy storage so cables and generators can push power in.
  */
-public class ChargerBlockEntity extends BlockEntity implements EnergyStore {
+public class ChargerBlockEntity extends VersionedBlockEntity implements EnergyStore {
 
     /** Nearby aircraft are charged every this many ticks. */
     private static final int CHARGE_INTERVAL = 10;
@@ -104,14 +102,12 @@ public class ChargerBlockEntity extends BlockEntity implements EnergyStore {
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void readData(CompoundTag tag) {
         this.energy = tag.getInt("Energy");
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void writeData(CompoundTag tag) {
         tag.putInt("Energy", this.energy);
     }
 

@@ -3,6 +3,7 @@ package com.ivomens.mcheli.vehicle.component;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftInventory;
 import com.ivomens.mcheli.aircraft.FuelItem;
+import com.ivomens.mcheli.compat.Stacks;
 import com.ivomens.mcheli.integration.energy.EnergyCompat;
 import com.ivomens.mcheli.platform.FluidHelper;
 import com.ivomens.mcheli.platform.Services;
@@ -110,7 +111,7 @@ final class FuelRefill {
             inventory.getItemHandler().setStackInSlot(AircraftInventory.SLOT_FUEL_OUT, container.copy());
             return true;
         }
-        if (ItemStack.isSameItemSameComponents(output, container) && output.getCount() < output.getMaxStackSize()) {
+        if (Stacks.isSameItemSameData(output, container) && output.getCount() < output.getMaxStackSize()) {
             output.grow(container.getCount());
             return true;
         }

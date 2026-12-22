@@ -1,13 +1,12 @@
 package com.ivomens.mcheli.wingman.airfield;
 
+import com.ivomens.mcheli.compat.VersionedSavedData;
 import com.ivomens.mcheli.core.wingman.airfield.TaxiRoute;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -21,18 +20,17 @@ import java.util.Map;
  * format every earlier version wrote. Keys added later ({@code runwayBId}, {@code parkingHeading},
  * {@code arrivalWaypoints}, {@code arrivalRunwayId}, {@code owner}) are optional when reading.
  */
-final class TaxiRouteStore extends SavedData {
+final class TaxiRouteStore extends VersionedSavedData {
 
-    private static final String FILE = "wingman_taxi_routes";
 
-    private static final SavedData.Factory<TaxiRouteStore> FACTORY =
-            new SavedData.Factory<>(TaxiRouteStore::new, TaxiRouteStore::load, null);
+    private static final VersionedSavedData.Type<TaxiRouteStore> TYPE =
+            new VersionedSavedData.Type<>("wingman_taxi_routes", TaxiRouteStore::new, TaxiRouteStore::load);
 
     /** In the order they were first saved, which is the order lookups return the first match in. */
     private final Map<String, TaxiRoute> routes = new LinkedHashMap<>();
 
     static TaxiRouteStore of(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
+        return TYPE.get(level);
     }
 
     Collection<TaxiRoute> routes() {
@@ -54,7 +52,7 @@ final class TaxiRouteStore extends SavedData {
         }
     }
 
-    private static TaxiRouteStore load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static TaxiRouteStore load(CompoundTag tag) {
         TaxiRouteStore store = new TaxiRouteStore();
         ListTag list = tag.getList("routes", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -73,7 +71,7 @@ final class TaxiRouteStore extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    protected CompoundTag write(CompoundTag tag) {
         ListTag list = new ListTag();
         for (TaxiRoute r : this.routes.values()) {
             CompoundTag c = new CompoundTag();
