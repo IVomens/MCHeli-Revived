@@ -1,11 +1,10 @@
 package com.ivomens.mcheli.vehicledata;
 
 import com.ivomens.mcheli.api.McheliApi;
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.api.vehicle.data.VehicleDataKey;
 import com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys;
 import com.mojang.serialization.Codec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -32,7 +31,7 @@ public final class DataKeyRegistry implements VehicleDataKeys {
 
     @Override
     public synchronized <T> VehicleDataKey<T> declare(ResourceLocation id, Codec<T> codec,
-            @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> syncCodec, T defaultValue) {
+            @Nullable SyncCodec<T> syncCodec, T defaultValue) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(codec, "codec");
         Objects.requireNonNull(defaultValue, "defaultValue");

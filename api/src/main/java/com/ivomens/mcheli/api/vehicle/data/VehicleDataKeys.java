@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.api.vehicle.data;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -35,7 +33,7 @@ public interface VehicleDataKeys {
      * @throws IllegalArgumentException when a key with this id was declared already
      */
     <T> VehicleDataKey<T> declare(ResourceLocation id, Codec<T> codec,
-            @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> syncCodec, T defaultValue);
+            @Nullable SyncCodec<T> syncCodec, T defaultValue);
 
     /** The key declared with this id; empty when there is none. */
     Optional<VehicleDataKey<?>> key(ResourceLocation id);

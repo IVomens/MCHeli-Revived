@@ -3,9 +3,9 @@ package com.ivomens.mcheli.example;
 import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.event.SeatBoarded;
 import com.ivomens.mcheli.api.vehicle.data.MutableVehicleData;
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.api.vehicle.data.VehicleDataKey;
 import com.mojang.serialization.Codec;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
@@ -18,7 +18,7 @@ public final class ExampleSorties {
 
     /** How many times a player took the pilot's seat; synced to the players who see the vehicle. */
     public static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(id("sorties"), Codec.INT,
-            ByteBufCodecs.VAR_INT, 0);
+            SyncCodec.VAR_INT, 0);
     /** The name of the last player who took the pilot's seat; the server keeps it to itself. */
     public static final VehicleDataKey<String> LAST_PILOT = VehicleDataKey.of(id("last_pilot"), Codec.STRING, "");
 

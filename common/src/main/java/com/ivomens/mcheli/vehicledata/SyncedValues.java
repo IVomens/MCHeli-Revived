@@ -1,16 +1,19 @@
 package com.ivomens.mcheli.vehicledata;
 
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.util.ModLogger;
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Encodes addon values with their keys' sync codecs, and packs them into messages of bounded size. */
+/**
+ * Encodes addon values with their keys' sync codecs, and packs them into messages of bounded size. The buffers
+ * are plain {@link FriendlyByteBuf}s, which every supported version has; a {@link SyncCodec} needs no registries.
+ */
 final class SyncedValues {
 
     private SyncedValues() {
@@ -20,11 +23,11 @@ final class SyncedValues {
     @Nullable
     @SuppressWarnings("unchecked")
     static <T> VehicleDataMessage.Entry encode(Entity vehicle, DataKey<T> key, Object value) {
-        StreamCodec<? super RegistryFriendlyByteBuf, T> codec = key.syncCodec().orElse(null);
+        SyncCodec<T> codec = key.syncCodecOrNull();
         if (codec == null) {
             return null;
         }
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), vehicle.registryAccess());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             codec.encode(buffer, (T) value);
             if (buffer.readableBytes() > VehicleDataMessage.MAX_VALUE_BYTES) {
@@ -46,12 +49,11 @@ final class SyncedValues {
     /** The value the server sent; null when it cannot be decoded. */
     @Nullable
     static <T> T decode(Entity vehicle, DataKey<T> key, byte[] bytes) {
-        StreamCodec<? super RegistryFriendlyByteBuf, T> codec = key.syncCodec().orElse(null);
+        SyncCodec<T> codec = key.syncCodecOrNull();
         if (codec == null) {
             return null;
         }
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(bytes),
-                vehicle.registryAccess());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
         try {
             return codec.decode(buffer);
         } catch (RuntimeException e) {

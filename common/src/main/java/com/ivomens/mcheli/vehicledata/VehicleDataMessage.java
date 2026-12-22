@@ -1,11 +1,9 @@
 package com.ivomens.mcheli.vehicledata;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
+import com.ivomens.mcheli.networking.codec.WireStreamCodecs;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -24,19 +22,20 @@ public record VehicleDataMessage(int entityId, List<Entry> entries) implements C
     /** One value: its key's id, and its encoded value or that the vehicle no longer has one. */
     public record Entry(ResourceLocation id, boolean removed, byte[] value) {
 
-        static final StreamCodec<ByteBuf, Entry> CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, Entry::id,
-                ByteBufCodecs.BOOL, Entry::removed,
-                Codecs.bytes(MAX_VALUE_BYTES), Entry::value,
+        static final WireCodec<Entry> CODEC = WireCodec.composite(
+                WireCodec.ID, Entry::id,
+                WireCodec.BOOL, Entry::removed,
+                WireCodec.bytes(MAX_VALUE_BYTES), Entry::value,
                 Entry::new);
     }
 
-    private static final StreamCodec<ByteBuf, VehicleDataMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, VehicleDataMessage::entityId,
-            Codecs.list(Entry.CODEC, MAX_ENTRIES), VehicleDataMessage::entries,
+    private static final WireCodec<VehicleDataMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, VehicleDataMessage::entityId,
+            WireCodec.list(Entry.CODEC, MAX_ENTRIES), VehicleDataMessage::entries,
             VehicleDataMessage::new);
 
-    public static final MessageType<VehicleDataMessage> TYPE = MessageType.clientbound("vehicledata/values", CODEC);
+    public static final MessageType<VehicleDataMessage> TYPE = MessageType.clientbound("vehicledata/values",
+            WireStreamCodecs.toStreamCodec(CODEC));
 
     @Override
     public MessageType<VehicleDataMessage> messageType() {

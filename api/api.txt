@@ -435,18 +435,49 @@ com.ivomens.mcheli.api.vehicle.data.MutableVehicleData method default public <T 
 com.ivomens.mcheli.api.vehicle.data.MutableVehicleData method public abstract <T extends java.lang.Object> void set(com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T>, T)
 com.ivomens.mcheli.api.vehicle.data.MutableVehicleData method public abstract void remove(com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<?>)
 com.ivomens.mcheli.api.vehicle.data.MutableVehicleData type public interface
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Boolean> BOOL
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Byte> BYTE
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Double> DOUBLE
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Float> FLOAT
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Integer> INT
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Integer> VAR_INT
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Long> LONG
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Long> VAR_LONG
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.Short> SHORT
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.String> STRING_UTF8
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.util.UUID> UUID
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<net.minecraft.core.BlockPos> BLOCK_POS
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<net.minecraft.resources.ResourceLocation> ID
+com.ivomens.mcheli.api.vehicle.data.SyncCodec field public static final com.ivomens.mcheli.api.vehicle.data.SyncCodec<net.minecraft.world.phys.Vec3> VEC3
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method default public <O extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<O> map(java.util.function.Function<? super T, ? extends O>, java.util.function.Function<? super O, ? extends T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public abstract T decode(net.minecraft.network.FriendlyByteBuf)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public abstract void encode(net.minecraft.network.FriendlyByteBuf, T)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <E extends java.lang.Enum<E>> com.ivomens.mcheli.api.vehicle.data.SyncCodec<E> enumOf(java.lang.Class<E>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object, F1 extends java.lang.Object, F2 extends java.lang.Object, F3 extends java.lang.Object, F4 extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<T> composite(com.ivomens.mcheli.api.vehicle.data.SyncCodec<F1>, java.util.function.Function<T, F1>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F2>, java.util.function.Function<T, F2>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F3>, java.util.function.Function<T, F3>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F4>, java.util.function.Function<T, F4>, com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function4<F1, F2, F3, F4, T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object, F1 extends java.lang.Object, F2 extends java.lang.Object, F3 extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<T> composite(com.ivomens.mcheli.api.vehicle.data.SyncCodec<F1>, java.util.function.Function<T, F1>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F2>, java.util.function.Function<T, F2>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F3>, java.util.function.Function<T, F3>, com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function3<F1, F2, F3, T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object, F1 extends java.lang.Object, F2 extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<T> composite(com.ivomens.mcheli.api.vehicle.data.SyncCodec<F1>, java.util.function.Function<T, F1>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<F2>, java.util.function.Function<T, F2>, java.util.function.BiFunction<F1, F2, T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object, F1 extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<T> composite(com.ivomens.mcheli.api.vehicle.data.SyncCodec<F1>, java.util.function.Function<T, F1>, java.util.function.Function<F1, T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<T> of(java.util.function.BiConsumer<net.minecraft.network.FriendlyByteBuf, T>, java.util.function.Function<net.minecraft.network.FriendlyByteBuf, T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.util.List<T>> list(com.ivomens.mcheli.api.vehicle.data.SyncCodec<T>, int)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.util.Optional<T>> optional(com.ivomens.mcheli.api.vehicle.data.SyncCodec<T>)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec method public static com.ivomens.mcheli.api.vehicle.data.SyncCodec<java.lang.String> utf(int)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec type public interface<T extends java.lang.Object> 
+com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function3 method public abstract T apply(F1, F2, F3)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function3 type public static interface<F1 extends java.lang.Object, F2 extends java.lang.Object, F3 extends java.lang.Object, T extends java.lang.Object> 
+com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function4 method public abstract T apply(F1, F2, F3, F4)
+com.ivomens.mcheli.api.vehicle.data.SyncCodec$Function4 type public static interface<F1 extends java.lang.Object, F2 extends java.lang.Object, F3 extends java.lang.Object, F4 extends java.lang.Object, T extends java.lang.Object> 
 com.ivomens.mcheli.api.vehicle.data.VehicleData method public abstract <T extends java.lang.Object> T get(com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T>)
 com.ivomens.mcheli.api.vehicle.data.VehicleData method public abstract boolean has(com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<?>)
 com.ivomens.mcheli.api.vehicle.data.VehicleData type public interface
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method default public boolean isSynced()
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public abstract T defaultValue()
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public abstract com.mojang.serialization.Codec<T> codec()
-com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public abstract java.util.Optional<net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T>> syncCodec()
+com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public abstract java.util.Optional<com.ivomens.mcheli.api.vehicle.data.SyncCodec<T>> syncCodec()
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public abstract net.minecraft.resources.ResourceLocation id()
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T> of(net.minecraft.resources.ResourceLocation, com.mojang.serialization.Codec<T>, T)
-com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T> of(net.minecraft.resources.ResourceLocation, com.mojang.serialization.Codec<T>, net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T>, T)
+com.ivomens.mcheli.api.vehicle.data.VehicleDataKey method public static <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T> of(net.minecraft.resources.ResourceLocation, com.mojang.serialization.Codec<T>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<T>, T)
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKey type public interface<T extends java.lang.Object> 
-com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys method public abstract <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T> declare(net.minecraft.resources.ResourceLocation, com.mojang.serialization.Codec<T>, net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T>, T)
+com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys method public abstract <T extends java.lang.Object> com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<T> declare(net.minecraft.resources.ResourceLocation, com.mojang.serialization.Codec<T>, com.ivomens.mcheli.api.vehicle.data.SyncCodec<T>, T)
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys method public abstract java.util.List<com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<?>> keys()
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys method public abstract java.util.Optional<com.ivomens.mcheli.api.vehicle.data.VehicleDataKey<?>> key(net.minecraft.resources.ResourceLocation)
 com.ivomens.mcheli.api.vehicle.data.VehicleDataKeys type public interface

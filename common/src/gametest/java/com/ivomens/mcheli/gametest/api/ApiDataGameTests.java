@@ -4,6 +4,7 @@ import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.api.vehicle.data.MutableVehicleData;
+import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.api.vehicle.data.VehicleDataKey;
 import com.ivomens.mcheli.gametest.golden.GoldenMode;
 import com.ivomens.mcheli.vehicledata.VehicleDataMessage;
@@ -14,7 +15,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.ivomens.mcheli.gametest.api.ApiActionGameTests.HELICOPTER;
@@ -38,10 +39,9 @@ public final class ApiDataGameTests {
     private static final String BATCH = "mcheli_api_data";
     private static final String NAMESPACE = "mcheli_gametest";
 
-    static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(id("sorties"), Codec.INT, ByteBufCodecs.VAR_INT,
-            0);
+    static final VehicleDataKey<Integer> SORTIES = VehicleDataKey.of(id("sorties"), Codec.INT, SyncCodec.VAR_INT, 0);
     static final VehicleDataKey<String> CALLSIGN = VehicleDataKey.of(id("callsign"), Codec.STRING,
-            ByteBufCodecs.STRING_UTF8, "");
+            SyncCodec.STRING_UTF8, "");
     static final VehicleDataKey<String> NOTE = VehicleDataKey.of(id("note"), Codec.STRING, "");
 
     private ApiDataGameTests() {
@@ -123,6 +123,10 @@ public final class ApiDataGameTests {
         List<VehicleDataMessage> changes = store.changeMessages();
         expect(changes.size() == 1 && changes.get(0).entries().size() == 2, "not one batch: " + changes);
         expect(store.changeMessages().isEmpty(), "the changes were not forgotten once taken");
+        // The values travel as VarInt and length-prefixed UTF-8, the bytes protocol 14 always had.
+        expect(Arrays.equals(valueBytes(changes.get(0), SORTIES), new byte[]{2})
+                && Arrays.equals(valueBytes(changes.get(0), CALLSIGN), new byte[]{5, 'V', 'i', 'p', 'e', 'r'}),
+                "the synced values were not encoded as before");
 
         Vehicle client = (Vehicle) vehicle.entity().getType().create(h.getLevel());
         VehicleDataStore clientStore = (VehicleDataStore) client.data();
@@ -141,6 +145,11 @@ public final class ApiDataGameTests {
         client.entity().discard();
         vehicle.entity().discard();
         h.succeed();
+    }
+
+    private static byte[] valueBytes(VehicleDataMessage message, VehicleDataKey<?> key) {
+        return message.entries().stream().filter(entry -> entry.id().equals(key.id())).findFirst()
+                .orElseThrow().value();
     }
 
     /** The committed save fixture loads and saves without the addon data compound. */
