@@ -2,13 +2,12 @@ package com.ivomens.mcheli.multiplay.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** Scoreboard screen: shuffles the players into the existing teams. */
 public record ShuffleTeamsMessage() implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, ShuffleTeamsMessage> CODEC = StreamCodec.unit(new ShuffleTeamsMessage());
+    private static final WireCodec<ShuffleTeamsMessage> CODEC = WireCodec.unit(new ShuffleTeamsMessage());
 
     public static final MessageType<ShuffleTeamsMessage> TYPE =
             MessageType.serverbound("multiplay/shuffle_teams", CODEC);

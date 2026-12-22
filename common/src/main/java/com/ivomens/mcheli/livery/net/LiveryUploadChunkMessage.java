@@ -1,12 +1,9 @@
 package com.ivomens.mcheli.livery.net;
 
 import com.ivomens.mcheli.livery.LiveryManager;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * The next piece of the player's livery upload. The client sends one piece per
@@ -14,9 +11,9 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record LiveryUploadChunkMessage(int offset, byte[] data) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, LiveryUploadChunkMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, LiveryUploadChunkMessage::offset,
-            Codecs.bytes(LiveryManager.MAX_CHUNK), LiveryUploadChunkMessage::data,
+    private static final WireCodec<LiveryUploadChunkMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, LiveryUploadChunkMessage::offset,
+            WireCodec.bytes(LiveryManager.MAX_CHUNK), LiveryUploadChunkMessage::data,
             LiveryUploadChunkMessage::new);
 
     public static final MessageType<LiveryUploadChunkMessage> TYPE =

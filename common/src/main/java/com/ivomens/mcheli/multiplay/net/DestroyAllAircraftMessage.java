@@ -2,14 +2,13 @@ package com.ivomens.mcheli.multiplay.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** Scoreboard screen: destroys every aircraft on the server. */
 public record DestroyAllAircraftMessage() implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, DestroyAllAircraftMessage> CODEC =
-            StreamCodec.unit(new DestroyAllAircraftMessage());
+    private static final WireCodec<DestroyAllAircraftMessage> CODEC =
+            WireCodec.unit(new DestroyAllAircraftMessage());
 
     public static final MessageType<DestroyAllAircraftMessage> TYPE =
             MessageType.serverbound("multiplay/destroy_all_aircraft", CODEC);

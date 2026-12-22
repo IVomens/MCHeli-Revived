@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.multiplay.net;
 
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * One piece of a screenshot an operator asked for, starting at {@code offset} of {@code totalSize}
@@ -18,10 +15,10 @@ public record ScreenshotChunkMessage(int offset, int totalSize, byte[] data) imp
     /** Largest screenshot the server accepts. */
     public static final int MAX_TOTAL = 16 * 1024 * 1024;
 
-    private static final StreamCodec<ByteBuf, ScreenshotChunkMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, ScreenshotChunkMessage::offset,
-            ByteBufCodecs.VAR_INT, ScreenshotChunkMessage::totalSize,
-            Codecs.bytes(MAX_CHUNK), ScreenshotChunkMessage::data,
+    private static final WireCodec<ScreenshotChunkMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, ScreenshotChunkMessage::offset,
+            WireCodec.VAR_INT, ScreenshotChunkMessage::totalSize,
+            WireCodec.bytes(MAX_CHUNK), ScreenshotChunkMessage::data,
             ScreenshotChunkMessage::new);
 
     public static final MessageType<ScreenshotChunkMessage> TYPE =

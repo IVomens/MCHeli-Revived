@@ -3,9 +3,7 @@ package com.ivomens.mcheli.multiplay.net;
 import com.ivomens.mcheli.config.ServerSettings;
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * Server-side settings the client has to respect: whether the camera distance may change, entity
@@ -15,11 +13,11 @@ public record ServerSettingsMessage(boolean enableCamDistChange, boolean enableE
                                     double stingerLockRange, Toggles toggles, RotationLimit rotationLimit)
         implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, ServerSettingsMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, ServerSettingsMessage::enableCamDistChange,
-            ByteBufCodecs.BOOL, ServerSettingsMessage::enableEntityMarker,
-            ByteBufCodecs.BOOL, ServerSettingsMessage::enablePVP,
-            ByteBufCodecs.DOUBLE, ServerSettingsMessage::stingerLockRange,
+    private static final WireCodec<ServerSettingsMessage> CODEC = WireCodec.composite(
+            WireCodec.BOOL, ServerSettingsMessage::enableCamDistChange,
+            WireCodec.BOOL, ServerSettingsMessage::enableEntityMarker,
+            WireCodec.BOOL, ServerSettingsMessage::enablePVP,
+            WireCodec.DOUBLE, ServerSettingsMessage::stingerLockRange,
             Toggles.CODEC, ServerSettingsMessage::toggles,
             RotationLimit.CODEC, ServerSettingsMessage::rotationLimit,
             ServerSettingsMessage::new);
@@ -46,20 +44,20 @@ public record ServerSettingsMessage(boolean enableCamDistChange, boolean enableE
     /** Debug and feature switches. */
     public record Toggles(boolean enableDebugBoundingBox, boolean enableLiveries) {
 
-        static final StreamCodec<ByteBuf, Toggles> CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, Toggles::enableDebugBoundingBox,
-                ByteBufCodecs.BOOL, Toggles::enableLiveries,
+        static final WireCodec<Toggles> CODEC = WireCodec.composite(
+                WireCodec.BOOL, Toggles::enableDebugBoundingBox,
+                WireCodec.BOOL, Toggles::enableLiveries,
                 Toggles::new);
     }
 
     /** The aircraft pitch and roll limits, in degrees, when {@code enabled}. */
     public record RotationLimit(boolean enabled, byte pitchMax, byte pitchMin, byte roll) {
 
-        static final StreamCodec<ByteBuf, RotationLimit> CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, RotationLimit::enabled,
-                ByteBufCodecs.BYTE, RotationLimit::pitchMax,
-                ByteBufCodecs.BYTE, RotationLimit::pitchMin,
-                ByteBufCodecs.BYTE, RotationLimit::roll,
+        static final WireCodec<RotationLimit> CODEC = WireCodec.composite(
+                WireCodec.BOOL, RotationLimit::enabled,
+                WireCodec.BYTE, RotationLimit::pitchMax,
+                WireCodec.BYTE, RotationLimit::pitchMin,
+                WireCodec.BYTE, RotationLimit::roll,
                 RotationLimit::new);
     }
 

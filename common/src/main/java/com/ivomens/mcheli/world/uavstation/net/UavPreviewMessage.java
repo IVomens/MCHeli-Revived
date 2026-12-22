@@ -2,10 +2,7 @@ package com.ivomens.mcheli.world.uavstation.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -17,8 +14,8 @@ import java.util.UUID;
  */
 public record UavPreviewMessage(Optional<UUID> uavId) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, UavPreviewMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), UavPreviewMessage::uavId,
+    private static final WireCodec<UavPreviewMessage> CODEC = WireCodec.composite(
+            WireCodec.optional(WireCodec.UUID), UavPreviewMessage::uavId,
             UavPreviewMessage::new);
 
     public static final MessageType<UavPreviewMessage> TYPE = MessageType.serverbound("wingman/uav_preview", CODEC);

@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.multiplay.net;
 
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -18,10 +15,10 @@ public record ModListMessage(int requestId, boolean firstChunk, List<String> lin
     public static final int MAX_LINES = 512;
     public static final int MAX_LINE_LENGTH = 4096;
 
-    private static final StreamCodec<ByteBuf, ModListMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, ModListMessage::requestId,
-            ByteBufCodecs.BOOL, ModListMessage::firstChunk,
-            Codecs.list(Codecs.utf(MAX_LINE_LENGTH), MAX_LINES), ModListMessage::lines,
+    private static final WireCodec<ModListMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, ModListMessage::requestId,
+            WireCodec.BOOL, ModListMessage::firstChunk,
+            WireCodec.list(WireCodec.utf(MAX_LINE_LENGTH), MAX_LINES), ModListMessage::lines,
             ModListMessage::new);
 
     public static final MessageType<ModListMessage> TYPE = MessageType.serverbound("multiplay/mod_list", CODEC);

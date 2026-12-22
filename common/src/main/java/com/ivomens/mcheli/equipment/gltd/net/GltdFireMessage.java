@@ -2,13 +2,12 @@ package com.ivomens.mcheli.equipment.gltd.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** Fires the laser of the designator the sender operates. */
 public record GltdFireMessage() implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, GltdFireMessage> CODEC = StreamCodec.unit(new GltdFireMessage());
+    private static final WireCodec<GltdFireMessage> CODEC = WireCodec.unit(new GltdFireMessage());
 
     public static final MessageType<GltdFireMessage> TYPE = MessageType.serverbound("gltd/fire", CODEC);
 

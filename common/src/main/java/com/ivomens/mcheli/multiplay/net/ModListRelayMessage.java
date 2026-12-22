@@ -1,18 +1,16 @@
 package com.ivomens.mcheli.multiplay.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
 /** A chunk of another player's mod list, relayed to the operator who asked for it. */
 public record ModListRelayMessage(List<String> lines) implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, ModListRelayMessage> CODEC = StreamCodec.composite(
-            Codecs.list(Codecs.utf(ModListMessage.MAX_LINE_LENGTH), ModListMessage.MAX_LINES),
+    private static final WireCodec<ModListRelayMessage> CODEC = WireCodec.composite(
+            WireCodec.list(WireCodec.utf(ModListMessage.MAX_LINE_LENGTH), ModListMessage.MAX_LINES),
                     ModListRelayMessage::lines,
             ModListRelayMessage::new);
 
