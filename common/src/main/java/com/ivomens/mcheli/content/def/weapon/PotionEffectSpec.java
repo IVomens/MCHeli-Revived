@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.content.def.weapon;
 
+import com.ivomens.mcheli.compat.Holders;
 import com.ivomens.mcheli.core.content.schema.Codecs;
 import com.ivomens.mcheli.core.content.schema.ReadContext;
 import com.ivomens.mcheli.core.content.schema.ValueCodec;
@@ -92,7 +93,7 @@ public record PotionEffectSpec(ResourceLocation effect, int duration, int amplif
         if (location == null) {
             return null;
         }
-        return BuiltInRegistries.MOB_EFFECT.getHolder(location).orElse(null);
+        return Holders.lookup(BuiltInRegistries.MOB_EFFECT, location).orElse(null);
     }
 
     private static Optional<PotionEffectSpec> readEntry(YamlEntry entry, ReadContext context) {

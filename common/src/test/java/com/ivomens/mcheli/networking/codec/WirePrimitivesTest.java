@@ -1,10 +1,11 @@
 package com.ivomens.mcheli.networking.codec;
 
-import com.ivomens.mcheli.networking.Codecs;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class WirePrimitivesTest {
 
     private static final int SAMPLES = 5000;
+    /** A position as three doubles, as the messages wrote it with {@code StreamCodec}. */
+    private static final StreamCodec<ByteBuf, Vec3> VANILLA_VEC3 = StreamCodec.composite(
+            ByteBufCodecs.DOUBLE, Vec3::x,
+            ByteBufCodecs.DOUBLE, Vec3::y,
+            ByteBufCodecs.DOUBLE, Vec3::z,
+            Vec3::new);
     private static final int[] INT_EDGES = {0, 1, -1, 63, 64, 127, 128, 255, 256, 16383, 16384, 2097151, 2097152,
             268435455, 268435456, Integer.MAX_VALUE, Integer.MIN_VALUE, Short.MAX_VALUE, Short.MIN_VALUE};
     private static final long[] LONG_EDGES = {0L, 1L, -1L, 127L, 128L, Integer.MAX_VALUE, Integer.MIN_VALUE,
@@ -121,10 +128,10 @@ class WirePrimitivesTest {
             BlockPos pos = new BlockPos(this.random.nextInt(1 << 26) - (1 << 25),
                     this.random.nextInt(1 << 12) - (1 << 11), this.random.nextInt(1 << 26) - (1 << 25));
             sameAsVanilla(BlockPos.STREAM_CODEC, WireCodec.BLOCK_POS, pos);
-            sameAsVanilla(Codecs.VEC3, WireCodec.VEC3, new Vec3(this.random.nextGaussian() * 1e4,
+            sameAsVanilla(VANILLA_VEC3, WireCodec.VEC3, new Vec3(this.random.nextGaussian() * 1e4,
                     Double.longBitsToDouble(this.random.nextLong()), this.random.nextDouble()));
         }
-        sameAsVanilla(Codecs.VEC3, WireCodec.VEC3, new Vec3(Double.NaN, -0D, Double.NEGATIVE_INFINITY));
+        sameAsVanilla(VANILLA_VEC3, WireCodec.VEC3, new Vec3(Double.NaN, -0D, Double.NEGATIVE_INFINITY));
     }
 
     @Test

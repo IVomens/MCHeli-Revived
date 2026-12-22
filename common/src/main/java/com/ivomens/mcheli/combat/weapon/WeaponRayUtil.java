@@ -1,13 +1,12 @@
 package com.ivomens.mcheli.combat.weapon;
 
+import com.ivomens.mcheli.compat.BlockClips;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 import javax.annotation.Nullable;
 
@@ -52,10 +51,7 @@ public final class WeaponRayUtil {
                 if (endAtUnloaded != null) endAtUnloaded[0] = to;
                 return null;
             }
-            ClipContext ctx = entity != null
-                    ? new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)
-                    : new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
-            BlockHitResult r = level.clip(ctx);
+            BlockHitResult r = BlockClips.collider(level, from, to, entity);
             if (r.getType() != HitResult.Type.MISS) {
                 return r;
             }

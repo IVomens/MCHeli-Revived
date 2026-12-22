@@ -1,6 +1,5 @@
 package com.ivomens.mcheli.networking.codec;
 
-import com.ivomens.mcheli.networking.Codecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
@@ -38,7 +37,7 @@ class WireCompositeTest {
 
     @Test
     void nestedComposites() {
-        StreamCodec<FriendlyByteBuf, List<Fields>> vanilla = Codecs.list(vanillaCodecs().get(5), 8);
+        StreamCodec<FriendlyByteBuf, List<Fields>> vanilla = vanillaCodecs().get(5).apply(ByteBufCodecs.list(8));
         WireCodec<List<Fields>> wire = WireCodec.list(wireCodecs().get(5), 8);
         for (int i = 0; i < SAMPLES; i++) {
             Fields[] items = new Fields[this.random.nextInt(9)];
@@ -59,8 +58,9 @@ class WireCompositeTest {
     }
 
     private static List<StreamCodec<FriendlyByteBuf, Fields>> vanillaCodecs() {
-        StreamCodec<ByteBuf, String> name = Codecs.utf(16);
-        StreamCodec<FriendlyByteBuf, List<Double>> values = Codecs.list(ByteBufCodecs.DOUBLE, 4);
+        StreamCodec<ByteBuf, String> name = ByteBufCodecs.stringUtf8(16);
+        StreamCodec<FriendlyByteBuf, List<Double>> values = ByteBufCodecs.DOUBLE.<FriendlyByteBuf>cast()
+                .apply(ByteBufCodecs.list(4));
         return List.of(
                 StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count,
                         count -> new Fields(count, 0F, "", false, NO_ID, List.of())),

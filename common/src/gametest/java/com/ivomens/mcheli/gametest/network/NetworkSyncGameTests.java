@@ -12,6 +12,7 @@ import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.gametest.bench.Fleets;
 import com.ivomens.mcheli.gametest.bench.MockPlayer;
 import com.ivomens.mcheli.gametest.snapshot.Vehicles;
+import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.radar.EntityInfo;
 import com.ivomens.mcheli.radar.client.EntityInfoClientTracker;
 import com.ivomens.mcheli.radar.client.RadarClientMessages;
@@ -19,7 +20,6 @@ import io.netty.util.ReferenceCountUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
@@ -230,8 +230,7 @@ public final class NetworkSyncGameTests {
 
     private static void radarMessages(Object sent, Consumer<RadarContactsMessage> handler) {
         try {
-            if (sent instanceof ClientboundCustomPayloadPacket custom
-                    && custom.payload() instanceof RadarContactsMessage message) {
+            if (Services.NETWORK.payloadOf(sent) instanceof RadarContactsMessage message) {
                 handler.accept(message);
             }
         } finally {

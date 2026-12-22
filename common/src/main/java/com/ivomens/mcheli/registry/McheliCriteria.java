@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.registry;
 
-import com.ivomens.mcheli.platform.Services;
-import com.ivomens.mcheli.util.Ids;
-import net.minecraft.core.registries.Registries;
+import com.ivomens.mcheli.compat.SimpleTrigger;
 
 public class McheliCriteria {
 
@@ -18,8 +16,6 @@ public class McheliCriteria {
     }
 
     private static SimpleTrigger create(String shortName) {
-        SimpleTrigger trigger = new SimpleTrigger(Ids.of(shortName));
-        Services.REGISTRY.register(Registries.TRIGGER_TYPE, shortName, () -> trigger);
-        return trigger;
+        return SimpleTrigger.register(shortName);
     }
 }

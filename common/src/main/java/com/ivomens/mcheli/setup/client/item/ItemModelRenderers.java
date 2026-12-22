@@ -2,6 +2,7 @@ package com.ivomens.mcheli.setup.client.item;
 
 import com.ivomens.mcheli.client.model.IItemModelRenderer;
 import com.ivomens.mcheli.client.model.ItemBakedModel;
+import com.ivomens.mcheli.compat.client.ModelIds;
 import com.ivomens.mcheli.setup.client.ClientModels;
 import com.ivomens.mcheli.setup.client.McheliClient;
 import com.ivomens.mcheli.util.ModLogger;
@@ -60,7 +61,7 @@ public class ItemModelRenderers {
      */
     public static BakedModel wrapInventoryModel(ModelResourceLocation id, BakedModel model,
                                                 ItemBakedModel.Factory wrapper) {
-        if (!ModelResourceLocation.INVENTORY_VARIANT.equals(id.variant()) || model instanceof ItemBakedModel) {
+        if (!ModelIds.isInventory(id) || model instanceof ItemBakedModel) {
             return model;
         }
         IItemModelRenderer renderer = RENDERERS.get(BuiltInRegistries.ITEM.get(id.id()));
@@ -91,7 +92,7 @@ public class ItemModelRenderers {
     }
 
     private static ModelResourceLocation getInventoryModel(Item item) {
-        return ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(item));
+        return ModelIds.inventory(BuiltInRegistries.ITEM.getKey(item));
     }
 
     @Nullable
