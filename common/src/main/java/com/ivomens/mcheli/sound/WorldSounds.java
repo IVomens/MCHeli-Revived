@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.sound;
 
+import com.ivomens.mcheli.compat.Holders;
+import com.ivomens.mcheli.compat.Sounds;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.core.Holder;
@@ -9,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
@@ -36,7 +37,7 @@ public final class WorldSounds {
     }
 
     public static Holder<SoundEvent> getSoundHolder(ResourceLocation name) {
-        return BuiltInRegistries.SOUND_EVENT.getHolder(name)
+        return Holders.lookup(BuiltInRegistries.SOUND_EVENT, name)
                 .<Holder<SoundEvent>>map(h -> h)
                 .orElseGet(() -> Holder.direct(SoundEvent.createVariableRangeEvent(name)));
     }
@@ -74,9 +75,9 @@ public final class WorldSounds {
     public static void playExplosionSound(Level level, double x, double y, double z) {
         float pitch = (1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F) * 0.7F;
         if (level.isClientSide) {
-            level.playLocalSound(x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0F, pitch, false);
+            level.playLocalSound(x, y, z, Sounds.genericExplode().value(), SoundSource.BLOCKS, 4.0F, pitch, false);
         } else {
-            playHeavySound(level, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, pitch);
+            playHeavySound(level, x, y, z, Sounds.genericExplode(), SoundSource.BLOCKS, 4.0F, pitch);
         }
     }
 }

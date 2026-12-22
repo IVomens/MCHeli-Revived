@@ -3,6 +3,7 @@ package com.ivomens.mcheli.equipment.wrench;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftPicking;
 import com.ivomens.mcheli.aircraft.VehicleTool;
+import com.ivomens.mcheli.compat.Enchantments;
 import com.ivomens.mcheli.platform.LocalClient;
 import com.ivomens.mcheli.sound.ModSounds;
 import com.ivomens.mcheli.util.McheliItem;
@@ -227,12 +228,12 @@ public class WrenchItem extends McheliItem implements VehicleTool {
 
     @Override
     public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.value().isSupportedItem(stack);
+        return Enchantments.isSupportedItem(enchantment.value(), stack);
     }
 
     @Override
     public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.value().isPrimaryItem(stack);
+        return Enchantments.isPrimaryItem(enchantment.value(), stack);
     }
 
     @Override

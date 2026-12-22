@@ -1,14 +1,13 @@
 package com.ivomens.mcheli.sound.client;
 
+import com.ivomens.mcheli.compat.client.SoundFiles;
 import com.ivomens.mcheli.sound.SoundRegistry;
 import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.valueproviders.ConstantFloat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,8 +121,8 @@ public class ClientSoundRegistry {
             ResourceLocation file = spec.name.contains(":")
                     ? Ids.parse(spec.name)
                     : Ids.of(spec.name);
-            events.addSound(new Sound(file, ConstantFloat.of(spec.volume), ConstantFloat.of(spec.pitch), spec.weight,
-                    Sound.Type.FILE, spec.streaming, false, ATTENUATION_DISTANCE));
+            events.addSound(SoundFiles.file(file, spec.volume, spec.pitch, spec.weight, spec.streaming,
+                    ATTENUATION_DISTANCE));
             added++;
         }
         if (added > 0) {

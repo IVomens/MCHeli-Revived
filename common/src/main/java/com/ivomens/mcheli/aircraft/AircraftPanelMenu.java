@@ -334,11 +334,6 @@ public class AircraftPanelMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public void setByPlayer(@NotNull ItemStack newStack, @NotNull ItemStack oldStack) {
-            this.set(newStack);
-        }
-
-        @Override
         public int getMaxStackSize() {
             int i = index();
             return i < this.handler.getSlots() ? this.handler.getSlotLimit(i) : 0;
