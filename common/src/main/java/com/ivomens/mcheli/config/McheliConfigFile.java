@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.config;
 
+import com.ivomens.mcheli.compat.MinecraftVersion;
 import com.ivomens.mcheli.util.ModLogger;
 
 import java.io.IOException;
@@ -50,7 +51,7 @@ public final class McheliConfigFile {
         layout.add(text("[General]"));
         layout.add(text("MOD_Name = mcheli"));
         layout.add(text("MOD_Version = " + modVersion));
-        layout.add(text("MOD_MC_Version = 1.21.1"));
+        layout.add(text("MOD_MC_Version = " + MinecraftVersion.ID));
         layout.add(blank());
         layout.add(new Layout.When(values -> values.get(DebugSettings.DEBUG_LOG),
                 List.of(text(DebugSettings.DEBUG_LOG.key()), blank())));

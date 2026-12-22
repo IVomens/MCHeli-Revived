@@ -8,6 +8,7 @@ import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.block.ModBlockEntities;
 import com.ivomens.mcheli.combat.CombatEntityTypes;
 import com.ivomens.mcheli.combat.weapon.Weapons;
+import com.ivomens.mcheli.compat.MinecraftVersion;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.content.pack.AddonManager;
 import com.ivomens.mcheli.content.pack.BuiltinAddonPack;
@@ -48,7 +49,7 @@ public final class McheliMod {
      * constructed, before any registry is opened.
      */
     public static void init() {
-        ModLogger.log("MC Ver:1.21.1 MOD Ver:" + Services.PLATFORM.getModVersion());
+        ModLogger.log("MC Ver:" + MinecraftVersion.ID + " MOD Ver:" + Services.PLATFORM.getModVersion());
         Path source = Services.PLATFORM.getModSource();
         ModLogger.log("SourcePath: " + (source != null ? source.toFile().getPath() : ""));
         ModLogger.log("CurrentDirectory:" + Services.PLATFORM.getGameDir().toAbsolutePath());
