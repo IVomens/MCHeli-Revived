@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.compat.client.VersionedWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ import java.util.function.Consumer;
  *
  * @param <T> the item type
  */
-public final class ListView<T> extends AbstractWidget {
+public final class ListView<T> extends VersionedWidget {
 
     /** Draws one row; {@code (x, y)} is its top-left corner. */
     @FunctionalInterface
@@ -151,7 +151,7 @@ public final class ListView<T> extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!this.visible || !this.isMouseOver(mouseX, mouseY) || scrollY == 0) {
             return false;
         }

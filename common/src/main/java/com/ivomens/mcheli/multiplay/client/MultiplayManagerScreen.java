@@ -167,7 +167,7 @@ public final class MultiplayManagerScreen extends McScreen {
 
     /** The team columns are drawn over the world without darkening it. */
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScreenBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderContents(graphics, mouseX, mouseY, partialTick);
     }
 

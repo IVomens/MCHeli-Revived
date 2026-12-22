@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.compat.client.VersionedContainerScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -15,7 +15,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * vanilla title and inventory labels are not drawn; a screen that wants labels over its slots draws
  * them in {@link #renderLabels}, relative to its top-left corner.
  */
-public abstract class McContainerScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+public abstract class McContainerScreen<M extends AbstractContainerMenu> extends VersionedContainerScreen<M> {
 
     protected final Theme theme = Theme.DEFAULT;
     private boolean rebuildRequested;

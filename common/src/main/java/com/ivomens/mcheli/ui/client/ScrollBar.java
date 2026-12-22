@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.compat.client.VersionedWidget;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +15,7 @@ import java.util.function.IntConsumer;
  * Dragging the knob or turning the wheel over it moves it a whole position at a time and reports the
  * new position.
  */
-public final class ScrollBar extends AbstractWidget {
+public final class ScrollBar extends VersionedWidget {
 
     private static final ResourceLocation WIDGETS = Ids.of("textures/gui/widgets.png");
     private static final int TRACK_U = 46;
@@ -84,7 +84,7 @@ public final class ScrollBar extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!this.visible || !this.isMouseOver(mouseX, mouseY) || scrollY == 0) {
             return false;
         }
