@@ -1,6 +1,7 @@
 package com.ivomens.mcheli.combat.explosion.net;
 
 import com.ivomens.mcheli.golden.MinecraftBootstrap;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -13,8 +14,11 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The batched explosion effects: positions on the grid, sizes, blocks and limits. */
 class ExplosionEffectsMessageTest {
+
+    /** SHA-256 of {@link #aTick()}'s bytes as the {@code StreamCodec} version of the codec wrote them. */
+    private static final String TICK_SHA256 = "23ad9851dfe25398830118c40b52c5766fea1952d12b3d1e7edff3e1fdd3bbb9";
 
     @BeforeAll
     static void bootstrap() {
@@ -41,17 +48,19 @@ class ExplosionEffectsMessageTest {
 
     @Test
     void aTickOfExplosionsRoundTrips() {
-        List<ExplosionEffect> effects = new ArrayList<>();
-        effects.add(effect(new Vec3(1_000_123.37, 64.5, -2_000_456.01), 4.0F, false, 40));
-        effects.add(effect(new Vec3(1_000_130.11, 63.2, -2_000_440.77), 4.0F, false, 0));
-        effects.add(effect(new Vec3(1_000_130.11, 63.2, -2_000_440.77), 4.0F, false, 0));
-        effects.add(effect(new Vec3(-5.5, -60.25, 7.75), 1.5F, true, 3));
-        effects.add(effect(new Vec3(-29_999_000.5, 300.0, 29_999_000.5), 15.0F, false, 4096));
-        ExplosionEffectsMessage message = new ExplosionEffectsMessage(effects);
+        ExplosionEffectsMessage message = new ExplosionEffectsMessage(aTick());
         RegistryFriendlyByteBuf buf = buffer();
         ExplosionEffectsMessage.TYPE.codec().encode(buf, message);
         assertEquals(message, ExplosionEffectsMessage.TYPE.codec().decode(buf));
         assertEquals(0, buf.readableBytes());
+    }
+
+    @Test
+    void theBytesAreTheRecordedOnes() throws NoSuchAlgorithmException {
+        RegistryFriendlyByteBuf buf = buffer();
+        ExplosionEffectsMessage.TYPE.codec().encode(buf, new ExplosionEffectsMessage(aTick()));
+        assertEquals(TICK_SHA256,
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(ByteBufUtil.getBytes(buf))));
     }
 
     @Test
@@ -96,6 +105,17 @@ class ExplosionEffectsMessageTest {
         assertEquals(blocks.subList(0, 10), ExplosionEffect.of(Vec3.ZERO, 3.0F, false, blocks, true)
                 .affectedBlocks().subList(0, 10));
         assertTrue(ExplosionEffect.of(Vec3.ZERO, 3.0F, false, blocks, false).affectedBlocks().isEmpty());
+    }
+
+    /** Explosions far from the origin, one repeated, one under water, one with the most blocks. */
+    private static List<ExplosionEffect> aTick() {
+        List<ExplosionEffect> effects = new ArrayList<>();
+        effects.add(effect(new Vec3(1_000_123.37, 64.5, -2_000_456.01), 4.0F, false, 40));
+        effects.add(effect(new Vec3(1_000_130.11, 63.2, -2_000_440.77), 4.0F, false, 0));
+        effects.add(effect(new Vec3(1_000_130.11, 63.2, -2_000_440.77), 4.0F, false, 0));
+        effects.add(effect(new Vec3(-5.5, -60.25, 7.75), 1.5F, true, 3));
+        effects.add(effect(new Vec3(-29_999_000.5, 300.0, 29_999_000.5), 15.0F, false, 4096));
+        return effects;
     }
 
     private static ExplosionEffect effect(Vec3 pos, float size, boolean inWater, int blocks) {

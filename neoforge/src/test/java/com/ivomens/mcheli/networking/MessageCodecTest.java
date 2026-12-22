@@ -4,6 +4,7 @@ import com.ivomens.mcheli.golden.Golden;
 import com.ivomens.mcheli.golden.MinecraftBootstrap;
 import com.ivomens.mcheli.setup.McheliMessages;
 import com.ivomens.mcheli.setup.client.McheliClientMessages;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -74,6 +75,28 @@ class MessageCodecTest {
                 + " list and array field accepts\",\"commit\":\"" + Golden.commit() + "\"}", () -> {
             StringBuilder report = new StringBuilder();
             messages.forEach(message -> report.append(describe(message)));
+            return report.toString();
+        });
+    }
+
+    /**
+     * The exact bytes of samples of each message, so a change of codec (such as the move to {@code WireCodec})
+     * proves it writes what the one before wrote, not only as many bytes.
+     */
+    @Test
+    void everyMessageWritesTheRecordedBytes() {
+        Golden.check("network/packet_bytes.txt", "{\"schema\":1,\"messages\":" + messages.size()
+                + ",\"what\":\"hex bytes of samples 0 and 1 of each message\",\"commit\":\"" + Golden.commit()
+                + "\"}", () -> {
+            StringBuilder report = new StringBuilder();
+            for (Declared message : messages) {
+                for (int seed = 0; seed < 2; seed++) {
+                    RegistryFriendlyByteBuf buf = buffer();
+                    encode(message.type(), MessageSamples.record(message.recordClass(), seed), buf);
+                    report.append(message.type().id().getPath()).append(' ').append(seed).append(' ')
+                            .append(ByteBufUtil.hexDump(buf)).append('\n');
+                }
+            }
             return report.toString();
         });
     }
