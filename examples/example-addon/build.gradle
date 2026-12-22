@@ -45,7 +45,7 @@ neoForge {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
             loadedMods = [mods.mcheli_example_test]
-            gameDirectory = file('run')
+            gameDirectory = file("run/${mc}")
             systemProperty 'neoforge.enabledGameTestNamespaces', 'mcheli_example'
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -56,7 +56,7 @@ neoForge {
 
 // see the NeoForge game tests: a stale extracted copy of MCHeli's bundled content must not shadow the build
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete file('run/mcheli_addons/default') }
+    doFirst { delete file("run/${mc}/mcheli_addons/default") }
 }
 
 dependencies {

@@ -1,14 +1,13 @@
 // Everything that needs Minecraft but no mod loader, with the shared resources (assets, data, the
-// access transformer, the mixin config). It compiles against vanilla Minecraft from NeoForm, with
-// Mojang names, Parchment and our access transformer, and with no loader on the classpath: NeoForge
-// or Fabric code here does not compile.
+// access transformer, the mixin config). It compiles against vanilla Minecraft (mcheli.minecraft-conventions),
+// with Mojang names, Parchment and our access transformer, and with no loader on the classpath: NeoForge,
+// Forge or Fabric code here does not compile.
 //
 // The gametest source set holds the game tests both loaders run: the vehicle goldens, the save
 // fixtures, the weapon snapshots and the scenario tests. It compiles here against vanilla only, which
 // keeps it loader-neutral; each loader module compiles it in and registers the tests itself.
 plugins {
-    id 'mcheli.shared-conventions'
-    id 'net.neoforged.moddev'
+    id 'mcheli.minecraft-conventions'
 }
 
 sourceSets {
@@ -33,25 +32,16 @@ configurations {
 }
 
 artifacts {
-    sharedGametestJava sourceSets.gametest.java.sourceDirectories.singleFile
-    sharedGametestResources sourceSets.gametest.resources.sourceDirectories.singleFile
+    sharedGametestJava file('src/gametest/java')
+    sharedGametestResources file('src/gametest/resources')
 }
+// the selected version's game test seams (src/mc1211/gametest), next to the shared game tests
+addVersionOverlay(sourceSets.gametest.java, 'gametest', 'sharedGametestJava')
 
-neoForge {
-    neoFormVersion = project.neo_form_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
-    accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
-
-    // These unit tests run on plain vanilla Minecraft. Tests that need the mod set up by a loader
-    // (the content, config, HUD and network goldens) live in :neoforge.
-    addModdingDependenciesTo(sourceSets.test)
-    addModdingDependenciesTo(sourceSets.gametest)
-}
+// The unit tests run on plain vanilla Minecraft (mcheli.minecraft-conventions). Tests that need the mod set up by
+// a loader (the content, config, HUD and network goldens) live in :neoforge.
+minecraftSetup.setAccessTransformers(files('src/main/resources/META-INF/accesstransformer.cfg'))
+minecraftSetup.addModdingDependenciesTo(sourceSets.gametest)
 
 dependencies {
     api project(':core')
@@ -67,14 +57,14 @@ dependencies {
 
     // Flywheel's loader-neutral API for the optional instancing backend (vehicle/client/render/flywheel).
     // Compiled against only; Flywheel classes are touched only when the mod is installed.
-    compileOnly libs.flywheel.api
+    compileOnly flywheelModule('common-mojmap-api')
 
     // YAML content definitions; the loader jars bundle it.
     implementation libs.snakeyaml
 
     testImplementation libs.junit.jupiter
     // the Flywheel backend's bookkeeping is tested against fakes of Flywheel's interfaces
-    testImplementation libs.flywheel.api
+    testImplementation flywheelModule('common-mojmap-api')
     // Minecraft pins slf4j; the validator runs on that version.
     testImplementation(libs.json.schema.validator) { exclude group: 'org.slf4j' }
     testRuntimeOnly libs.junit.platform.launcher

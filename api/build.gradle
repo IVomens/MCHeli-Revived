@@ -1,7 +1,8 @@
 // The public API other mods build against: interfaces, records and enums only, no implementation. It has
 // its own version (api_version in gradle.properties, semantic versioning, independent of mod_version) and
 // is published as com.ivomens.mcheli:mcheli-revived-api to the public Maven repository (docs/API.md). Like
-// :common it compiles against vanilla Minecraft from NeoForm with Mojang names and no loader, so an addon on
+// :common it compiles against vanilla Minecraft with Mojang names and no loader (mcheli.minecraft-conventions;
+// its unit tests get Minecraft too, since the signature dump reflects over the compiled classes), so an addon on
 // any loader can use it. The loader modules compile its sources into the mod jar, which is what implements it
 // at run time.
 //
@@ -9,8 +10,7 @@
 // of date; ./gradlew :api:updateApiDump rewrites it, and refuses when a signature was removed or changed
 // without a major version bump, or one was added without at least a minor one.
 plugins {
-    id 'mcheli.shared-conventions'
-    id 'net.neoforged.moddev'
+    id 'mcheli.minecraft-conventions'
     id 'maven-publish'
 }
 
@@ -19,18 +19,6 @@ version = project.api_version
 java {
     withSourcesJar()
     withJavadocJar()
-}
-
-neoForge {
-    neoFormVersion = project.neo_form_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
-    // The signature dump reflects over the compiled classes, which needs Minecraft on the classpath.
-    addModdingDependenciesTo(sourceSets.test)
 }
 
 dependencies {
@@ -52,7 +40,7 @@ tasks.named('javadoc', Javadoc) {
     (options as StandardJavadocDocletOptions).addStringOption('Xdoclint:all,-missing', '-quiet')
 }
 
-/** Where the public Maven repository is written: build/maven-repo at the root, or -PmavenRepoDir=<folder>. */
+/** Where the public Maven repository is written: build/<mc>/maven-repo at the root, or -PmavenRepoDir=<folder>. */
 File mavenRepoDir = rootProject.file(providers.gradleProperty('mavenRepoDir')
         .orElse(rootProject.layout.buildDirectory.dir('maven-repo').get().asFile.path).get())
 
@@ -106,7 +94,7 @@ publishing {
         }
     }
     repositories {
-        // The public Maven repository (docs/RELEASING.md, "The Maven repository"): a folder, build/maven-repo
+        // The public Maven repository (docs/RELEASING.md, "The Maven repository"): a folder, build/<mc>/maven-repo
         // or -PmavenRepoDir=<folder>. The release workflow points it at its checkout of the maven branch, which
         // GitHub Pages serves at https://ivomens.github.io/MCHeli-Revived/maven/, and commits what changed;
         // ./gradlew :api:publishMavenRepo alone is the dry run.
@@ -139,6 +127,6 @@ tasks.named('publishMavenPublicationToMcheliPagesRepository') {
 
 tasks.register('publishMavenRepo') {
     group = 'publishing'
-    description = 'Publishes the API jar, sources, javadoc and POM to the Maven repository folder (build/maven-repo or -PmavenRepoDir).'
+    description = 'Publishes the API jar, sources, javadoc and POM to the Maven repository folder (build/<mc>/maven-repo or -PmavenRepoDir).'
     dependsOn 'publishMavenPublicationToMcheliPagesRepository'
 }

@@ -1,5 +1,6 @@
-// Every subproject: built and tested on Java 21, compiled for Java 17, UTF-8 sources, the mod's group and
-// version, JUnit 5.
+// Every subproject: built and tested on the selected Minecraft version's Java (21 for 1.21.1, 17 for 1.20.1),
+// compiled for Java 17, UTF-8 sources, the mod's group and version, JUnit 5, and a build folder per Minecraft
+// version.
 plugins {
     id 'java-library'
     id 'idea'
@@ -8,11 +9,26 @@ plugins {
 group = project.mod_group_id
 version = project.mod_version
 
+// Each Minecraft version builds into its own folder (build/1.21.1, build/1.20.1), so switching -Pmc does not
+// throw away the other version's build and the two never mix their outputs (docs/PORT_1_20_1.md §5.4).
+layout.buildDirectory = layout.projectDirectory.dir("build/${project.mc}")
+
+/** The overlay folder name of the selected version: src/mc1211 for 1.21.1, src/mc1201 for 1.20.1. */
+ext.mcOverlay = 'mc' + project.mc.toString().replace('.', '')
+
+/**
+ * A Flywheel artefact for the selected Minecraft version, such as flywheelModule('common-mojmap-api'): the optional
+ * instancing backend for vehicle models names its artefacts after the Minecraft version.
+ */
+ext.flywheelModule = { String name ->
+    "dev.engine-room.flywheel:flywheel-${name}-${project.minecraft_version}:${project.flywheel_version}".toString()
+}
+
 base {
     archivesName = "mcheli-revived-${project.name}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.java_version as int)
 // The classes are compiled for Java 17 (below), but Minecraft 1.21.1, its loaders and their libraries are Java 21
 // and say so in their Gradle metadata; without this Gradle would refuse them to a Java 17 compile.
 java.disableAutoTargetJvm()

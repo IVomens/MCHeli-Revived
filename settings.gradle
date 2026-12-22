@@ -13,13 +13,49 @@ plugins {
 
 rootProject.name = 'mcheli-revived'
 
+// The Minecraft version this build is for: mc in gradle.properties (1.21.1), or -Pmc=<version> on the command line,
+// or mc=<version> in ~/.gradle/gradle.properties for the IDE. Its file in versions/ holds the game, loader and
+// library versions; every project sees its keys as properties, like the keys of gradle.properties (a -P on the
+// command line still wins), and only the loader modules it lists are included. One version builds per Gradle
+// invocation; see docs/PORT_1_20_1.md §5.4.
+def mc = providers.gradleProperty('mc').get()
+def versionFile = file("versions/${mc}.properties")
+if (!versionFile.isFile()) {
+    def known = file('versions').list().findAll { it.endsWith('.properties') }.collect { it - '.properties' }.sort()
+    throw new GradleException("There is no versions/${mc}.properties; -Pmc can be one of ${known}.")
+}
+def versionProperties = new Properties()
+versionFile.withInputStream { versionProperties.load(it) }
+
+/** The listed loader modules that exist in this checkout; a module is added for a version by adding its folder. */
+def loaderModules = versionProperties.getProperty('loaders').split(',')*.trim().findAll { name ->
+    if (file("${name}/build.gradle").isFile()) {
+        return true
+    }
+    logger.lifecycle("Minecraft ${mc}: no :${name} module yet, so it is left out of the build.")
+    return false
+}
+gradle.ext.loaderModules = loaderModules
+
+gradle.beforeProject { project ->
+    versionProperties.each { key, value ->
+        if (!project.hasProperty(key)) {
+            project.ext.set(key, value)
+        }
+    }
+}
+
 // core: everything that needs no Minecraft (the physics, and the pure halves of the features), plain
 // Java with JOML. api: the public API other mods build against (docs/API.md). common: everything that
-// needs Minecraft but no mod loader. neoforge and fabric: the loader glue; each builds its loader's mod
-// jar. architecture: the rule checks of docs/ARCHITECTURE_RULES.md over all of them. See
-// docs/ARCHITECTURE.md Part 1 §2.1.
-include 'core', 'api', 'common', 'neoforge', 'fabric', 'architecture'
+// needs Minecraft but no mod loader. neoforge, forge and fabric: the loader glue; each builds its loader's mod
+// jar, for the versions whose file in versions/ lists it. architecture: the rule checks of
+// docs/ARCHITECTURE_RULES.md over all of them. See docs/ARCHITECTURE.md Part 1 §2.1.
+include 'core', 'api', 'common', 'architecture'
+include(*loaderModules)
 
-// An addon built only against the API, compiled with the rest to prove the API is enough (docs/API.md).
-include 'example-addon'
-project(':example-addon').projectDir = file('examples/example-addon')
+// An addon built only against the API, compiled with the rest to prove the API is enough (docs/API.md). Its game
+// tests load it next to the NeoForge jar, so for now it builds where :neoforge does (per version with WP17).
+if (loaderModules.contains('neoforge')) {
+    include 'example-addon'
+    project(':example-addon').projectDir = file('examples/example-addon')
+}
