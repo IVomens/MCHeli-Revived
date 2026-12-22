@@ -2,10 +2,8 @@ package com.ivomens.mcheli.inspector.net;
 
 import com.ivomens.mcheli.inspector.InspectorSnapshot;
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * The server's answer to an {@link InspectorRequestMessage}: its snapshot of the vehicle, or why there is
@@ -22,8 +20,8 @@ public record InspectorReplyMessage(Status status, InspectorSnapshot snapshot) i
         NOT_FOUND
     }
 
-    private static final StreamCodec<ByteBuf, InspectorReplyMessage> CODEC = StreamCodec.composite(
-            Codecs.enumOf(Status.class), InspectorReplyMessage::status,
+    private static final WireCodec<InspectorReplyMessage> CODEC = WireCodec.composite(
+            WireCodec.enumOf(Status.class), InspectorReplyMessage::status,
             InspectorSnapshot.CODEC, InspectorReplyMessage::snapshot,
             InspectorReplyMessage::new);
 

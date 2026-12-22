@@ -1,9 +1,6 @@
 package com.ivomens.mcheli.inspector;
 
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * One line of a snapshot section.
@@ -19,11 +16,11 @@ public record InspectorEntry(String key, String value, String detail, boolean ma
     public static final int MAX_VALUE = 128;
     public static final int MAX_DETAIL = 96;
 
-    public static final StreamCodec<ByteBuf, InspectorEntry> CODEC = StreamCodec.composite(
-            Codecs.utf(MAX_KEY), InspectorEntry::key,
-            Codecs.utf(MAX_VALUE), InspectorEntry::value,
-            Codecs.utf(MAX_DETAIL), InspectorEntry::detail,
-            ByteBufCodecs.BOOL, InspectorEntry::marked,
+    public static final WireCodec<InspectorEntry> CODEC = WireCodec.composite(
+            WireCodec.utf(MAX_KEY), InspectorEntry::key,
+            WireCodec.utf(MAX_VALUE), InspectorEntry::value,
+            WireCodec.utf(MAX_DETAIL), InspectorEntry::detail,
+            WireCodec.BOOL, InspectorEntry::marked,
             InspectorEntry::new);
 
     /** An entry with every text cut to the length the codec accepts. */
