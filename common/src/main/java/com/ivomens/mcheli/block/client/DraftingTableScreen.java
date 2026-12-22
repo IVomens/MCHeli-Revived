@@ -151,6 +151,7 @@ public final class DraftingTableScreen extends McContainerScreen<DraftingTableMe
             widget.visible = target == Page.RECIPE;
         }
         this.browser.setVisible(target == Page.LIST);
+        this.menu.showSlots(target == Page.RECIPE);
         this.updatePageButtons();
     }
 
@@ -279,9 +280,9 @@ public final class DraftingTableScreen extends McContainerScreen<DraftingTableMe
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrollY == 0) {
-            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            return super.onMouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         if (this.page == Page.LIST) {
             this.browser.scroll(scrollY > 0 ? -1 : 1);
@@ -302,13 +303,6 @@ public final class DraftingTableScreen extends McContainerScreen<DraftingTableMe
     @Override
     protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
         return this.page == Page.RECIPE && super.isHovering(x, y, width, height, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderSlot(@NotNull GuiGraphics g, @NotNull Slot slot) {
-        if (this.page == Page.RECIPE) {
-            super.renderSlot(g, slot);
-        }
     }
 
     private void blit(GuiGraphics g, int x, int y, int width, int height, int u, int v, int uWidth, int vHeight) {

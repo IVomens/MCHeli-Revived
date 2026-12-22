@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.compat.client.VersionedWidget;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,7 +22,7 @@ import java.util.function.IntConsumer;
  * The pane owns its widgets: they are not the screen's children, so the pane draws them, passes them
  * the mouse, and gives the keyboard to the text field clicked last.
  */
-public final class ScrollPane extends AbstractWidget {
+public final class ScrollPane extends VersionedWidget {
 
     /** Draws the non-widget content with its top-left corner at {@code (left, top)}. */
     @FunctionalInterface
@@ -200,7 +201,7 @@ public final class ScrollPane extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!this.visible || !this.isMouseOver(mouseX, mouseY) || scrollY == 0 || this.maxScroll() == 0) {
             return false;
         }

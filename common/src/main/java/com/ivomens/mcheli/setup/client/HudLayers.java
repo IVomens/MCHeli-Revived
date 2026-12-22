@@ -10,7 +10,6 @@ import com.ivomens.mcheli.hud.client.instrument.MortarRadar;
 import com.ivomens.mcheli.hud.client.instrument.RadarWarningReceiver;
 import com.ivomens.mcheli.util.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +21,10 @@ import java.util.List;
  * GUI layers that draw every MCHeli overlay: aircraft HUD scripts, the instruments (RWR, BVR lock, GPS,
  * mortar radar), hit marker, tool overlays, and on top the multiplayer list and titles. The vanilla hotbar
  * layer is left untouched, so it keeps showing the player's items while seated.
+ * <p>
+ * Each loader registers the two layers its own way and hands them the game time's partial tick: a GUI layer
+ * above the camera overlays and above the chat (NeoForge 1.21.1), a GUI overlay at the same places (Forge 1.20.1),
+ * or a mixin into {@code Gui} (Fabric).
  */
 public final class HudLayers {
 
@@ -32,10 +35,9 @@ public final class HudLayers {
     }
 
     /** The main layer, drawn right above the vanilla camera overlays (pumpkin, powder snow...). */
-    public static void renderHud(GuiGraphics graphics, DeltaTracker delta) {
+    public static void renderHud(GuiGraphics graphics, float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.level == null) return;
-        float partialTicks = delta.getGameTimeDeltaPartialTick(true);
 
         renderInstruments(graphics, partialTicks, mc.player);
 
@@ -45,11 +47,11 @@ public final class HudLayers {
     }
 
     /** The top layer, drawn right above the vanilla chat. */
-    public static void renderTop(GuiGraphics graphics, DeltaTracker delta) {
+    public static void renderTop(GuiGraphics graphics, float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.level == null) return;
         ClientTicks handler = McheliClient.session().ticks();
-        if (handler != null) handler.renderHudTop(graphics, delta.getGameTimeDeltaPartialTick(true));
+        if (handler != null) handler.renderHudTop(graphics, partialTicks);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
