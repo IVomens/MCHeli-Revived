@@ -78,13 +78,13 @@ public class AircraftInventory implements VehicleComponent {
     }
 
     public void writeToNBT(CompoundTag tag) {
-        tag.put("ItemsAC", this.items.save(this.aircraft.registryAccess()));
+        tag.put("ItemsAC", this.items.save(this.aircraft.level().registryAccess()));
     }
 
     public void readFromNBT(CompoundTag tag) {
         if (tag.contains("ItemsAC")) {
             // older saves may have stored a different size; the slot count stays SIZE
-            this.items.load(this.aircraft.registryAccess(), tag.getCompound("ItemsAC"));
+            this.items.load(this.aircraft.level().registryAccess(), tag.getCompound("ItemsAC"));
         }
     }
 

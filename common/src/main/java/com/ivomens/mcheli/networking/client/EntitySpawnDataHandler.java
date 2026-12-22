@@ -18,7 +18,7 @@ public final class EntitySpawnDataHandler implements ClientMessageHandler<Entity
         Entity entity = level != null && message.entityId() >= 0 ? level.getEntity(message.entityId()) : null;
         if (entity instanceof SpawnDataEntity spawnData) {
             RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(message.data()),
-                    entity.registryAccess());
+                    entity.level().registryAccess());
             spawnData.readSpawnData(buffer);
         }
     }

@@ -19,7 +19,8 @@ public interface SpawnDataEntity {
     void readSpawnData(RegistryFriendlyByteBuf buffer);
 
     static <T extends Entity & SpawnDataEntity> void sendSpawnData(T entity, ServerPlayer player) {
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), entity.registryAccess());
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(),
+                entity.level().registryAccess());
         try {
             entity.writeSpawnData(buffer);
             byte[] data = new byte[buffer.readableBytes()];

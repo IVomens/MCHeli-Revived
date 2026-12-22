@@ -133,14 +133,14 @@ public abstract class InventoryEntity extends McheliEntity implements Container 
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        tag.put("items", inventory.save(this.registryAccess()));
+        tag.put("items", inventory.save(this.level().registryAccess()));
     }
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         if (tag.contains("items")) {
             // Keeps the configured size even if the saved inventory was smaller or larger.
-            inventory.load(this.registryAccess(), tag.getCompound("items"));
+            inventory.load(this.level().registryAccess(), tag.getCompound("items"));
         }
     }
 

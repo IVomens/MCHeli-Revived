@@ -44,7 +44,7 @@ public class FabricMenuHelper implements MenuHelper {
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-        RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess());
+        RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.level().registryAccess());
         extraData.accept(data);
         player.openMenu(new WithExtraData(provider, data));
     }

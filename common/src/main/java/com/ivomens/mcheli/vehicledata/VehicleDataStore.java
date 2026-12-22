@@ -144,7 +144,7 @@ public final class VehicleDataStore implements MutableVehicleData {
     }
 
     private RegistryOps<Tag> ops() {
-        return this.vehicle.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        return this.vehicle.level().registryAccess().createSerializationContext(NbtOps.INSTANCE);
     }
 
     // Saving

@@ -34,7 +34,8 @@ final class EntityDataNames {
                 try {
                     field.setAccessible(true);
                     EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) field.get(null);
-                    names.putIfAbsent(accessor.id(), c.getSimpleName() + "#" + field.getName());
+                    // the accessor's hash code is its id on every version (getId() on 1.20.1, id() on 1.21)
+                    names.putIfAbsent(accessor.hashCode(), c.getSimpleName() + "#" + field.getName());
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     // a field we cannot read keeps its number
                 }
