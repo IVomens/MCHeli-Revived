@@ -1,7 +1,6 @@
 package com.ivomens.mcheli.compat;
 
 import com.google.gson.JsonObject;
-import com.ivomens.mcheli.util.Ids;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
@@ -23,6 +22,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class SimpleTrigger extends SimpleCriterionTrigger<SimpleTrigger.Instance> {
 
+    /** The mod's namespace ({@code util.Ids}, which this package cannot use: {@code util} depends on it). */
+    private static final String MOD_ID = "mcheli";
+
     private final ResourceLocation id;
 
     private SimpleTrigger(ResourceLocation id) {
@@ -31,7 +33,7 @@ public final class SimpleTrigger extends SimpleCriterionTrigger<SimpleTrigger.In
 
     /** A new trigger, registered as {@code mcheli:<shortName>}. Call while the mod is constructed. */
     public static SimpleTrigger register(String shortName) {
-        return CriteriaTriggers.register(new SimpleTrigger(Ids.of(shortName)));
+        return CriteriaTriggers.register(new SimpleTrigger(new ResourceLocation(MOD_ID, shortName)));
     }
 
     @Override
