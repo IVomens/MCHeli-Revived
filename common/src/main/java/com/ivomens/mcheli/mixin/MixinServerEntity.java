@@ -5,12 +5,9 @@ import com.ivomens.mcheli.combat.projectile.ProjectileSync;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -35,10 +32,12 @@ import java.util.function.Consumer;
  * The projectiles clients fly themselves ({@link ProjectileSync}) get no movement updates from the tracker:
  * the projectile sends its corrections itself, as absolute positions (teleports), since each client's copy
  * starts from the position it was given when it began to track the projectile, not from one shared delta
- * base. Changed entity data is sent as vanilla sends it.
+ * base. Changed entity data is sent as vanilla sends it. How the projectile takes its position as sent with the
+ * spawn packet ({@link ProjectileSync.Tracker}) depends on the Minecraft version's fields, so that half is the
+ * {@code mixin.compat.MixinServerEntityTracker} of each version.
  */
 @Mixin(ServerEntity.class)
-public abstract class MixinServerEntity implements ProjectileSync.Tracker {
+public abstract class MixinServerEntity {
 
     @Shadow
     @Final
@@ -48,17 +47,8 @@ public abstract class MixinServerEntity implements ProjectileSync.Tracker {
     private Consumer<Packet<?>> broadcast;
     @Shadow
     @Final
-    private VecDeltaCodec positionCodec;
-    @Shadow
-    @Final
     @Mutable
     private boolean trackDelta;
-    @Shadow
-    private Vec3 lastSentMovement;
-    @Shadow
-    private int lastSentYRot;
-    @Shadow
-    private int lastSentXRot;
     @Shadow
     private int tickCount;
     @Shadow
@@ -96,14 +86,6 @@ public abstract class MixinServerEntity implements ProjectileSync.Tracker {
             projectile.hurtMarked = false;
             this.broadcast.accept(new ClientboundSetEntityMotionPacket(projectile));
         }
-    }
-
-    @Override
-    public void mcheli$takeCurrentAsSent() {
-        this.positionCodec.setBase(this.entity.trackingPosition());
-        this.lastSentMovement = this.entity.getDeltaMovement();
-        this.lastSentYRot = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
-        this.lastSentXRot = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
     }
 
     /**

@@ -3,7 +3,6 @@ package com.ivomens.mcheli.mixin;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.vehicle.VehicleSeat;
 import com.ivomens.mcheli.event.ApiEvents;
-import com.ivomens.mcheli.util.Terrain;
 import com.ivomens.mcheli.vehicle.world.AircraftIndex;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -31,7 +30,8 @@ import java.util.List;
  * <p>
  * Every entity move runs that check, so aircraft are also kept in their level's
  * {@link AircraftIndex}, which rules out the usual case (no aircraft anywhere near) without an
- * entity search. An aircraft's own move skips the block search where only air is around it.
+ * entity search. An aircraft's own move skips the block search where only air is around it; that hook's
+ * target differs between Minecraft versions, so it is the {@code mixin.compat.MixinEntityCollision} of each.
  * <p>
  * On the server it also tells the API's listeners when a vehicle leaves its level and when an entity
  * takes or leaves one of a vehicle's seats ({@link ApiEvents}).
@@ -110,22 +110,6 @@ public abstract class MixinEntity {
         if ((Object) this instanceof AircraftEntity aircraft && this.levelCallback != EntityInLevelCallback.NULL) {
             AircraftIndex.of(aircraft.level()).move(aircraft);
         }
-    }
-
-    /**
-     * A vehicle's block collision finds nothing where every block around its move is air, which is where
-     * flying vehicles spend their time; the search over those blocks is skipped there. Every other case,
-     * and every other entity, gets vanilla's search.
-     */
-    @WrapOperation(method = "collectColliders",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;getBlockCollisions(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/lang/Iterable;"))
-    private static Iterable<VoxelShape> mcheli$skipOpenAir(Level level, @Nullable Entity entity, AABB box,
-            Operation<Iterable<VoxelShape>> op) {
-        if (entity instanceof AircraftEntity && Terrain.isOnlyAirAround(level, box)) {
-            return List.of();
-        }
-        return op.call(level, entity, box);
     }
 
     @WrapOperation(method = "collide",
