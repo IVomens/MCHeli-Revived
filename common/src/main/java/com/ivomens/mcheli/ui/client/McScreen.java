@@ -1,8 +1,10 @@
 package com.ivomens.mcheli.ui.client;
 
+import com.ivomens.mcheli.compat.client.VersionedScreen;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -15,7 +17,7 @@ import net.minecraft.network.chat.Component;
  * stops taking keys once the player clicks elsewhere. MCHeli screens do not pause the game unless they
  * say so.
  */
-public abstract class McScreen extends Screen {
+public abstract class McScreen extends VersionedScreen {
 
     protected final Theme theme = Theme.DEFAULT;
     private boolean rebuildRequested;
@@ -48,8 +50,8 @@ public abstract class McScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    protected void renderScreenBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderScreenBackground(graphics, mouseX, mouseY, partialTick);
         this.renderContents(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -76,7 +78,7 @@ public abstract class McScreen extends Screen {
     }
 
     /** Adds a widget to the screen. */
-    protected final <W extends AbstractWidget> W add(W widget) {
+    protected final <W extends GuiEventListener & Renderable & NarratableEntry> W add(W widget) {
         return this.addRenderableWidget(widget);
     }
 

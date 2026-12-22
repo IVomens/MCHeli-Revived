@@ -9,6 +9,7 @@ import com.ivomens.mcheli.content.recipe.InventoryIngredients;
 import com.ivomens.mcheli.content.recipe.RecipeList;
 import com.ivomens.mcheli.registry.McheliBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -34,6 +35,8 @@ public class DraftingTableMenu extends AbstractContainerMenu {
     public final int posZ;
     public final int outputSlotIndex;
     private final ResultContainer outputSlot = new ResultContainer();
+    /** False while the screen shows its recipe list, which hides the slots; only ever changed on the client. */
+    private boolean slotsShown = true;
 
     public DraftingTableMenu(int containerId, Inventory inventory, BlockPos pos) {
         super(ModBlockEntities.DRAFTING_TABLE_MENU.get(), containerId);
@@ -44,21 +47,26 @@ public class DraftingTableMenu extends AbstractContainerMenu {
 
         for (int y = 0; y < 3; y++) {
             for (int x = 0; x < 9; x++) {
-                this.addSlot(new Slot(inventory, 9 + x + y * 9, 30 + x * 18, 140 + y * 18));
+                this.addSlot(new TableSlot(inventory, 9 + x + y * 9, 30 + x * 18, 140 + y * 18));
             }
         }
 
         for (int x = 0; x < 9; x++) {
-            this.addSlot(new Slot(inventory, x, 30 + x * 18, 198));
+            this.addSlot(new TableSlot(inventory, x, 30 + x * 18, 198));
         }
 
         this.outputSlotIndex = this.slots.size();
-        this.addSlot(new Slot(this.outputSlot, 0, 178, 90) {
+        this.addSlot(new TableSlot(this.outputSlot, 0, 178, 90) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return false;
             }
         });
+    }
+
+    /** Shows or hides every slot: a hidden slot is not drawn, hovered or clicked. For the screen. */
+    public void showSlots(boolean shown) {
+        this.slotsShown = shown;
     }
 
     @Override
@@ -141,5 +149,18 @@ public class DraftingTableMenu extends AbstractContainerMenu {
             }
         }
         return null;
+    }
+
+    /** A slot that is active while the menu shows its slots. */
+    private class TableSlot extends Slot {
+
+        TableSlot(Container container, int index, int x, int y) {
+            super(container, index, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return DraftingTableMenu.this.slotsShown;
+        }
     }
 }

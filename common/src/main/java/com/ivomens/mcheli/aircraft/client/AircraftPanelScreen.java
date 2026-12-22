@@ -169,7 +169,7 @@ public final class AircraftPanelScreen extends McContainerScreen<AircraftPanelMe
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int lx = (int) mouseX - this.leftPos;
         int ly = (int) mouseY - this.topPos;
         if (this.menu.trunkRows > 0 && lx >= this.menu.trunkX && lx < this.menu.trunkX + this.menu.trunkColumns * AircraftPanelMenu.SLOT_SIZE + 4
@@ -183,7 +183,7 @@ public final class AircraftPanelScreen extends McContainerScreen<AircraftPanelMe
             this.listScroll = Math.max(0, Math.min(max, this.listScroll - (int) Math.signum(scrollY)));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.onMouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

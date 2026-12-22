@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -48,19 +47,20 @@ abstract class GuiMixin {
         if (!ClientEventHooks.hidesVanillaHud()) {
             original.call(graphics, delta);
         }
-        mcheli$asLayer(graphics, delta, HudLayers::renderHud);
+        HudLayers.renderHud(graphics, mcheli$asLayer(graphics, delta));
     }
 
     @WrapMethod(method = "renderChat")
     private void mcheli$chatThenHudTop(GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
         original.call(graphics, delta);
-        mcheli$asLayer(graphics, delta, HudLayers::renderTop);
+        HudLayers.renderTop(graphics, mcheli$asLayer(graphics, delta));
     }
 
+    /** Steps forward as {@code LayeredDraw} does before a layer; returns the partial tick a layer is given. */
     @Unique
-    private static void mcheli$asLayer(GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    private static float mcheli$asLayer(GuiGraphics graphics, DeltaTracker delta) {
         graphics.pose().translate(0.0F, 0.0F, LAYER_DEPTH);
-        layer.render(graphics, delta);
+        return delta.getGameTimeDeltaPartialTick(true);
     }
 
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)

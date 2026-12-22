@@ -1,6 +1,7 @@
 package com.ivomens.mcheli.multiplay.client;
 
-import com.ivomens.mcheli.util.Ids;
+import com.ivomens.mcheli.compat.Scores;
+import com.ivomens.mcheli.compat.client.GuiSprites;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -8,11 +9,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 
 import java.util.ArrayList;
@@ -26,10 +24,7 @@ import java.util.List;
  */
 public final class TeamList {
 
-    private static final ResourceLocation[] PING = {
-            Ids.vanilla("icon/ping_5"), Ids.vanilla("icon/ping_4"), Ids.vanilla("icon/ping_3"),
-            Ids.vanilla("icon/ping_2"), Ids.vanilla("icon/ping_1"), Ids.vanilla("icon/ping_unknown")};
-    private static final int PING_UNKNOWN = 5;
+    private static final int PING_UNKNOWN = GuiSprites.PING_ICONS - 1;
     private static final int[] PING_LIMITS = {150, 300, 600, 1000};
     private static final int ROW_HEIGHT = 9;
     private static final int MAX_COLUMN_WIDTH = 150;
@@ -75,7 +70,7 @@ public final class TeamList {
     private static void drawColumn(GuiGraphics g, Minecraft mc, Font font, List<PlayerInfo> players, PlayerTeam team,
                                    int column, int columnCount) {
         Scoreboard scoreboard = mc.level.getScoreboard();
-        Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
+        Objective objective = Scores.listObjective(scoreboard);
         int rows = Math.max((players.size() / 5 + 1) * 5, 10);
         int width = columnWidth(mc);
         int left = columnLeft(mc, columnCount, column);
@@ -108,14 +103,14 @@ public final class TeamList {
             if (objective != null) {
                 drawScore(g, font, scoreboard, objective, player, left + font.width(player) + 5, pingX - 5, y);
             }
-            g.blitSprite(PING[pingIcon(info.getLatency())], pingX, y, 10, 8);
+            GuiSprites.ping(g, pingIcon(info.getLatency()), pingX, y);
         }
     }
 
     private static void drawScore(GuiGraphics g, Font font, Scoreboard scoreboard, Objective objective, String player,
                                   int nameEnd, int scoreEnd, int y) {
         if (scoreEnd - nameEnd > 5) {
-            int points = scoreboard.getOrCreatePlayerScore(ScoreHolder.forNameOnly(player), objective).get();
+            int points = Scores.playerScore(scoreboard, player, objective);
             String score = ChatFormatting.YELLOW + "" + points;
             g.drawString(font, score, scoreEnd - font.width(score), y, 0xFFFFFF);
         }

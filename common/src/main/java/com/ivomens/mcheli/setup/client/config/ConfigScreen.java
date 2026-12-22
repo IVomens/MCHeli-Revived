@@ -292,12 +292,12 @@ public final class ConfigScreen extends McScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.page == Page.KEYS && !this.keys.isWaiting() && scrollY != 0) {
             this.keys.scroll(scrollY);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.onMouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

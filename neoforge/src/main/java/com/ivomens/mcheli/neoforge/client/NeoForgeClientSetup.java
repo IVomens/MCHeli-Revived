@@ -92,8 +92,10 @@ public final class NeoForgeClientSetup {
     }
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, HudLayers.HUD, HudLayers::renderHud);
-        event.registerAbove(VanillaGuiLayers.CHAT, HudLayers.HUD_TOP, HudLayers::renderTop);
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, HudLayers.HUD,
+                (graphics, delta) -> HudLayers.renderHud(graphics, delta.getGameTimeDeltaPartialTick(true)));
+        event.registerAbove(VanillaGuiLayers.CHAT, HudLayers.HUD_TOP,
+                (graphics, delta) -> HudLayers.renderTop(graphics, delta.getGameTimeDeltaPartialTick(true)));
     }
 
     private static void onRegisterItemRenderers(RegisterClientExtensionsEvent event) {
