@@ -2,10 +2,10 @@ package com.ivomens.mcheli.inspector;
 
 import com.ivomens.mcheli.golden.MinecraftBootstrap;
 import com.ivomens.mcheli.inspector.net.InspectorReplyMessage;
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -122,7 +122,7 @@ class InspectorSnapshotCodecTest {
     }
 
     private static InspectorSnapshot roundTrip(InspectorSnapshot snapshot) {
-        ByteBuf buffer = Unpooled.buffer();
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         InspectorSnapshot.CODEC.encode(buffer, snapshot);
         InspectorSnapshot copy = InspectorSnapshot.CODEC.decode(buffer);
         assertEquals(0, buffer.readableBytes(), "bytes left over");
@@ -130,7 +130,7 @@ class InspectorSnapshotCodecTest {
     }
 
     private static int encodedSize(InspectorSnapshot snapshot) {
-        ByteBuf buffer = Unpooled.buffer();
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         InspectorSnapshot.CODEC.encode(buffer, snapshot);
         return buffer.readableBytes();
     }

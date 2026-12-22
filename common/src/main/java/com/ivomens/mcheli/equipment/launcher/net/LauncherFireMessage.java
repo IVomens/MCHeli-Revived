@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.equipment.launcher.net;
 
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -14,10 +11,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public record LauncherFireMessage(int targetId, int mode, Vec3 pos) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, LauncherFireMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, LauncherFireMessage::targetId,
-            ByteBufCodecs.VAR_INT, LauncherFireMessage::mode,
-            Codecs.VEC3, LauncherFireMessage::pos,
+    private static final WireCodec<LauncherFireMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, LauncherFireMessage::targetId,
+            WireCodec.VAR_INT, LauncherFireMessage::mode,
+            WireCodec.VEC3, LauncherFireMessage::pos,
             LauncherFireMessage::new);
 
     public static final MessageType<LauncherFireMessage> TYPE = MessageType.serverbound("lweapon/fire", CODEC);

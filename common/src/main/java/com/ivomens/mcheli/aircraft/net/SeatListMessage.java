@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.aircraft.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -14,9 +11,9 @@ public record SeatListMessage(int aircraftId, List<Integer> seatIds) implements 
 
     public static final int MAX_SEATS = 256;
 
-    private static final StreamCodec<ByteBuf, SeatListMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, SeatListMessage::aircraftId,
-            Codecs.list(ByteBufCodecs.VAR_INT, MAX_SEATS), SeatListMessage::seatIds,
+    private static final WireCodec<SeatListMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, SeatListMessage::aircraftId,
+            WireCodec.list(WireCodec.VAR_INT, MAX_SEATS), SeatListMessage::seatIds,
             SeatListMessage::new);
 
     public static final MessageType<SeatListMessage> TYPE = MessageType.clientbound("aircraft/seat_list", CODEC);

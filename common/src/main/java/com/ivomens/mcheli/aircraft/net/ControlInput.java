@@ -1,7 +1,6 @@
 package com.ivomens.mcheli.aircraft.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * One tick of crew input for an aircraft or vehicle, as the client sends it with every control
@@ -17,7 +16,7 @@ import net.minecraft.network.codec.StreamCodec;
 public record ControlInput(ControlChanges changes, ControlSwitches switches, WeaponSelection selection,
                            WeaponUse weaponUse, DetachedAim aim, ViewChanges view) {
 
-    public static final StreamCodec<ByteBuf, ControlInput> CODEC = StreamCodec.composite(
+    public static final WireCodec<ControlInput> CODEC = WireCodec.composite(
             ControlChanges.CODEC, ControlInput::changes,
             ControlSwitches.CODEC, ControlInput::switches,
             WeaponSelection.CODEC, ControlInput::selection,

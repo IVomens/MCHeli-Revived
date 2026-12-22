@@ -3,9 +3,7 @@ package com.ivomens.mcheli.wingman.net;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
 import com.ivomens.mcheli.core.wingman.mission.MissionType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,8 +16,8 @@ public record DispatchOrderMessage(UUID wingmanId, String departureRouteId, List
                                    List<String> weapons, StrikePlan strike, FlightPlan flight)
         implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, DispatchOrderMessage> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, DispatchOrderMessage::wingmanId,
+    private static final WireCodec<DispatchOrderMessage> CODEC = WireCodec.composite(
+            WireCodec.UUID, DispatchOrderMessage::wingmanId,
             WingmanCodecs.ID, DispatchOrderMessage::departureRouteId,
             WingmanCodecs.MISSION_TYPES, DispatchOrderMessage::missionTypes,
             WingmanCodecs.WEAPONS, DispatchOrderMessage::weapons,

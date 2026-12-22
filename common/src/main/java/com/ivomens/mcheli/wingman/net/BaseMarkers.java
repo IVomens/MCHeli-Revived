@@ -1,7 +1,6 @@
 package com.ivomens.mcheli.wingman.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -9,7 +8,7 @@ import java.util.List;
 public record BaseMarkers(List<MarkerView> parking, List<MarkerView> waypoints, List<MarkerView> runwayA,
                           List<MarkerView> runwayB, List<MarkerView> helipads, List<MarkerView> helipadB) {
 
-    public static final StreamCodec<ByteBuf, BaseMarkers> CODEC = StreamCodec.composite(
+    public static final WireCodec<BaseMarkers> CODEC = WireCodec.composite(
             WingmanCodecs.listOf(MarkerView.CODEC), BaseMarkers::parking,
             WingmanCodecs.listOf(MarkerView.CODEC), BaseMarkers::waypoints,
             WingmanCodecs.listOf(MarkerView.CODEC), BaseMarkers::runwayA,

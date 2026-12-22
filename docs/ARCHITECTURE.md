@@ -932,7 +932,7 @@ public interface Net { void toServer(Message m); void toPlayer(ServerPlayer p, M
 ```
 - **One set per feature.** Each feature has one `*Messages` class (`LiveryMessages`, `WingmanMessages`, `CombatMessages`, ...) declaring its types. `McheliMod` registers the list of sets.
 - **Client handlers** are registered only from client init. Common code never references them, so `ClientPacketHandler` disappears.
-- **Codecs** use vanilla `StreamCodec.composite` with nested sub-records once a message grows past 6 fields, plus `net/Codecs`: `boundedUtf(n)`, `finiteFloat()`, `list(codec, max)`, `enumOf(E)`, `uuid()`. Bounds live in the codec, not in handlers.
+- **Codecs** are `networking.codec.WireCodec`s: `WireCodec.composite` with nested sub-records once a message grows past 6 fields, plus `utf(n)`, `bytes(n)`, `list(codec, max)`, `optional(codec)`, `enumOf(E)`, `UUID`, `VEC3` (docs/PORT_1_20_1.md, "WireCodec"). Bounds live in the codec, not in handlers.
 - **Mega-packets split into sealed records:**
   - `PacketBaseAction` becomes `SaveTaxiRoute`, `DeleteTaxiRoute` and `DispatchOrder`, with `List<String>` instead of CSV.
   - `PacketHandleCommand` becomes two messages, one per direction.

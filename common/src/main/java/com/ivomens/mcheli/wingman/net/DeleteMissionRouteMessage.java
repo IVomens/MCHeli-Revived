@@ -2,13 +2,12 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** Deletes a saved mission route; only its creator or an operator may. */
 public record DeleteMissionRouteMessage(String name) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, DeleteMissionRouteMessage> CODEC = StreamCodec.composite(
+    private static final WireCodec<DeleteMissionRouteMessage> CODEC = WireCodec.composite(
             WingmanCodecs.NAME, DeleteMissionRouteMessage::name,
             DeleteMissionRouteMessage::new);
 

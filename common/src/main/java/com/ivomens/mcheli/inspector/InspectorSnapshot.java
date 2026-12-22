@@ -1,9 +1,6 @@
 package com.ivomens.mcheli.inspector;
 
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,12 +26,12 @@ public record InspectorSnapshot(int entityId, String typeId, long gameTime, bool
     public static final int MAX_TYPE_ID = 128;
     public static final int MAX_SECTIONS = 160;
 
-    public static final StreamCodec<ByteBuf, InspectorSnapshot> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, InspectorSnapshot::entityId,
-            Codecs.utf(MAX_TYPE_ID), InspectorSnapshot::typeId,
-            ByteBufCodecs.VAR_LONG, InspectorSnapshot::gameTime,
-            ByteBufCodecs.BOOL, InspectorSnapshot::truncated,
-            Codecs.list(InspectorSection.CODEC, MAX_SECTIONS), InspectorSnapshot::sections,
+    public static final WireCodec<InspectorSnapshot> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, InspectorSnapshot::entityId,
+            WireCodec.utf(MAX_TYPE_ID), InspectorSnapshot::typeId,
+            WireCodec.VAR_LONG, InspectorSnapshot::gameTime,
+            WireCodec.BOOL, InspectorSnapshot::truncated,
+            WireCodec.list(InspectorSection.CODEC, MAX_SECTIONS), InspectorSnapshot::sections,
             InspectorSnapshot::new);
 
     public InspectorSnapshot {

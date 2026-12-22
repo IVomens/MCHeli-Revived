@@ -2,13 +2,12 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** Deletes a taxi route; only its owner or an operator may. */
 public record DeleteTaxiRouteMessage(String routeId) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, DeleteTaxiRouteMessage> CODEC = StreamCodec.composite(
+    private static final WireCodec<DeleteTaxiRouteMessage> CODEC = WireCodec.composite(
             WingmanCodecs.ID, DeleteTaxiRouteMessage::routeId,
             DeleteTaxiRouteMessage::new);
 

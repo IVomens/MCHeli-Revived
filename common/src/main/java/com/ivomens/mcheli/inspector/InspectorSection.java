@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.inspector;
 
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,11 +16,11 @@ public record InspectorSection(InspectorTab tab, String title, String detail, Li
     public static final int MAX_DETAIL = 96;
     public static final int MAX_ENTRIES = 128;
 
-    public static final StreamCodec<ByteBuf, InspectorSection> CODEC = StreamCodec.composite(
-            Codecs.enumOf(InspectorTab.class), InspectorSection::tab,
-            Codecs.utf(MAX_TITLE), InspectorSection::title,
-            Codecs.utf(MAX_DETAIL), InspectorSection::detail,
-            Codecs.list(InspectorEntry.CODEC, MAX_ENTRIES), InspectorSection::entries,
+    public static final WireCodec<InspectorSection> CODEC = WireCodec.composite(
+            WireCodec.enumOf(InspectorTab.class), InspectorSection::tab,
+            WireCodec.utf(MAX_TITLE), InspectorSection::title,
+            WireCodec.utf(MAX_DETAIL), InspectorSection::detail,
+            WireCodec.list(InspectorEntry.CODEC, MAX_ENTRIES), InspectorSection::entries,
             InspectorSection::new);
 
     public InspectorSection {

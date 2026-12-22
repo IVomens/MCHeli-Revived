@@ -2,17 +2,15 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.UUID;
 
 /** Sends a wingman along a saved mission route. */
 public record AssignMissionMessage(UUID wingmanId, String routeName) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, AssignMissionMessage> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, AssignMissionMessage::wingmanId,
+    private static final WireCodec<AssignMissionMessage> CODEC = WireCodec.composite(
+            WireCodec.UUID, AssignMissionMessage::wingmanId,
             WingmanCodecs.NAME, AssignMissionMessage::routeName,
             AssignMissionMessage::new);
 

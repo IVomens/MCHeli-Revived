@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.multiplay.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.Arrays;
 import java.util.List;
@@ -16,9 +13,9 @@ public record SpotEnemyMessage(int markTime, List<Integer> entityIds) implements
     private static final int MAX_MARK_TIME = 30000;
     private static final int MAX_ENTITIES = 300;
 
-    private static final StreamCodec<ByteBuf, SpotEnemyMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, SpotEnemyMessage::markTime,
-            Codecs.list(ByteBufCodecs.VAR_INT, MAX_ENTITIES), SpotEnemyMessage::entityIds,
+    private static final WireCodec<SpotEnemyMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, SpotEnemyMessage::markTime,
+            WireCodec.list(WireCodec.VAR_INT, MAX_ENTITIES), SpotEnemyMessage::entityIds,
             SpotEnemyMessage::new);
 
     public static final MessageType<SpotEnemyMessage> TYPE = MessageType.clientbound("multiplay/spot_enemy", CODEC);

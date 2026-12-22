@@ -3,11 +3,8 @@ package com.ivomens.mcheli.livery.net;
 import com.ivomens.mcheli.livery.Livery;
 import com.ivomens.mcheli.livery.LiveryManager;
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * A piece of a livery image starting at {@code offset} of {@code total} bytes. A total of 0 means the
@@ -16,11 +13,11 @@ import net.minecraft.network.codec.StreamCodec;
 public record LiveryImageChunkMessage(String liveryId, int offset, int total, byte[] data)
         implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, LiveryImageChunkMessage> CODEC = StreamCodec.composite(
-            Codecs.utf(Livery.ID_LENGTH), LiveryImageChunkMessage::liveryId,
-            ByteBufCodecs.VAR_INT, LiveryImageChunkMessage::offset,
-            ByteBufCodecs.VAR_INT, LiveryImageChunkMessage::total,
-            Codecs.bytes(LiveryManager.MAX_CHUNK), LiveryImageChunkMessage::data,
+    private static final WireCodec<LiveryImageChunkMessage> CODEC = WireCodec.composite(
+            WireCodec.utf(Livery.ID_LENGTH), LiveryImageChunkMessage::liveryId,
+            WireCodec.VAR_INT, LiveryImageChunkMessage::offset,
+            WireCodec.VAR_INT, LiveryImageChunkMessage::total,
+            WireCodec.bytes(LiveryManager.MAX_CHUNK), LiveryImageChunkMessage::data,
             LiveryImageChunkMessage::new);
 
     public static final MessageType<LiveryImageChunkMessage> TYPE =

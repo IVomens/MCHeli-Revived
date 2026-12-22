@@ -1,10 +1,7 @@
 package com.ivomens.mcheli.aircraft.net;
 
 import com.ivomens.mcheli.combat.weapon.FireRequest;
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -13,11 +10,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public record WeaponUse(FireRequest request, Vec3 pos, float userYaw, float userPitch) {
 
-    public static final StreamCodec<ByteBuf, WeaponUse> CODEC = StreamCodec.composite(
+    public static final WireCodec<WeaponUse> CODEC = WireCodec.composite(
             FireRequest.CODEC, WeaponUse::request,
-            Codecs.VEC3, WeaponUse::pos,
-            ByteBufCodecs.FLOAT, WeaponUse::userYaw,
-            ByteBufCodecs.FLOAT, WeaponUse::userPitch,
+            WireCodec.VEC3, WeaponUse::pos,
+            WireCodec.FLOAT, WeaponUse::userYaw,
+            WireCodec.FLOAT, WeaponUse::userPitch,
             WeaponUse::new);
 
     /** Furthest a client-reported weapon origin may be from the aircraft (latency at full speed included). */

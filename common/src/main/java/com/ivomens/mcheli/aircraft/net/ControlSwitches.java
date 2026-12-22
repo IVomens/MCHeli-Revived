@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.aircraft.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** The on/off inputs of a control tick. They travel as one bit mask, in the order of the components. */
 public record ControlSwitches(boolean ejectSeat, boolean useWeapon, boolean switchSearchLight, boolean useBrake,
@@ -10,8 +8,9 @@ public record ControlSwitches(boolean ejectSeat, boolean useWeapon, boolean swit
                               boolean moveRight, boolean openGui, boolean reload, boolean useChaff, boolean useAPS,
                               boolean useECMJammer) {
 
-    public static final StreamCodec<ByteBuf, ControlSwitches> CODEC =
-            ByteBufCodecs.SHORT.map(mask -> fromMask(mask & 0xFFFF), switches -> (short) switches.mask());
+    /** The mask as an unsigned short, written by hand so the per-tick control messages box no {@code Short}. */
+    public static final WireCodec<ControlSwitches> CODEC = WireCodec.of(
+            (buf, switches) -> buf.writeShort(switches.mask()), buf -> fromMask(buf.readUnsignedShort()));
 
     public int mask() {
         boolean[] bits = {ejectSeat, useWeapon, switchSearchLight, useBrake, switchGunnerStatus, throttleUp,

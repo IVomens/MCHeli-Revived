@@ -3,9 +3,7 @@ package com.ivomens.mcheli.aircraft.net;
 import com.ivomens.mcheli.core.sim.attitude.AttitudeReport;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * The attitude the pilot's client computed. The server queues it and applies it at the start of the
@@ -14,15 +12,15 @@ import net.minecraft.network.codec.StreamCodec;
 public record AttitudeReportMessage(AttitudeReport report) implements ServerboundMessage {
 
     /** The report itself stays free of Minecraft types, so its codec lives here. */
-    private static final StreamCodec<ByteBuf, AttitudeReport> REPORT_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, AttitudeReport::vehicleId,
-            ByteBufCodecs.VAR_INT, AttitudeReport::sequence,
-            ByteBufCodecs.FLOAT, AttitudeReport::yaw,
-            ByteBufCodecs.FLOAT, AttitudeReport::pitch,
-            ByteBufCodecs.FLOAT, AttitudeReport::roll,
+    private static final WireCodec<AttitudeReport> REPORT_CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, AttitudeReport::vehicleId,
+            WireCodec.VAR_INT, AttitudeReport::sequence,
+            WireCodec.FLOAT, AttitudeReport::yaw,
+            WireCodec.FLOAT, AttitudeReport::pitch,
+            WireCodec.FLOAT, AttitudeReport::roll,
             AttitudeReport::new);
 
-    private static final StreamCodec<ByteBuf, AttitudeReportMessage> CODEC =
+    private static final WireCodec<AttitudeReportMessage> CODEC =
             REPORT_CODEC.map(AttitudeReportMessage::new, AttitudeReportMessage::report);
 
     public static final MessageType<AttitudeReportMessage> TYPE =

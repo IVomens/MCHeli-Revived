@@ -7,15 +7,14 @@ import com.ivomens.mcheli.combat.explosion.net.ExplosionEffect;
 import com.ivomens.mcheli.combat.explosion.net.ExplosionEffectsMessage;
 import com.ivomens.mcheli.fx.Effects;
 import com.ivomens.mcheli.fx.ParticleParams;
-import com.ivomens.mcheli.networking.Codecs;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.util.ModLogger;
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.VarInt;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -72,7 +71,7 @@ public final class ExplosionEffectGameTests {
         List<ExplosionEffect> withoutBlocks = new ArrayList<>();
         List<Blast> before = new ArrayList<>();
         for (Blast blast : blasts) {
-            ByteBuf old = Unpooled.buffer();
+            FriendlyByteBuf old = new FriendlyByteBuf(Unpooled.buffer());
             writeOld(old, blast);
             oldBytes += old.readableBytes();
             before.add(readOld(old));
@@ -184,12 +183,12 @@ public final class ExplosionEffectGameTests {
 
     // protocol 12: one message per explosion, the position as three doubles
 
-    private static void writeOld(ByteBuf buf, Blast blast) {
-        Codecs.VEC3.encode(buf, blast.at());
+    private static void writeOld(FriendlyByteBuf buf, Blast blast) {
+        WireCodec.VEC3.encode(buf, blast.at());
         buf.writeFloat(blast.size());
-        VarInt.write(buf, -1);
+        buf.writeVarInt(-1);
         buf.writeBoolean(blast.inWater());
-        VarInt.write(buf, blast.blocks().size());
+        buf.writeVarInt(blast.blocks().size());
         BlockPos center = BlockPos.containing(blast.at());
         for (BlockPos block : blast.blocks()) {
             writeSigned(buf, block.getX() - center.getX());
@@ -198,12 +197,12 @@ public final class ExplosionEffectGameTests {
         }
     }
 
-    private static Blast readOld(ByteBuf buf) {
-        Vec3 pos = Codecs.VEC3.decode(buf);
+    private static Blast readOld(FriendlyByteBuf buf) {
+        Vec3 pos = WireCodec.VEC3.decode(buf);
         float size = buf.readFloat();
-        VarInt.read(buf);
+        buf.readVarInt();
         boolean inWater = buf.readBoolean();
-        int count = VarInt.read(buf);
+        int count = buf.readVarInt();
         BlockPos center = BlockPos.containing(pos);
         List<BlockPos> blocks = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -212,12 +211,12 @@ public final class ExplosionEffectGameTests {
         return new Blast(pos, size, inWater, blocks);
     }
 
-    private static void writeSigned(ByteBuf buf, int value) {
-        VarInt.write(buf, value << 1 ^ value >> 31);
+    private static void writeSigned(FriendlyByteBuf buf, int value) {
+        buf.writeVarInt(value << 1 ^ value >> 31);
     }
 
-    private static int readSigned(ByteBuf buf) {
-        int value = VarInt.read(buf);
+    private static int readSigned(FriendlyByteBuf buf) {
+        int value = buf.readVarInt();
         return value >>> 1 ^ -(value & 1);
     }
 

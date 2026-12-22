@@ -2,9 +2,7 @@ package com.ivomens.mcheli.equipment.rangefinder.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * The range finder was used. A zero filter marks the looked-at point; any other filter spots the
@@ -12,8 +10,8 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record SpotRequestMessage(int targetFilter) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, SpotRequestMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, SpotRequestMessage::targetFilter,
+    private static final WireCodec<SpotRequestMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, SpotRequestMessage::targetFilter,
             SpotRequestMessage::new);
 
     public static final MessageType<SpotRequestMessage> TYPE = MessageType.serverbound("multiplay/spot_request", CODEC);
