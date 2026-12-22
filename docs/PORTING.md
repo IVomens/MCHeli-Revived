@@ -28,7 +28,7 @@ Target: **Minecraft 1.21.1, NeoForge 21.1.x, Java 21, Mojang mappings + Parchmen
 | Legacy GL matrix/texture/colour calls in renderers | `client.render.LegacyGL` (see §6) |
 | Packets | `networking.packet.PacketBase` + `ClientToServerPacket` / `ServerToClientPacket`, registered in `networking.Packets` (§5) |
 | Entity types | `AircraftEntityTypes.HELI.get()` etc., declared by the feature that owns them |
-| Old stack NBT (`stack.getTagCompound()`) | `util.StackData.getTag/setTag/update/hasTag` |
+| Old stack NBT (`stack.getTagCompound()`) | `compat.StackData.getTag/setTag/update/hasTag` |
 
 ## 3. Type mapping (1.12 MCP → 1.21.1 Mojang)
 

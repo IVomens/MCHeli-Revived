@@ -1,18 +1,17 @@
 package com.ivomens.mcheli.wingman.block;
 
+import com.ivomens.mcheli.compat.VersionedBlockEntity;
 import com.ivomens.mcheli.core.wingman.airfield.MarkerType;
 import com.ivomens.mcheli.wingman.McHeliWingman;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Marker settings, synced to the client so the configuration screen can show them. */
-public class WingmanMarkerTileEntity extends BlockEntity {
+public class WingmanMarkerTileEntity extends VersionedBlockEntity {
 
     private MarkerType markerType = MarkerType.PARKING;
     /** User-chosen id the routes and missions refer to. */
@@ -68,8 +67,7 @@ public class WingmanMarkerTileEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void writeData(CompoundTag tag) {
         tag.putString("markerType", markerType.name());
         tag.putString("markerId", markerId);
         tag.putString("baseId", baseId);
@@ -77,8 +75,7 @@ public class WingmanMarkerTileEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void readData(CompoundTag tag) {
         try {
             markerType = MarkerType.valueOf(tag.getString("markerType"));
         } catch (IllegalArgumentException e) {
@@ -95,8 +92,8 @@ public class WingmanMarkerTileEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+    protected boolean syncsData() {
+        return true;
     }
 
     /** The marker type is also a block-state property (selects the model); keep it in step. */

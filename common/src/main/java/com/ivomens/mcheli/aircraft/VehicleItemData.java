@@ -1,7 +1,7 @@
 package com.ivomens.mcheli.aircraft;
 
+import com.ivomens.mcheli.compat.StackData;
 import com.ivomens.mcheli.config.McheliConfig;
-import com.ivomens.mcheli.util.StackData;
 import com.ivomens.mcheli.vehicle.component.VehicleNbtCodec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
