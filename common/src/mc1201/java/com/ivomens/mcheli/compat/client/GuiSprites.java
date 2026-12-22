@@ -1,6 +1,5 @@
 package com.ivomens.mcheli.compat.client;
 
-import com.ivomens.mcheli.util.Ids;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -14,7 +13,7 @@ public final class GuiSprites {
     /** The ping icons, 10 by 8: 0 to 4 are five bars down to one, 5 is "unknown". */
     public static final int PING_ICONS = 6;
 
-    private static final ResourceLocation ICONS = Ids.vanilla("textures/gui/icons.png");
+    private static final ResourceLocation ICONS = new ResourceLocation("textures/gui/icons.png");
     /** Where the ping icons start in {@link #ICONS}, one below the other; as 1.20.1's player list draws them. */
     private static final int PING_V = 176;
 

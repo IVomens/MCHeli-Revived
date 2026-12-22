@@ -1,6 +1,5 @@
 package com.ivomens.mcheli.compat.client;
 
-import com.ivomens.mcheli.util.Ids;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -15,8 +14,10 @@ public final class GuiSprites {
     public static final int PING_ICONS = 6;
 
     private static final ResourceLocation[] PING = {
-            Ids.vanilla("icon/ping_5"), Ids.vanilla("icon/ping_4"), Ids.vanilla("icon/ping_3"),
-            Ids.vanilla("icon/ping_2"), Ids.vanilla("icon/ping_1"), Ids.vanilla("icon/ping_unknown")};
+            ResourceLocation.withDefaultNamespace("icon/ping_5"), ResourceLocation.withDefaultNamespace("icon/ping_4"),
+            ResourceLocation.withDefaultNamespace("icon/ping_3"), ResourceLocation.withDefaultNamespace("icon/ping_2"),
+            ResourceLocation.withDefaultNamespace("icon/ping_1"),
+            ResourceLocation.withDefaultNamespace("icon/ping_unknown")};
 
     private GuiSprites() {
     }
