@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.networking;
 
+import com.ivomens.mcheli.networking.codec.WireStreamCodecs;
 import com.ivomens.mcheli.platform.NetworkHelper.PayloadSpec;
 import net.minecraft.resources.ResourceLocation;
 
@@ -99,16 +100,17 @@ public final class MessageRegistry {
         PayloadSpec<M> payload() {
             if (type.direction() == MessageType.Direction.SERVERBOUND) {
                 var handler = (ServerMessageHandler<ServerboundMessage>) serverHandler;
-                return new PayloadSpec<>(type.payloadType(), type.codec(),
+                return new PayloadSpec<>(type.payloadType(), WireStreamCodecs.toPayloadCodec(type.codec()),
                         (message, sender) -> handler.handle((ServerboundMessage) message, sender), null);
             }
             // Looked up on arrival: the dedicated server never sets client handlers and never receives these.
-            return new PayloadSpec<>(type.payloadType(), type.codec(), null, message -> {
-                var handler = (ClientMessageHandler<ClientboundMessage>) clientHandler;
-                if (handler != null) {
-                    handler.handle((ClientboundMessage) message);
-                }
-            });
+            return new PayloadSpec<>(type.payloadType(), WireStreamCodecs.toPayloadCodec(type.codec()), null,
+                    message -> {
+                        var handler = (ClientMessageHandler<ClientboundMessage>) clientHandler;
+                        if (handler != null) {
+                            handler.handle((ClientboundMessage) message);
+                        }
+                    });
         }
     }
 }

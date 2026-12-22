@@ -1,6 +1,7 @@
 package com.ivomens.mcheli.gametest.bench;
 
 import com.ivomens.mcheli.networking.Message;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.util.ReferenceCountUtil;
@@ -224,8 +225,7 @@ final class PacketMeter {
     private int encodeMessage(Message message) {
         this.scratch.clear();
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(this.scratch, this.level.registryAccess());
-        ((StreamCodec<RegistryFriendlyByteBuf, Message>) (StreamCodec<?, ?>) message.messageType().codec())
-                .encode(buf, message);
+        ((WireCodec<Message>) message.messageType().codec()).encode(buf, message);
         byte[] id = message.messageType().id().toString().getBytes(StandardCharsets.UTF_8);
         // custom payload packet id, then the payload id as a string, then the payload
         int body = 1 + VarInt.getByteSize(id.length) + id.length + this.scratch.writerIndex();

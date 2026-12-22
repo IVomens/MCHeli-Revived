@@ -2,9 +2,7 @@ package com.ivomens.mcheli.combat.explosion.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * What a client needs of the explosions it is shown: whether its particle style draws them from the
@@ -14,8 +12,8 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record ExplosionDetailMessage(boolean blocks) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, ExplosionDetailMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, ExplosionDetailMessage::blocks,
+    private static final WireCodec<ExplosionDetailMessage> CODEC = WireCodec.composite(
+            WireCodec.BOOL, ExplosionDetailMessage::blocks,
             ExplosionDetailMessage::new);
 
     public static final MessageType<ExplosionDetailMessage> TYPE =

@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -15,11 +12,11 @@ import net.minecraft.world.phys.Vec3;
 public record LaserBeamMessage(Vec3 source, Vec3 target, LaserBeamStyle style, boolean hitSomething)
         implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, LaserBeamMessage> CODEC = StreamCodec.composite(
-            Codecs.VEC3, LaserBeamMessage::source,
-            Codecs.VEC3, LaserBeamMessage::target,
+    private static final WireCodec<LaserBeamMessage> CODEC = WireCodec.composite(
+            WireCodec.VEC3, LaserBeamMessage::source,
+            WireCodec.VEC3, LaserBeamMessage::target,
             LaserBeamStyle.CODEC, LaserBeamMessage::style,
-            ByteBufCodecs.BOOL, LaserBeamMessage::hitSomething,
+            WireCodec.BOOL, LaserBeamMessage::hitSomething,
             LaserBeamMessage::new);
 
     public static final MessageType<LaserBeamMessage> TYPE = MessageType.clientbound("combat/laser_beam", CODEC);

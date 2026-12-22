@@ -13,6 +13,10 @@ import java.util.List;
  * Field codecs for message records. Every string, list and array gets an explicit bound: the
  * encoder refuses to write more and the decoder refuses to read more, so a client cannot make the
  * server allocate more than the bound.
+ * <p>
+ * Being replaced by {@link com.ivomens.mcheli.networking.codec.WireCodec}, which has each of these under the
+ * same name: messages still declared with a {@code StreamCodec} use this class until they move (docs/PORT_1_20_1.md,
+ * WP1c–f). Add nothing here; delete it with the last user.
  */
 public final class Codecs {
 

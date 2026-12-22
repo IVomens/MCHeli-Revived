@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * How a laser beam looks: colour, width, lifetime in ticks, whether it pulses, and how far from the
@@ -10,11 +8,11 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record LaserBeamStyle(int argb, float width, int life, boolean pulsate, double renderStartDist) {
 
-    public static final StreamCodec<ByteBuf, LaserBeamStyle> CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, LaserBeamStyle::argb,
-            ByteBufCodecs.FLOAT, LaserBeamStyle::width,
-            ByteBufCodecs.VAR_INT, LaserBeamStyle::life,
-            ByteBufCodecs.BOOL, LaserBeamStyle::pulsate,
-            ByteBufCodecs.DOUBLE, LaserBeamStyle::renderStartDist,
+    public static final WireCodec<LaserBeamStyle> CODEC = WireCodec.composite(
+            WireCodec.INT, LaserBeamStyle::argb,
+            WireCodec.FLOAT, LaserBeamStyle::width,
+            WireCodec.VAR_INT, LaserBeamStyle::life,
+            WireCodec.BOOL, LaserBeamStyle::pulsate,
+            WireCodec.DOUBLE, LaserBeamStyle::renderStartDist,
             LaserBeamStyle::new);
 }

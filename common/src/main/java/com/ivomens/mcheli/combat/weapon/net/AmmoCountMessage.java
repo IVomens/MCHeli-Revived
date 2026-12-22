@@ -2,16 +2,14 @@ package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** The ammunition of one weapon of an aircraft. */
 public record AmmoCountMessage(int aircraftId, int weaponId, AmmoCount count) implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, AmmoCountMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, AmmoCountMessage::aircraftId,
-            ByteBufCodecs.VAR_INT, AmmoCountMessage::weaponId,
+    private static final WireCodec<AmmoCountMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, AmmoCountMessage::aircraftId,
+            WireCodec.VAR_INT, AmmoCountMessage::weaponId,
             AmmoCount.CODEC, AmmoCountMessage::count,
             AmmoCountMessage::new);
 

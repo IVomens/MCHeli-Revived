@@ -1,6 +1,7 @@
 package com.ivomens.mcheli.networking.codec;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
@@ -18,6 +19,27 @@ public final class WireStreamCodecs {
         return new Adapter<>(codec);
     }
 
+    /**
+     * What the payload registration gets for a message codec: the adapter of {@link #toStreamCodec}, or, for a
+     * message not converted yet, the {@code StreamCodec} it was declared with, unwrapped again.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> StreamCodec<RegistryFriendlyByteBuf, T> toPayloadCodec(WireCodec<T> codec) {
+        if (codec instanceof Unconverted<?> unconverted) {
+            return (StreamCodec<RegistryFriendlyByteBuf, T>) unconverted.codec();
+        }
+        return toStreamCodec(codec);
+    }
+
+    /**
+     * TEMPORARY, for the move off {@code StreamCodec} (WP1c–f): a message codec still declared as a
+     * {@code StreamCodec} seen as a {@link WireCodec}. It only works on the {@code RegistryFriendlyByteBuf} the
+     * 1.21.1 transport and the tests hand it. Delete it with the last {@code StreamCodec} message declaration.
+     */
+    public static <T> WireCodec<T> fromStreamCodec(StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+        return new Unconverted<>(codec.cast());
+    }
+
     private record Adapter<B extends FriendlyByteBuf, T>(WireCodec<T> codec) implements StreamCodec<B, T> {
 
         @Override
@@ -28,6 +50,19 @@ public final class WireStreamCodecs {
         @Override
         public void encode(B buf, T value) {
             this.codec.encode(buf, value);
+        }
+    }
+
+    private record Unconverted<T>(StreamCodec<RegistryFriendlyByteBuf, T> codec) implements WireCodec<T> {
+
+        @Override
+        public void encode(FriendlyByteBuf buf, T value) {
+            this.codec.encode((RegistryFriendlyByteBuf) buf, value);
+        }
+
+        @Override
+        public T decode(FriendlyByteBuf buf) {
+            return this.codec.decode((RegistryFriendlyByteBuf) buf);
         }
     }
 }

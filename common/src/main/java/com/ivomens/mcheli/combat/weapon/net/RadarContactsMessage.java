@@ -1,14 +1,11 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
-import net.minecraft.network.VarInt;
-import net.minecraft.network.VarLong;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +26,8 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
 
     public static final int MAX_CONTACTS = 65536;
 
-    private static final StreamCodec<ByteBuf, String> NAME = Codecs.utf(RadarContact.MAX_NAME_LENGTH);
-    private static final StreamCodec<ByteBuf, RadarContactsMessage> CODEC = StreamCodec.of(
+    private static final WireCodec<String> NAME = WireCodec.utf(RadarContact.MAX_NAME_LENGTH);
+    private static final WireCodec<RadarContactsMessage> CODEC = WireCodec.of(
             RadarContactsMessage::write, RadarContactsMessage::read);
 
     public static final MessageType<RadarContactsMessage> TYPE =
@@ -52,8 +49,8 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
         return TYPE;
     }
 
-    private static void write(ByteBuf buf, RadarContactsMessage message) {
-        VarLong.write(buf, message.snapshotSeq);
+    private static void write(FriendlyByteBuf buf, RadarContactsMessage message) {
+        buf.writeVarLong(message.snapshotSeq);
         writeSigned(buf, message.originX);
         writeSigned(buf, message.originY);
         writeSigned(buf, message.originZ);
@@ -64,13 +61,13 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
             last = contact.entityId();
             NAME.encode(buf, contact.level());
             NAME.encode(buf, contact.name());
-            VarInt.write(buf, contact.kind().id());
+            buf.writeVarInt(contact.kind().id());
         }
         writeCount(buf, message.fixes.size());
         last = 0;
         for (RadarContactFix fix : message.fixes) {
             // the id difference and whether the motion follows share one number
-            VarLong.write(buf, (zigzag(fix.entityId() - last) & 0xFFFFFFFFL) << 1 | (fix.moving() ? 1 : 0));
+            buf.writeVarLong((zigzag(fix.entityId() - last) & 0xFFFFFFFFL) << 1 | (fix.moving() ? 1 : 0));
             last = fix.entityId();
             writeSigned(buf, fix.x());
             writeSigned(buf, fix.y());
@@ -89,8 +86,8 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
         }
     }
 
-    private static RadarContactsMessage read(ByteBuf buf) {
-        long seq = VarLong.read(buf);
+    private static RadarContactsMessage read(FriendlyByteBuf buf) {
+        long seq = buf.readVarLong();
         int originX = readSigned(buf);
         int originY = readSigned(buf);
         int originZ = readSigned(buf);
@@ -105,7 +102,7 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
         List<RadarContactFix> fixes = new ArrayList<>(count);
         last = 0;
         for (int i = 0; i < count; i++) {
-            long head = VarLong.read(buf);
+            long head = buf.readVarLong();
             last += unzigzag((int) (head >>> 1));
             int x = readSigned(buf);
             int y = readSigned(buf);
@@ -124,8 +121,8 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
         return new RadarContactsMessage(seq, originX, originY, originZ, introduced, fixes, unchanged);
     }
 
-    private static RadarContactKind readKind(ByteBuf buf) {
-        int id = VarInt.read(buf);
+    private static RadarContactKind readKind(FriendlyByteBuf buf) {
+        int id = buf.readVarInt();
         RadarContactKind kind = RadarContactKind.byId(id);
         if (kind == null) {
             throw new DecoderException("Radar contact of unknown kind " + id);
@@ -133,27 +130,27 @@ public record RadarContactsMessage(long snapshotSeq, int originX, int originY, i
         return kind;
     }
 
-    private static void writeCount(ByteBuf buf, int count) {
+    private static void writeCount(FriendlyByteBuf buf, int count) {
         if (count > MAX_CONTACTS) {
             throw new EncoderException("Radar snapshot with " + count + " contacts, at most " + MAX_CONTACTS);
         }
-        VarInt.write(buf, count);
+        buf.writeVarInt(count);
     }
 
-    private static int readCount(ByteBuf buf) {
-        int count = VarInt.read(buf);
+    private static int readCount(FriendlyByteBuf buf) {
+        int count = buf.readVarInt();
         if (count < 0 || count > MAX_CONTACTS) {
             throw new DecoderException("Radar snapshot with " + count + " contacts, at most " + MAX_CONTACTS);
         }
         return count;
     }
 
-    private static void writeSigned(ByteBuf buf, int value) {
-        VarInt.write(buf, zigzag(value));
+    private static void writeSigned(FriendlyByteBuf buf, int value) {
+        buf.writeVarInt(zigzag(value));
     }
 
-    private static int readSigned(ByteBuf buf) {
-        return unzigzag(VarInt.read(buf));
+    private static int readSigned(FriendlyByteBuf buf) {
+        return unzigzag(buf.readVarInt());
     }
 
     private static int zigzag(int value) {

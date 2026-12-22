@@ -1,9 +1,6 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * One radar warning receiver threat: the emitter, what kind it is, what it is doing and, for a missile,
@@ -13,11 +10,11 @@ public record RwrThreat(int emitterId, RwrThreatKind kind, String sourceName, fl
 
     static final int MAX_NAME_LENGTH = 256;
 
-    public static final StreamCodec<ByteBuf, RwrThreat> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, RwrThreat::emitterId,
+    public static final WireCodec<RwrThreat> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, RwrThreat::emitterId,
             RwrThreatKind.CODEC, RwrThreat::kind,
-            Codecs.utf(MAX_NAME_LENGTH), RwrThreat::sourceName,
-            ByteBufCodecs.FLOAT, RwrThreat::angleDeg,
+            WireCodec.utf(MAX_NAME_LENGTH), RwrThreat::sourceName,
+            WireCodec.FLOAT, RwrThreat::angleDeg,
             RwrSignal.CODEC, RwrThreat::signal,
             RwrThreat::new);
 

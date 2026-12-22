@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -14,9 +11,9 @@ public record AllAmmoCountsMessage(int aircraftId, List<AmmoCount> counts) imple
 
     public static final int MAX_WEAPONS = 256;
 
-    private static final StreamCodec<ByteBuf, AllAmmoCountsMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, AllAmmoCountsMessage::aircraftId,
-            Codecs.list(AmmoCount.CODEC, MAX_WEAPONS), AllAmmoCountsMessage::counts,
+    private static final WireCodec<AllAmmoCountsMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, AllAmmoCountsMessage::aircraftId,
+            WireCodec.list(AmmoCount.CODEC, MAX_WEAPONS), AllAmmoCountsMessage::counts,
             AllAmmoCountsMessage::new);
 
     public static final MessageType<AllAmmoCountsMessage> TYPE =

@@ -5,9 +5,9 @@ import com.ivomens.mcheli.combat.weapon.net.RwrSignal;
 import com.ivomens.mcheli.combat.weapon.net.RwrThreat;
 import com.ivomens.mcheli.combat.weapon.net.RwrThreatKind;
 import com.ivomens.mcheli.vehicle.sensor.RWRThreatEvent;
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
+import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +21,7 @@ class RwrThreatCodecTest {
         for (ThreatSeeker seeker : ThreatSeeker.values()) {
             RwrThreat threat = new RwrThreat(42, new RwrThreatKind(RWRThreatEvent.EMITTER_MISSILE,
                     RWRThreatEvent.MODE_MSL_ACTIVE, seeker), "MSL", -35.5F, new RwrSignal(0.75F, 1.0F));
-            ByteBuf buf = Unpooled.buffer();
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             try {
                 RwrThreat.CODEC.encode(buf, threat);
                 assertEquals(threat, RwrThreat.CODEC.decode(buf));
@@ -34,7 +34,7 @@ class RwrThreatCodecTest {
 
     @Test
     void anUnknownSeekerIsRefused() {
-        ByteBuf buf = Unpooled.buffer();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             buf.writeByte(RWRThreatEvent.EMITTER_MISSILE);
             buf.writeByte(RWRThreatEvent.MODE_MSL_ACTIVE);

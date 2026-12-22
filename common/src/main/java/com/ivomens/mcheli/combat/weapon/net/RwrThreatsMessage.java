@@ -1,11 +1,8 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -15,10 +12,10 @@ public record RwrThreatsMessage(int receiverId, long snapshotSeq, List<RwrThreat
 
     public static final int MAX_THREATS = 64;
 
-    private static final StreamCodec<ByteBuf, RwrThreatsMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, RwrThreatsMessage::receiverId,
-            ByteBufCodecs.VAR_LONG, RwrThreatsMessage::snapshotSeq,
-            Codecs.list(RwrThreat.CODEC, MAX_THREATS), RwrThreatsMessage::threats,
+    private static final WireCodec<RwrThreatsMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, RwrThreatsMessage::receiverId,
+            WireCodec.VAR_LONG, RwrThreatsMessage::snapshotSeq,
+            WireCodec.list(RwrThreat.CODEC, MAX_THREATS), RwrThreatsMessage::threats,
             RwrThreatsMessage::new);
 
     public static final MessageType<RwrThreatsMessage> TYPE = MessageType.clientbound("combat/rwr_threats", CODEC);

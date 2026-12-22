@@ -2,13 +2,11 @@ package com.ivomens.mcheli.combat.explosion.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.VarInt;
-import net.minecraft.network.VarLong;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -35,7 +33,7 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
     private static final int SAME_SIZE = 2;
     private static final int HAS_BLOCKS = 4;
 
-    private static final StreamCodec<ByteBuf, ExplosionEffectsMessage> CODEC = StreamCodec.of(
+    private static final WireCodec<ExplosionEffectsMessage> CODEC = WireCodec.of(
             ExplosionEffectsMessage::write, ExplosionEffectsMessage::read);
 
     public static final MessageType<ExplosionEffectsMessage> TYPE =
@@ -50,7 +48,7 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         return TYPE;
     }
 
-    private static void write(ByteBuf buf, ExplosionEffectsMessage message) {
+    private static void write(FriendlyByteBuf buf, ExplosionEffectsMessage message) {
         List<ExplosionEffect> effects = message.effects;
         if (effects.size() > MAX_EFFECTS) {
             throw new EncoderException(effects.size() + " explosions in one message, at most " + MAX_EFFECTS);
@@ -66,7 +64,7 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         if (totalBlocks > MAX_TOTAL_BLOCKS) {
             throw new EncoderException(totalBlocks + " blocks in one message, at most " + MAX_TOTAL_BLOCKS);
         }
-        VarInt.write(buf, effects.size());
+        buf.writeVarInt(effects.size());
         long x = 0;
         long y = 0;
         long z = 0;
@@ -94,8 +92,8 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         }
     }
 
-    private static void writeBlocks(ByteBuf buf, ExplosionEffect effect) {
-        VarInt.write(buf, effect.affectedBlocks().size());
+    private static void writeBlocks(FriendlyByteBuf buf, ExplosionEffect effect) {
+        buf.writeVarInt(effect.affectedBlocks().size());
         BlockPos center = BlockPos.containing(effect.pos());
         for (BlockPos block : effect.affectedBlocks()) {
             writeSigned(buf, block.getX() - center.getX());
@@ -104,8 +102,8 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         }
     }
 
-    private static ExplosionEffectsMessage read(ByteBuf buf) {
-        int count = VarInt.read(buf);
+    private static ExplosionEffectsMessage read(FriendlyByteBuf buf) {
+        int count = buf.readVarInt();
         if (count < 0 || count > MAX_EFFECTS) {
             throw new DecoderException(count + " explosions in one message, at most " + MAX_EFFECTS);
         }
@@ -135,8 +133,8 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         return new ExplosionEffectsMessage(effects);
     }
 
-    private static List<BlockPos> readBlocks(ByteBuf buf, Vec3 pos, int blocksLeft) {
-        int count = VarInt.read(buf);
+    private static List<BlockPos> readBlocks(FriendlyByteBuf buf, Vec3 pos, int blocksLeft) {
+        int count = buf.readVarInt();
         if (count < 0 || count > Math.min(ExplosionEffect.MAX_POSITIONS, blocksLeft)) {
             throw new DecoderException("Explosion with " + count + " blocks, at most "
                     + Math.min(ExplosionEffect.MAX_POSITIONS, blocksLeft));
@@ -149,21 +147,21 @@ public record ExplosionEffectsMessage(List<ExplosionEffect> effects) implements 
         return blocks;
     }
 
-    private static void writeSigned(ByteBuf buf, long value) {
-        VarLong.write(buf, value << 1 ^ value >> 63);
+    private static void writeSigned(FriendlyByteBuf buf, long value) {
+        buf.writeVarLong(value << 1 ^ value >> 63);
     }
 
-    private static long readSigned(ByteBuf buf) {
-        long value = VarLong.read(buf);
+    private static long readSigned(FriendlyByteBuf buf) {
+        long value = buf.readVarLong();
         return value >>> 1 ^ -(value & 1);
     }
 
-    private static void writeSigned(ByteBuf buf, int value) {
-        VarInt.write(buf, value << 1 ^ value >> 31);
+    private static void writeSigned(FriendlyByteBuf buf, int value) {
+        buf.writeVarInt(value << 1 ^ value >> 31);
     }
 
-    private static int readSignedInt(ByteBuf buf) {
-        int value = VarInt.read(buf);
+    private static int readSignedInt(FriendlyByteBuf buf) {
+        int value = buf.readVarInt();
         return value >>> 1 ^ -(value & 1);
     }
 }

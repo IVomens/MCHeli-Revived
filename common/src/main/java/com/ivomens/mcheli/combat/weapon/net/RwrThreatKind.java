@@ -1,10 +1,7 @@
 package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.combat.guidance.ThreatSeeker;
-import com.ivomens.mcheli.networking.Codecs;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * What a radar warning receiver threat is: the kind of emitter and what it is doing (the
@@ -13,9 +10,9 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record RwrThreatKind(byte emitterKind, byte threatMode, ThreatSeeker seeker) {
 
-    public static final StreamCodec<ByteBuf, RwrThreatKind> CODEC = StreamCodec.composite(
-            ByteBufCodecs.BYTE, RwrThreatKind::emitterKind,
-            ByteBufCodecs.BYTE, RwrThreatKind::threatMode,
-            Codecs.enumOf(ThreatSeeker.class), RwrThreatKind::seeker,
+    public static final WireCodec<RwrThreatKind> CODEC = WireCodec.composite(
+            WireCodec.BYTE, RwrThreatKind::emitterKind,
+            WireCodec.BYTE, RwrThreatKind::threatMode,
+            WireCodec.enumOf(ThreatSeeker.class), RwrThreatKind::seeker,
             RwrThreatKind::new);
 }

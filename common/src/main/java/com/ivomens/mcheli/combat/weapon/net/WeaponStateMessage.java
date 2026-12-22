@@ -2,18 +2,16 @@ package com.ivomens.mcheli.combat.weapon.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /** The weapon a seat has selected, with its ammunition and cooldowns. */
 public record WeaponStateMessage(int aircraftId, int seatId, int weaponId, WeaponCounters counters)
         implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, WeaponStateMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, WeaponStateMessage::aircraftId,
-            ByteBufCodecs.VAR_INT, WeaponStateMessage::seatId,
-            ByteBufCodecs.VAR_INT, WeaponStateMessage::weaponId,
+    private static final WireCodec<WeaponStateMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, WeaponStateMessage::aircraftId,
+            WireCodec.VAR_INT, WeaponStateMessage::seatId,
+            WireCodec.VAR_INT, WeaponStateMessage::weaponId,
             WeaponCounters.CODEC, WeaponStateMessage::counters,
             WeaponStateMessage::new);
 
