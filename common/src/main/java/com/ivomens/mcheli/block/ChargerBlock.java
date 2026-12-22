@@ -1,5 +1,7 @@
 package com.ivomens.mcheli.block;
 
+import com.ivomens.mcheli.compat.BlockCodecs;
+import com.ivomens.mcheli.compat.VersionedEntityBlock;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,9 +25,9 @@ import org.jetbrains.annotations.Nullable;
  * Charger block. Buffers external energy (FE) and feeds nearby electric MCHeli aircraft.
  * See {@link ChargerBlockEntity}.
  */
-public class ChargerBlock extends BaseEntityBlock {
+public class ChargerBlock extends VersionedEntityBlock {
 
-    public static final MapCodec<ChargerBlock> CODEC = simpleCodec(ChargerBlock::new);
+    public static final MapCodec<ChargerBlock> CODEC = BlockCodecs.simple(ChargerBlock::new);
 
     public ChargerBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -42,7 +44,7 @@ public class ChargerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+    public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -58,8 +60,8 @@ public class ChargerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, Level level, @NotNull BlockPos pos,
-                                                        @NotNull Player player, @NotNull BlockHitResult hit) {
+    protected @NotNull InteractionResult useBlock(@NotNull BlockState state, Level level, @NotNull BlockPos pos,
+                                                  @NotNull Player player, @NotNull BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ChargerBlockEntity charger) {
             player.displayClientMessage(Component.literal(
                     String.format("Charger: %,d / %,d", charger.getEnergyInternal(), charger.getCapacityInternal())), true);

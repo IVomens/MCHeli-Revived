@@ -65,7 +65,7 @@ public class ThrowableItem extends McheliItem {
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
+    public int useDuration(@NotNull ItemStack stack) {
         return USE_DURATION;
     }
 

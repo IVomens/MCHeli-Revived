@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.util;
+package com.ivomens.mcheli.compat;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -8,9 +8,11 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.function.Consumer;
 
 /**
- * Bridge for the legacy "stack NBT" model. 1.21 items store data in components; MCHeli keeps its
- * per-stack state (aircraft health, fuel, weapon ammo, UAV pairing ...) in the CUSTOM_DATA component
- * so the old tag layout and addon expectations keep working.
+ * The mod's own data on an item stack (vehicle fuel and command, UAV pairing, towing, the wrench
+ * animation ...), as one NBT compound with the keys every MCHeli version used; this is the 1.21.1 half
+ * (docs/PORT_1_20_1.md §5.2). On 1.21.1 the compound is the stack's {@code minecraft:custom_data}
+ * component; on 1.20.1 it is the stack's NBT tag without the keys vanilla reads there. Both hold the same
+ * keys and values, and vanilla's 1.20.5 upgrade moves exactly those keys into {@code custom_data}.
  */
 public final class StackData {
     private StackData() {
