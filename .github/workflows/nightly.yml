@@ -81,8 +81,8 @@ jobs:
         with:
           name: mcheli-revived-${{ steps.version.outputs.version }}
           path: |
-            neoforge/build/libs/*-neoforge.jar
-            fabric/build/libs/*-fabric.jar
+            neoforge/build/1.21.1/libs/*-neoforge.jar
+            fabric/build/1.21.1/libs/*-fabric.jar
           retention-days: 30
 
       - name: Publish the nightly pre-release
@@ -106,7 +106,7 @@ jobs:
           } > notes.md
           gh release delete nightly --yes --cleanup-tag || true
           git push origin :refs/tags/nightly || true
-          gh release create nightly neoforge/build/libs/*-neoforge.jar fabric/build/libs/*-fabric.jar \
+          gh release create nightly neoforge/build/1.21.1/libs/*-neoforge.jar fabric/build/1.21.1/libs/*-fabric.jar \
             --title "Nightly $VERSION" \
             --notes-file notes.md \
             --prerelease \
