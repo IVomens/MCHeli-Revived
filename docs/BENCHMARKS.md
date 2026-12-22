@@ -35,7 +35,7 @@ Per server tick, from the start to the end of the tick on the server thread:
 
 * **ms/tick**: wall time; mean, p50, p95 and p99 over the measured ticks.
 * **alloc/tick**: bytes the server thread allocated (`com.sun.management.ThreadMXBean#getCurrentThreadAllocatedBytes`).
-  Other threads (chunk workers, the radar's virtual threads, Netty) are not in it.
+  Other threads (chunk workers, the radar's background workers, Netty) are not in it.
 * **net/tick/vehicle**: what the observer was sent about MCHeli, divided by the vehicles it tracks.
   That is every MCHeli message, plus the vanilla packets about entities of MCHeli's types (spawn,
   entity data, moves, teleports, motion, passengers, removal, events). Each packet is encoded with the
@@ -955,7 +955,7 @@ order removes it from the comparison.
   have 500 connections to serve.
 * Network bytes are uncompressed; a server with the default compression threshold (256 bytes) sends
   less for large packets and the same for the small ones that make up most vehicle traffic.
-* Allocation counts only the server thread. The radar picture is built on virtual threads and its
+* Allocation counts only the server thread. The radar picture is built on background worker threads and its
   garbage is not in the numbers.
 * `firefight` changes as vehicles get destroyed and projectiles hit; seeded random generators make
   runs similar, not identical, since boarding order and thread timing still differ.

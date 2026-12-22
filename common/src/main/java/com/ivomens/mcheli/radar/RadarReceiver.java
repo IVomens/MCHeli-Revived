@@ -20,7 +20,7 @@ import java.util.Map;
  * {@code EntityInfoClientTracker.EXPIRATION_MS}), and a full picture every {@link #KEYFRAME_MS} in case
  * the client lost one anyway.
  * <p>
- * Snapshots are built on virtual threads; this object takes them one at a time and drops one older
+ * Snapshots are built on background worker threads; this object takes them one at a time and drops one older
  * than a snapshot it already sent, so the client applies every change in order.
  */
 final class RadarReceiver {

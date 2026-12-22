@@ -27,7 +27,7 @@ import java.util.UUID;
  * channel, where the benchmark counts it ({@link PacketMeter}) or throws it away. Its client asks for
  * {@code viewDistance} chunks.
  * <p>
- * The game sends some messages from other threads (the radar contacts go out from a virtual thread).
+ * The game sends some messages from other threads (the radar contacts go out from a background worker thread).
  * A real connection hands those to its network thread; an embedded channel would write from both
  * threads at once and break, so sending and draining take a lock here.
  */
