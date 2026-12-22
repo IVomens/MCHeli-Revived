@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.wingman.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * The global formation settings: where followers fly relative to the leader, how many may follow,
@@ -11,13 +9,13 @@ import net.minecraft.network.codec.StreamCodec;
 public record FormationSettings(double sideDist, double altOffset, double rearDist, int maxWingmen,
                                 double minAttackAltitude, double maxAttackAltitude) {
 
-    public static final StreamCodec<ByteBuf, FormationSettings> CODEC = StreamCodec.composite(
-            ByteBufCodecs.DOUBLE, FormationSettings::sideDist,
-            ByteBufCodecs.DOUBLE, FormationSettings::altOffset,
-            ByteBufCodecs.DOUBLE, FormationSettings::rearDist,
-            ByteBufCodecs.INT, FormationSettings::maxWingmen,
-            ByteBufCodecs.DOUBLE, FormationSettings::minAttackAltitude,
-            ByteBufCodecs.DOUBLE, FormationSettings::maxAttackAltitude,
+    public static final WireCodec<FormationSettings> CODEC = WireCodec.composite(
+            WireCodec.DOUBLE, FormationSettings::sideDist,
+            WireCodec.DOUBLE, FormationSettings::altOffset,
+            WireCodec.DOUBLE, FormationSettings::rearDist,
+            WireCodec.INT, FormationSettings::maxWingmen,
+            WireCodec.DOUBLE, FormationSettings::minAttackAltitude,
+            WireCodec.DOUBLE, FormationSettings::maxAttackAltitude,
             FormationSettings::new);
 
     /** False when any distance is NaN or infinite; such settings are ignored. */

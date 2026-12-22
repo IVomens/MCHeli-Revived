@@ -2,9 +2,7 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * Target heading and throttle of an aircraft flown by the autopilot. The client re-applies them at the
@@ -14,10 +12,10 @@ import net.minecraft.network.codec.StreamCodec;
 public record AutopilotVisualMessage(int entityId, float targetYaw, float targetThrottle)
         implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, AutopilotVisualMessage> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, AutopilotVisualMessage::entityId,
-            ByteBufCodecs.FLOAT, AutopilotVisualMessage::targetYaw,
-            ByteBufCodecs.FLOAT, AutopilotVisualMessage::targetThrottle,
+    private static final WireCodec<AutopilotVisualMessage> CODEC = WireCodec.composite(
+            WireCodec.VAR_INT, AutopilotVisualMessage::entityId,
+            WireCodec.FLOAT, AutopilotVisualMessage::targetYaw,
+            WireCodec.FLOAT, AutopilotVisualMessage::targetThrottle,
             AutopilotVisualMessage::new);
 
     public static final MessageType<AutopilotVisualMessage> TYPE =

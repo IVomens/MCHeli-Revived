@@ -1,9 +1,6 @@
 package com.ivomens.mcheli.wingman.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.UUID;
 
@@ -13,12 +10,12 @@ import java.util.UUID;
  */
 public record WingmanView(UUID id, String name, int slot, String state, int attackMode, String weaponType) {
 
-    public static final StreamCodec<ByteBuf, WingmanView> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, WingmanView::id,
+    public static final WireCodec<WingmanView> CODEC = WireCodec.composite(
+            WireCodec.UUID, WingmanView::id,
             WingmanCodecs.NAME, WingmanView::name,
-            ByteBufCodecs.INT, WingmanView::slot,
+            WireCodec.INT, WingmanView::slot,
             WingmanCodecs.STATE, WingmanView::state,
-            ByteBufCodecs.INT, WingmanView::attackMode,
+            WireCodec.INT, WingmanView::attackMode,
             WingmanCodecs.STATE, WingmanView::weaponType,
             WingmanView::new);
 

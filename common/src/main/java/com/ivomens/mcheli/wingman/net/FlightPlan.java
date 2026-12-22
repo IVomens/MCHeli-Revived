@@ -1,8 +1,6 @@
 package com.ivomens.mcheli.wingman.net;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 /**
  * How an order is flown: the home base, the base a ferry flight ends at, the arrival route, cruise
@@ -11,12 +9,12 @@ import net.minecraft.network.codec.StreamCodec;
 public record FlightPlan(String baseId, String ferryDestBase, String arrivalRouteId, double cruiseAlt,
                          int timeLimitSeconds, boolean useVstol) {
 
-    public static final StreamCodec<ByteBuf, FlightPlan> CODEC = StreamCodec.composite(
+    public static final WireCodec<FlightPlan> CODEC = WireCodec.composite(
             WingmanCodecs.ID, FlightPlan::baseId,
             WingmanCodecs.ID, FlightPlan::ferryDestBase,
             WingmanCodecs.ID, FlightPlan::arrivalRouteId,
-            ByteBufCodecs.DOUBLE, FlightPlan::cruiseAlt,
-            ByteBufCodecs.INT, FlightPlan::timeLimitSeconds,
-            ByteBufCodecs.BOOL, FlightPlan::useVstol,
+            WireCodec.DOUBLE, FlightPlan::cruiseAlt,
+            WireCodec.INT, FlightPlan::timeLimitSeconds,
+            WireCodec.BOOL, FlightPlan::useVstol,
             FlightPlan::new);
 }

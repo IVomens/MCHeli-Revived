@@ -1,10 +1,8 @@
 package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -13,11 +11,11 @@ import java.util.List;
 public record MissionPlannerMessage(List<UavView> uavs, List<MissionRouteView> routes, List<MarkerView> markers,
                                     Vec3 playerPos) implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, MissionPlannerMessage> CODEC = StreamCodec.composite(
+    private static final WireCodec<MissionPlannerMessage> CODEC = WireCodec.composite(
             WingmanCodecs.listOf(UavView.CODEC), MissionPlannerMessage::uavs,
             WingmanCodecs.listOf(MissionRouteView.CODEC), MissionPlannerMessage::routes,
             WingmanCodecs.listOf(MarkerView.CODEC), MissionPlannerMessage::markers,
-            Codecs.VEC3, MissionPlannerMessage::playerPos,
+            WireCodec.VEC3, MissionPlannerMessage::playerPos,
             MissionPlannerMessage::new);
 
     public static final MessageType<MissionPlannerMessage> TYPE =

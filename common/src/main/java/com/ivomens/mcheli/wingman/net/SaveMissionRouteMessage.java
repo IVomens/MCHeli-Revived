@@ -2,15 +2,14 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.networking.ServerboundMessage;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
 /** Creates or replaces a saved mission route. Existing routes belong to their creator. */
 public record SaveMissionRouteMessage(String name, List<String> nodes) implements ServerboundMessage {
 
-    private static final StreamCodec<ByteBuf, SaveMissionRouteMessage> CODEC = StreamCodec.composite(
+    private static final WireCodec<SaveMissionRouteMessage> CODEC = WireCodec.composite(
             WingmanCodecs.NAME, SaveMissionRouteMessage::name,
             WingmanCodecs.MISSION_NODES, SaveMissionRouteMessage::nodes,
             SaveMissionRouteMessage::new);

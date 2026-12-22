@@ -2,9 +2,8 @@ package com.ivomens.mcheli.wingman.net;
 
 import com.ivomens.mcheli.networking.ClientboundMessage;
 import com.ivomens.mcheli.networking.MessageType;
-import io.netty.buffer.ByteBuf;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.codec.StreamCodec;
 
 import java.util.List;
 
@@ -12,8 +11,8 @@ import java.util.List;
 public record OpenBaseScreenMessage(BlockPos pos, String baseId, List<TaxiRouteData> routes, BaseMarkers markers,
                                     List<NearbyAircraft> nearbyAircraft) implements ClientboundMessage {
 
-    private static final StreamCodec<ByteBuf, OpenBaseScreenMessage> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, OpenBaseScreenMessage::pos,
+    private static final WireCodec<OpenBaseScreenMessage> CODEC = WireCodec.composite(
+            WireCodec.BLOCK_POS, OpenBaseScreenMessage::pos,
             WingmanCodecs.ID, OpenBaseScreenMessage::baseId,
             WingmanCodecs.listOf(TaxiRouteData.CODEC), OpenBaseScreenMessage::routes,
             BaseMarkers.CODEC, OpenBaseScreenMessage::markers,

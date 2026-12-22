@@ -1,10 +1,8 @@
 package com.ivomens.mcheli.wingman.net;
 
-import com.ivomens.mcheli.networking.Codecs;
 import com.ivomens.mcheli.core.wingman.airfield.MarkerType;
 import com.ivomens.mcheli.core.wingman.mission.MissionType;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.networking.codec.WireCodec;
 
 import java.util.List;
 
@@ -25,20 +23,20 @@ final class WingmanCodecs {
     static final int MAX_NODES = 1024;
     static final int MAX_WEAPONS = 64;
 
-    static final StreamCodec<ByteBuf, String> ID = Codecs.utf(ID_LENGTH);
-    static final StreamCodec<ByteBuf, String> NAME = Codecs.utf(NAME_LENGTH);
-    static final StreamCodec<ByteBuf, String> STATE = Codecs.utf(STATE_LENGTH);
-    static final StreamCodec<ByteBuf, MarkerType> MARKER_TYPE = Codecs.enumOf(MarkerType.class);
-    static final StreamCodec<ByteBuf, List<String>> WAYPOINT_IDS = Codecs.list(ID, MAX_WAYPOINTS);
-    static final StreamCodec<ByteBuf, List<String>> MISSION_NODES = Codecs.list(Codecs.utf(NODE_LENGTH), MAX_NODES);
-    static final StreamCodec<ByteBuf, List<String>> WEAPONS = Codecs.list(STATE, MAX_WEAPONS);
-    static final StreamCodec<ByteBuf, List<MissionType>> MISSION_TYPES =
-            Codecs.list(Codecs.enumOf(MissionType.class), MissionType.values().length);
+    static final WireCodec<String> ID = WireCodec.utf(ID_LENGTH);
+    static final WireCodec<String> NAME = WireCodec.utf(NAME_LENGTH);
+    static final WireCodec<String> STATE = WireCodec.utf(STATE_LENGTH);
+    static final WireCodec<MarkerType> MARKER_TYPE = WireCodec.enumOf(MarkerType.class);
+    static final WireCodec<List<String>> WAYPOINT_IDS = WireCodec.list(ID, MAX_WAYPOINTS);
+    static final WireCodec<List<String>> MISSION_NODES = WireCodec.list(WireCodec.utf(NODE_LENGTH), MAX_NODES);
+    static final WireCodec<List<String>> WEAPONS = WireCodec.list(STATE, MAX_WEAPONS);
+    static final WireCodec<List<MissionType>> MISSION_TYPES =
+            WireCodec.list(WireCodec.enumOf(MissionType.class), MissionType.values().length);
 
     private WingmanCodecs() {
     }
 
-    static <T> StreamCodec<ByteBuf, List<T>> listOf(StreamCodec<ByteBuf, T> element) {
-        return Codecs.list(element, MAX_LIST);
+    static <T> WireCodec<List<T>> listOf(WireCodec<T> element) {
+        return WireCodec.list(element, MAX_LIST);
     }
 }
