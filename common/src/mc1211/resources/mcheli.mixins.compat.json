@@ -1,0 +1,7 @@
+{
+  "package": "com.ivomens.mcheli.mixin.compat",
+  "mixins": [
+    "MixinEntityCollision",
+    "MixinServerEntityTracker"
+  ]
+}

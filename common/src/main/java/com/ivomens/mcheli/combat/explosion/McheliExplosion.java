@@ -5,19 +5,19 @@ import com.ivomens.mcheli.combat.HurtTime;
 import com.ivomens.mcheli.combat.damage.DamageScaling;
 import com.ivomens.mcheli.combat.damage.ModDamageSources;
 import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
+import com.ivomens.mcheli.compat.ExplosionHooks;
+import com.ivomens.mcheli.compat.Ignite;
+import com.ivomens.mcheli.compat.VersionedExplosion;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.sound.WorldSounds;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +42,7 @@ import java.util.List;
  * The server runs the whole explosion (({@link #detonate}); a client only replays the entity push of the
  * blocks the server sent ({@link #pushEntities}) and draws the effect with {@code ExplosionEffects}.
  */
-public class McheliExplosion extends Explosion {
+public class McheliExplosion extends VersionedExplosion {
 
     private final Level world;
     private final ExplosionSpec spec;
@@ -61,10 +61,9 @@ public class McheliExplosion extends Explosion {
 
     public McheliExplosion(Level world, @Nullable Entity exploder, @Nullable Entity player, ExplosionSpec spec,
                            boolean damagesTerrain) {
-        super(world, exploder, ModDamageSources.explosion(world, exploder, placedBy(exploder, player)), null,
+        super(world, exploder, ModDamageSources.explosion(world, exploder, placedBy(exploder, player)),
                 spec.at().x, spec.at().y, spec.at().z, spec.size(), spec.fire(),
-                damagesTerrain ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.KEEP,
-                ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+                damagesTerrain ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.KEEP);
         this.world = world;
         this.spec = spec;
         this.exploder = exploder;
@@ -120,7 +119,7 @@ public class McheliExplosion extends Explosion {
         }
         DamageSource source = null;
         for (Entity entity : entities) {
-            if (entity.ignoreExplosion(this)) continue;
+            if (ExplosionHooks.ignores(entity, this)) continue;
             double relativeDist = Math.sqrt(entity.distanceToSqr(center)) / reach;
             if (relativeDist > 1.0) continue;
             if (source == null && !this.world.isClientSide) {
@@ -156,7 +155,7 @@ public class McheliExplosion extends Explosion {
         if (source != null && damage > 0.0F && this.spec.igniteEntities() > 0) {
             double fireFactor = 1.0 - eyeDist / reach;
             if (fireFactor > 0.0) {
-                entity.igniteForSeconds((float) (int) (fireFactor * this.spec.igniteEntities()));
+                Ignite.forSeconds(entity, (float) (int) (fireFactor * this.spec.igniteEntities()));
             }
         }
     }
@@ -188,7 +187,7 @@ public class McheliExplosion extends Explosion {
     private void push(Entity entity, double impact, double dx, double dy, double dz) {
         double knockback = impact;
         if (entity instanceof LivingEntity living) {
-            knockback = impact * (1.0 - living.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
+            knockback = impact * (1.0 - ExplosionHooks.knockbackResistance(living));
         }
         if (!(entity instanceof ProjectileEntity)) {
             entity.setDeltaMovement(entity.getDeltaMovement().add(dx * knockback * 0.4, dy * knockback * 0.1,
@@ -226,7 +225,8 @@ public class McheliExplosion extends Explosion {
             if (this.world.hasChunkAt(blockPos)) {
                 BlockState state = this.world.getBlockState(blockPos);
                 if (!state.isAir()) {
-                    state.onExplosionHit(this.world, blockPos, this, (stack, p) -> addOrAppendStack(drops, stack, p));
+                    ExplosionHooks.breakBlock(this, this.world, blockPos, state,
+                            (stack, p) -> addOrAppendStack(drops, stack, p));
                 }
             }
         }
