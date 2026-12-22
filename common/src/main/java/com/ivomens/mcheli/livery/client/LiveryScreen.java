@@ -2,6 +2,7 @@ package com.ivomens.mcheli.livery.client;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
+import com.ivomens.mcheli.compat.client.VersionedSelectionList;
 import com.ivomens.mcheli.livery.net.LiveryApplyMessage;
 import com.ivomens.mcheli.livery.net.LiveryDeleteMessage;
 import com.ivomens.mcheli.livery.net.LiveryListMessage;
@@ -439,17 +440,16 @@ public final class LiveryScreen extends McScreen {
 
     // List widgets
 
-    private final class RowList extends ObjectSelectionList<Row> {
+    private final class RowList extends VersionedSelectionList<Row> {
 
         RowList(int x, int y, int width, int height) {
-            super(LiveryScreen.this.minecraft, width, height, y, ROW_HEIGHT);
-            this.setX(x);
+            super(LiveryScreen.this.minecraft, x, y, width, height, ROW_HEIGHT);
         }
 
         void setRows(List<Row> entries, @Nullable Row selected) {
             this.replaceEntries(entries);
             this.setSelected(selected);
-            this.clampScrollAmount();
+            this.clampScroll();
         }
 
         @Override
@@ -459,7 +459,7 @@ public final class LiveryScreen extends McScreen {
 
         @Override
         protected int getScrollbarPosition() {
-            return this.getX() + this.width - 6;
+            return this.listX() + this.width - 6;
         }
 
         @Override

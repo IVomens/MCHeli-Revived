@@ -31,7 +31,7 @@ public final class AircraftTrunkScreen extends McContainerScreen<AircraftPanelMe
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.menu.getMaxScrollRow() > 0 && mouseY - this.topPos < this.menu.inventoryY) {
             if (scrollY > 0 && this.menu.getScrollRow() > 0) {
                 this.menuButton(AircraftPanelMenu.BTN_SCROLL_UP);
@@ -40,7 +40,7 @@ public final class AircraftTrunkScreen extends McContainerScreen<AircraftPanelMe
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.onMouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
