@@ -213,9 +213,10 @@ tasks.named('reobfJar', Jar) {
     archiveClassifier = "${minecraft_version}-forge"
 }
 
-// see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build
+// see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build. The world
+// goes too: Minecraft 1.20.1's test server loads the last run's world, with every entity its tests left behind.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete new File(gameDir, 'mcheli_addons/default') }
+    doFirst { delete new File(gameDir, 'world'), new File(gameDir, 'mcheli_addons/default') }
 }
 
 // see the NeoForge benchmarks: every benchmark run starts from a fresh world

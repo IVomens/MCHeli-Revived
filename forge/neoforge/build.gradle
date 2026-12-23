@@ -79,5 +79,6 @@ configurations.configureEach {
 
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn forgeProject.tasks.named('gametestClasses'), forgeProject.tasks.named('classes')
-    doFirst { delete new File(gameDir, 'mcheli_addons/default') }
+    // see :forge: a fresh world and no stale extracted content
+    doFirst { delete new File(gameDir, 'world'), new File(gameDir, 'mcheli_addons/default') }
 }
