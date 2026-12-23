@@ -14,13 +14,13 @@ plugins {
     id 'net.neoforged.moddev.legacyforge'
 }
 
-// The released jar: mcheli-revived-<version>-<mc>-forge.jar, the SRG-named jar written by reobfJar; the
-// Mojang-named jar it is made from is kept as -forge-dev.
+// The released jar: mcheli-revived-<version>-<mc>-forge.jar (jar_classifier_prefix in versions/<mc>.properties), the
+// SRG-named jar written by reobfJar; the Mojang-named jar it is made from is kept as -forge-dev.
 base {
     archivesName = 'mcheli-revived'
 }
 tasks.named('jar', Jar) {
-    archiveClassifier = "${minecraft_version}-forge-dev"
+    archiveClassifier = "${jar_classifier_prefix}forge-dev"
 }
 
 /**
@@ -234,7 +234,7 @@ mixin {
 }
 
 tasks.named('reobfJar', Jar) {
-    archiveClassifier = "${minecraft_version}-forge"
+    archiveClassifier = "${jar_classifier_prefix}forge"
 }
 
 // see the NeoForge game tests and benchmarks: a fresh world, no stale extracted copy of the bundled content, and the

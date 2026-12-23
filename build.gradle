@@ -10,28 +10,31 @@ plugins {
 // The benchmark results and the Maven repository folder, per Minecraft version like every module's build folder.
 layout.buildDirectory = layout.projectDirectory.dir("build/${mc}")
 
-// The two mod jars, as on the GitHub release, published to mavenLocal only (./gradlew publishToMavenLocal) as
-// com.ivomens.mcheli:mcheli-revived:<mod version> with the classifiers neoforge and fabric. Addon development
-// runs load MCHeli under these coordinates: from the GitHub release assets once released, from mavenLocal
-// before that (docs/ADDON_TEMPLATE.md). At about 80 MB each they are too big for the public Maven repository
-// on GitHub Pages, which carries the API (api/build.gradle).
-// For now only on 1.21.1; the release of the other versions' jars comes with their loader modules (WP17 in
-// docs/PORT_1_20_1.md).
-if (gradle.loaderModules.containsAll(['neoforge', 'fabric'])) {
-    evaluationDependsOn(':neoforge')
-    evaluationDependsOn(':fabric')
+// The mod jars of the selected Minecraft version, as on the GitHub release, published to mavenLocal only
+// (./gradlew publishToMavenLocal) as com.ivomens.mcheli:mcheli-revived:<mod version> with the jar's classifier:
+// neoforge and fabric for 1.21.1, 1.20.1-forge and 1.20.1-fabric for 1.20.1 (jar_classifier_prefix in
+// versions/<mc>.properties). Addon development runs load MCHeli under these coordinates: from the GitHub release
+// assets once released, from mavenLocal before that (docs/ADDON_TEMPLATE.md). Each version's build adds its own
+// classifiers next to the other's. At about 80 MB each they are too big for the public Maven repository on GitHub
+// Pages, which carries the API (api/build.gradle).
+/** The task that writes each loader module's released jar. */
+def releasedJarTasks = [neoforge: 'jar', forge: 'reobfJar', fabric: 'remapJar']
+def releasedLoaders = gradle.loaderModules.findAll { releasedJarTasks.containsKey(it) }
+releasedLoaders.each { evaluationDependsOn(":${it}") }
+if (!releasedLoaders.isEmpty()) {
     publishing {
         publications {
             modJars(MavenPublication) {
                 groupId = project.mod_group_id
                 artifactId = 'mcheli-revived'
                 version = project.mod_version
-                // the released files, mcheli-revived-<version>-neoforge.jar and -fabric.jar
-                artifact project(':neoforge').tasks.named('jar')
-                artifact project(':fabric').tasks.named('remapJar')
+                // the released files, mcheli-revived-<version>-<classifier>.jar
+                releasedLoaders.each { loader ->
+                    artifact project(":${loader}").tasks.named(releasedJarTasks[loader])
+                }
                 pom {
                     name = 'MCHeli: Revived'
-                    description = 'The MCHeli: Revived mod jars for NeoForge and Fabric 1.21.1, for addon development runs.'
+                    description = 'The MCHeli: Revived mod jars, one per Minecraft version and loader, for addon development runs.'
                 }
             }
         }

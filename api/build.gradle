@@ -1,12 +1,15 @@
 // The public API other mods build against: interfaces, records and enums only, no implementation. It has
 // its own version (api_version in gradle.properties, semantic versioning, independent of mod_version) and
-// is published as com.ivomens.mcheli:mcheli-revived-api to the public Maven repository (docs/API.md). Like
+// is published to the public Maven repository once per Minecraft version (docs/API.md): as
+// com.ivomens.mcheli:mcheli-revived-api for 1.21.1 and mcheli-revived-api-1.20.1 for 1.20.1 (api_artifact_id in
+// versions/<mc>.properties), each compiled against its version of Minecraft. Like
 // :common it compiles against vanilla Minecraft with Mojang names and no loader (mcheli.minecraft-conventions;
 // its unit tests get Minecraft too, since the signature dump reflects over the compiled classes), so an addon on
 // any loader can use it. The loader modules compile its sources into the mod jar, which is what implements it
 // at run time.
 //
-// api.txt is the committed list of its public signatures. ApiSignaturesTest fails the build while it is out
+// api.txt is the committed list of its public signatures, one list for every Minecraft version: ApiSignaturesTest
+// runs in each version's build against the same file, so the API is the same everywhere. It fails while api.txt is out
 // of date; ./gradlew :api:updateApiDump rewrites it, and refuses when a signature was removed or changed
 // without a major version bump, or one was added without at least a minor one.
 plugins {
@@ -15,6 +18,12 @@ plugins {
 }
 
 version = project.api_version
+/** com.ivomens.mcheli:<apiArtifactId>: the API for the selected Minecraft version. */
+def apiArtifactId = project.api_artifact_id.toString()
+base {
+    // mcheli-revived-api-<api version>.jar, mcheli-revived-api-1.20.1-<api version>.jar
+    archivesName = apiArtifactId
+}
 
 java {
     withSourcesJar()
@@ -30,7 +39,7 @@ tasks.named('jar', Jar) {
     manifest.attributes(
             'Specification-Title': 'MCHeli: Revived API',
             'Specification-Version': project.api_version,
-            'Implementation-Title': 'mcheli-revived-api',
+            'Implementation-Title': apiArtifactId,
             'Implementation-Version': project.api_version)
 }
 
@@ -64,15 +73,15 @@ tasks.register('updateApiDump', JavaExec) {
 publishing {
     publications {
         maven(MavenPublication) {
-            artifactId = 'mcheli-revived-api'
+            artifactId = apiArtifactId
             // Only the API's own jars: Minecraft comes from the addon's loader setup, so the POM lists no
             // dependencies.
             artifact tasks.named('jar')
             artifact tasks.named('sourcesJar')
             artifact tasks.named('javadocJar')
             pom {
-                name = 'MCHeli: Revived API'
-                description = 'The public API of MCHeli: Revived for addon mods: vehicles, content and events.'
+                name = "MCHeli: Revived API for Minecraft ${project.minecraft_version}"
+                description = "The public API of MCHeli: Revived for addon mods on Minecraft ${project.minecraft_version}: vehicles, content and events."
                 url = 'https://github.com/IVomens/MCHeli-Revived'
                 licenses {
                     license {
@@ -109,11 +118,11 @@ publishing {
 // people who downloaded them, and an api_version unchanged since the last release stays as published then.
 // Nightly builds never go there.
 tasks.named('publishMavenPublicationToMcheliPagesRepository') {
-    var versionDir = new File(mavenRepoDir, "com/ivomens/mcheli/mcheli-revived-api/${project.api_version}")
+    var versionDir = new File(mavenRepoDir, "com/ivomens/mcheli/${apiArtifactId}/${project.api_version}")
     var modVersion = project.mod_version
     onlyIf('the version is not in the repository yet') {
         if (versionDir.exists()) {
-            logger.lifecycle("mcheli-revived-api ${versionDir.name} is in the repository already; left as it is.")
+            logger.lifecycle("${apiArtifactId} ${versionDir.name} is in the repository already; left as it is.")
             return false
         }
         return true
