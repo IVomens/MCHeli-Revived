@@ -322,3 +322,15 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 legacyForge.ideSyncTask generateModMetadata
+
+// Forge 47 runs on Log4j 2.19.0 (what Minecraft 1.20.1 ships), but its dependency on terminalconsoleappender asks for
+// 2.8.1 and Minecraft's own version is only a preference, so Gradle would resolve 2.8.1: older than the API the
+// shared code uses (Property.EMPTY_ARRAY). The classpaths take the version the game runs on.
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'org.apache.logging.log4j' && details.requested.name in ['log4j-api', 'log4j-core']) {
+            details.useVersion '2.19.0'
+            details.because 'the Log4j of Minecraft 1.20.1 and Forge 47'
+        }
+    }
+}

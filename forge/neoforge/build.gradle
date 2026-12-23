@@ -60,6 +60,15 @@ dependencies {
     additionalRuntimeClasspath libs.snakeyaml
 }
 
+// see :forge: the Log4j Minecraft 1.20.1 runs on
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'org.apache.logging.log4j' && details.requested.name in ['log4j-api', 'log4j-core']) {
+            details.useVersion '2.19.0'
+        }
+    }
+}
+
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn forgeProject.tasks.named('gametestClasses'), forgeProject.tasks.named('classes')
     doFirst { delete new File(gameDir, 'mcheli_addons/default') }
