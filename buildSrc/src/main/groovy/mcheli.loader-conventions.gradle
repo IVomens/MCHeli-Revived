@@ -121,6 +121,7 @@ if (packFormat < DataDowngrade.NEWER_LAYOUT_PACK_FORMAT) {
             .each { task ->
         task.configure {
             inputs.property('dataLayout', "${packFormat} ${convention}")
+            includeEmptyDirs = false
             eachFile { FileCopyDetails details ->
                 String newer = details.path
                 if (newer == 'pack.mcmeta' || (newer.startsWith('data/') && newer.endsWith('.json'))) {

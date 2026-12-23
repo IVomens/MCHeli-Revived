@@ -16,15 +16,17 @@ class DataDowngradeFilter extends FilterReader {
     String path
     String convention
     int packFormat
+    private final Reader source
     private Reader rewritten
 
     DataDowngradeFilter(Reader input) {
         super(input)
+        source = input
     }
 
     private Reader rewritten() {
         if (rewritten == null) {
-            var json = JsonParser.parseReader(this.in)
+            var json = JsonParser.parseReader(source)
             var older = DataDowngrade.olderResourceJson(path, json, TagConvention.valueOf(convention), packFormat)
             rewritten = new StringReader(GSON.toJson(older) + '\n')
         }
