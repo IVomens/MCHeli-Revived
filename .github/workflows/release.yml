@@ -84,7 +84,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -99,11 +101,23 @@ jobs:
       - name: Game tests (Fabric dedicated server)
         run: ./gradlew :fabric:runGameTestServer
 
+      # Minecraft 1.20.1 (docs/PORT_1_20_1.md §5.6): the Forge jar, for Forge 47 and NeoForge 47.1, tested on both.
+      # Released once the repository variable RELEASE_1_20_1 is true, which is set when the 1.20.1 port compiles
+      # and passes its game tests; until then releases carry the 1.21.1 jars only.
+      - name: Build, unit test and game test Minecraft 1.20.1 (Forge, and NeoForge 47.1)
+        if: vars.RELEASE_1_20_1 == 'true'
+        run: >-
+          ./gradlew -Pmc=1.20.1 :forge:build :forge:runGameTestServer :forge:neoforge:runGameTestServer
+
       - name: Collect the jars
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          WITH_1_20_1: ${{ vars.RELEASE_1_20_1 == 'true' }}
         run: |
           mkdir -p dist
+          if [ "$WITH_1_20_1" = "true" ]; then
+            cp "forge/build/1.20.1/libs/mcheli-revived-$VERSION-1.20.1-forge.jar" dist/
+          fi
           cp "neoforge/build/1.21.1/libs/mcheli-revived-$VERSION-neoforge.jar" dist/
           cp "fabric/build/1.21.1/libs/mcheli-revived-$VERSION-fabric.jar" dist/
           # the API for addon authors, with its own version (docs/API.md); on the GitHub release and in the
@@ -148,6 +162,10 @@ jobs:
             echo "---"
             echo
             echo "Two jars, one per loader: \`*-neoforge.jar\` for NeoForge 1.21.1, \`*-fabric.jar\` for Fabric 1.21.1 (needs Fabric API)."
+            if ls dist/*-1.20.1-forge.jar >/dev/null 2>&1; then
+              echo
+              echo "For Minecraft 1.20.1: \`*-1.20.1-forge.jar\` for Forge 47.1.3 and later, and for NeoForge 47.1."
+            fi
             echo
             echo "\`mcheli-revived-api-*.jar\` (with its sources) is the API addon mods compile against; players do not need it. See docs/API.md."
           } > notes.md

@@ -14,6 +14,8 @@ aviator = "5.4.3"
 joml = "1.10.5"
 mixin = "0.16.4+mixin.0.8.7"
 mixinextras = "0.5.5"
+# Forge 1.20.1 (:forge): the Mixin annotation processor that writes the refmap, of the Mixin release Forge 47 ships.
+mixin-processor = "0.8.5"
 # javax.annotation.Nullable; NeoForm puts it on the classpath, Loom does not.
 jsr305 = "3.0.2"
 junit = "5.10.2"
@@ -29,6 +31,8 @@ aviator = { module = "com.googlecode.aviator:aviator", version.ref = "aviator" }
 joml = { module = "org.joml:joml", version.ref = "joml" }
 mixin = { module = "net.fabricmc:sponge-mixin", version.ref = "mixin" }
 mixinextras-common = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }
+mixinextras-forge = { module = "io.github.llamalad7:mixinextras-forge", version.ref = "mixinextras" }
+mixin-processor = { module = "org.spongepowered:mixin", version.ref = "mixin-processor" }
 jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
