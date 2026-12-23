@@ -31,7 +31,9 @@ import java.util.UUID;
  * compare clients' copies tick by tick, so the 1.20.1 connection holds back each tick's packets until the tick has
  * ended, as 1.21.1's server does.
  * <p>
- * 1.20.1 has no per-player view distance: the server's applies to every player, whatever the client asks for.
+ * 1.20.1 has no per-player view distance: the server's applies to every player, whatever the client asks for. The
+ * players of {@link #joinObserver} get the one they ask for all the same, through the game test mixins
+ * ({@link PlayerViewDistance}).
  */
 public final class MockPlayers {
 
@@ -85,21 +87,37 @@ public final class MockPlayers {
      */
     public static ServerPlayer joinObserver(ServerLevel level, GameProfile profile, int viewDistance,
                                             Connection connection) {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return true;
-            }
-        };
+        ServerPlayer player = new Observer(level, profile, viewDistance);
         level.getServer().getPlayerList().placeNewPlayer(connection, player);
         player.updateOptions(new ServerboundClientInformationPacket("en_us", viewDistance, ChatVisiblity.FULL, true,
                 0x7F, HumanoidArm.RIGHT, false, false));
         return player;
+    }
+
+    /** A creative player whose client asks for {@code viewDistance} chunks, which it gets ({@link PlayerViewDistance}). */
+    private static final class Observer extends ServerPlayer implements PlayerViewDistance {
+
+        private final int viewDistance;
+
+        Observer(ServerLevel level, GameProfile profile, int viewDistance) {
+            super(level.getServer(), level, profile);
+            this.viewDistance = viewDistance;
+        }
+
+        @Override
+        public int requestedViewDistance() {
+            return this.viewDistance;
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return true;
+        }
     }
 
     /**

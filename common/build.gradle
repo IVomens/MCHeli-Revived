@@ -35,8 +35,11 @@ artifacts {
     sharedGametestJava file('src/gametest/java')
     sharedGametestResources file('src/gametest/resources')
 }
-// the selected version's game test seams (src/mc1211/gametest), next to the shared game tests
+// the selected version's game test seams (src/mc1211/gametest), next to the shared game tests, and their resources
+// (src/mc1211/gametest-resources: the game test mixin config, mcheli_gametest_compat.mixins.json, which lists that
+// version's game test mixins of gametest.compat.mixin)
 addVersionOverlay(sourceSets.gametest.java, 'gametest', 'sharedGametestJava')
+addVersionOverlay(sourceSets.gametest.resources, 'gametest-resources', 'sharedGametestResources')
 
 // The unit tests run on plain vanilla Minecraft (mcheli.minecraft-conventions). Tests that need the mod set up by
 // a loader (the content, config, HUD and network goldens) live in :neoforge.

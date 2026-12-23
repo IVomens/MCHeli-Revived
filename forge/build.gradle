@@ -60,8 +60,10 @@ def gameTestDir = layout.buildDirectory.dir('gametest').get().asFile
  * Forge 1.20.1's game test server plays in the world its server.properties describes (Forge's patch of the server's
  * Main), where vanilla's, Fabric's and NeoForge 1.21.1's make their own test level (GameTestServer.create): creative,
  * normal difficulty, the default flat world, seed 0, no structures; its game rules (no mob spawning, no weather cycle)
- * are set by ForgeGameTests. Every run starts from a fresh world: 1.20.1's test server would load the last run's,
- * with every entity its tests left behind.
+ * are set by ForgeGameTests. Its view and simulation distances are the test server's too, whose player list leaves
+ * both at 0 (a level's chunk map takes at least 2 chunks of view distance; a dedicated server's would be 10 and 10,
+ * which loads and ticks chunks much farther around every player). Every run starts from a fresh world: 1.20.1's test
+ * server would load the last run's, with every entity its tests left behind.
  */
 def prepareGameTestDir = { File dir ->
     project.delete(new File(dir, 'world'), new File(dir, 'mcheli_addons/default'))
@@ -72,6 +74,8 @@ difficulty=normal
 level-type=minecraft\\:flat
 level-seed=0
 generate-structures=false
+view-distance=2
+simulation-distance=0
 '''
 }
 ext.prepareGameTestDir = prepareGameTestDir
@@ -99,6 +103,9 @@ def gameTestProperties = [
         'mcheli.golden.commit'           : GitCommit.shortHash(),
 ]
 ext.gameTestProperties = gameTestProperties
+/** The game test mixins' config, for the runs of the game test source set; shared with :forge:neoforge. */
+def gameTestMixinConfig = "${project.mod_id}_gametest_compat.mixins.json".toString()
+ext.gameTestMixinConfig = gameTestMixinConfig
 
 legacyForge {
     version = project.forge_version
@@ -209,6 +216,10 @@ legacyForge {
             gameDirectory.set(type.map { String t ->
                 layout.projectDirectory.dir((t == 'gameTestServer' ? gameTestDir : gameDir).absolutePath)
             })
+            // the game test mixins (common/src/mc1201/gametest-resources), on the runs that load the game tests
+            programArguments.addAll(sourceSet.map { SourceSet set ->
+                set == sourceSets.gametest ? ['--mixin.config', gameTestMixinConfig] : []
+            })
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -228,6 +239,9 @@ legacyForge {
 // annotation processor writes it while compiling, from Mojang to SRG names, and reobfJar puts it in the jar.
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
+    // the game test mixins (1.20.1's gametest.compat.mixin) are compiled with the same annotation processor, which
+    // needs mappings to check their targets; the runs load them with Mojang names, so their config names no refmap
+    add sourceSets.gametest, "${mod_id}_gametest.refmap.json"
     config "${mod_id}.mixins.json"
     // the Forge module's own mixins: the hooks NeoForge has as events and Forge 1.20.1 does not
     config "${mod_id}.forge.mixins.json"

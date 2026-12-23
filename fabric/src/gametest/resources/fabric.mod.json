@@ -18,7 +18,8 @@
     ]
   },
   "mixins": [
-    "mcheli_gametest.mixins.json"
+    "mcheli_gametest.mixins.json",
+    "mcheli_gametest_compat.mixins.json"
   ],
   "depends": {
     "mcheli": "*",
