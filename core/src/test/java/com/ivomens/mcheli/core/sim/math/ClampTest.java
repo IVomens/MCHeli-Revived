@@ -8,6 +8,7 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * {@link Clamp} gives what Java 21's {@code Math.clamp} gives, bit for bit, and fails where it fails. The tests run
@@ -27,7 +28,7 @@ class ClampTest {
 
     @Test
     void doublesMatchJava21() throws ReflectiveOperationException {
-        Method java21 = Math.class.getMethod("clamp", double.class, double.class, double.class);
+        Method java21 = java21(double.class, double.class, double.class);
         for (double value : DOUBLES) {
             for (double min : DOUBLES) {
                 for (double max : DOUBLES) {
@@ -41,7 +42,7 @@ class ClampTest {
 
     @Test
     void floatsMatchJava21() throws ReflectiveOperationException {
-        Method java21 = Math.class.getMethod("clamp", float.class, float.class, float.class);
+        Method java21 = java21(float.class, float.class, float.class);
         for (float value : FLOATS) {
             for (float min : FLOATS) {
                 for (float max : FLOATS) {
@@ -55,7 +56,7 @@ class ClampTest {
 
     @Test
     void longsMatchJava21() throws ReflectiveOperationException {
-        Method java21 = Math.class.getMethod("clamp", long.class, long.class, long.class);
+        Method java21 = java21(long.class, long.class, long.class);
         for (long value : LONGS) {
             for (long min : LONGS) {
                 for (long max : LONGS) {
@@ -69,7 +70,7 @@ class ClampTest {
 
     @Test
     void longsToIntsMatchJava21() throws ReflectiveOperationException {
-        Method java21 = Math.class.getMethod("clamp", long.class, int.class, int.class);
+        Method java21 = java21(long.class, int.class, int.class);
         for (long value : LONGS) {
             for (int min : INTS) {
                 for (int max : INTS) {
@@ -89,6 +90,16 @@ class ClampTest {
     }
 
     /** The result, or the class of the exception it threw. */
+    /** Java 21's {@code Math.clamp}; the comparisons are skipped on an older Java (the 1.20.1 build runs on 17). */
+    private static Method java21(Class<?>... parameters) {
+        try {
+            return Math.class.getMethod("clamp", parameters);
+        } catch (NoSuchMethodException e) {
+            assumeTrue(false, "Math.clamp is new in Java 21; this is Java " + Runtime.version().feature());
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static Object call(Method method, Object... arguments) throws IllegalAccessException {
         try {
             return method.invoke(null, arguments);
