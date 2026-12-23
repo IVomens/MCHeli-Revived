@@ -1,5 +1,7 @@
-// An addon for MCHeli: Revived on NeoForge and Fabric (Minecraft 1.21.1, Java 21). See README.md.
+// An addon for MCHeli: Revived on Minecraft 1.21.1 (NeoForge and Fabric, Java 21) and 1.20.1 (Forge and Fabric,
+// Java 17), one version per build: mc in gradle.properties or -Pmc=<version> (versions/). See README.md.
 plugins {
+    // ModDevGradle: its NeoForge plugin (1.21.1) and its legacy plugin for Forge (1.20.1)
     id 'net.neoforged.moddev' version '2.0.148' apply false
     // Loom 1.13 is the newest release that runs on Gradle 8.14.
     id 'fabric-loom' version '1.13.6' apply false
@@ -11,16 +13,20 @@ subprojects {
     group = rootProject.mod_group
     version = rootProject.mod_version
     base {
-        archivesName = "${rootProject.mod_id}-${project.name}"
+        // exampleaddon-neoforge-1.21.1-1.0.0.jar, exampleaddon-forge-1.20.1-1.0.0.jar, ...
+        archivesName = "${rootProject.mod_id}-${project.name}-${minecraft_version}"
     }
+    // one build folder per Minecraft version, so switching -Pmc never mixes their outputs
+    layout.buildDirectory = layout.projectDirectory.dir("build/${mc}")
 
-    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+    java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 
     repositories {
         // MCHeli: Revived (group com.ivomens.mcheli; nothing else is looked up in these):
-        //   mcheli-revived-api: the API jar addons compile against, from MCHeli's public Maven repository;
-        //   mcheli-revived: the mod jars (classifier neoforge or fabric) for the development runs, straight from
-        //   the assets of MCHeli's GitHub releases.
+        //   mcheli-revived-api (mcheli-revived-api-1.20.1 for 1.20.1): the API jar addons compile against, from
+        //   MCHeli's public Maven repository;
+        //   mcheli-revived: the mod jars (classifier neoforge, fabric, 1.20.1-forge or 1.20.1-fabric) for the
+        //   development runs, straight from the assets of MCHeli's GitHub releases.
         // With mcheli_repo=local both come from mavenLocal instead (see gradle.properties).
         if (rootProject.mcheli_repo == 'local') {
             mavenLocal {
@@ -31,7 +37,7 @@ subprojects {
                 name = 'MCHeli'
                 // -Pmcheli_maven_url=file:///some/folder/ points the build at a copy of the repository instead
                 url = rootProject.findProperty('mcheli_maven_url') ?: 'https://ivomens.github.io/MCHeli-Revived/maven/'
-                content { includeModule 'com.ivomens.mcheli', 'mcheli-revived-api' }
+                content { includeModule 'com.ivomens.mcheli', mcheli_api_artifact }
             }
             ivy {
                 name = 'MCHeli releases'
@@ -51,7 +57,19 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 21
+        options.release = java_version as int
+    }
+
+    // The game test structures in the folder the version reads: data/<mod id>/structure on 1.21.1, structures on
+    // 1.20.1 (structure_folder in versions/).
+    if (structure_folder != 'structure') {
+        tasks.withType(ProcessResources).configureEach {
+            eachFile { FileCopyDetails details ->
+                if (details.path ==~ /data\/[^\/]+\/structure\/.+/) {
+                    details.path = details.path.replaceFirst('/structure/', "/${structure_folder}/")
+                }
+            }
+        }
     }
 }
 
@@ -92,7 +110,7 @@ class TemplateRename {
 
         // the contents first, then the paths
         List<File> files = []
-        ['common', 'neoforge', 'fabric', '.github'].each { dir ->
+        ['common', 'neoforge', 'forge', 'fabric', '.github'].each { dir ->
             File d = new File(root, dir)
             if (d.isDirectory()) {
                 d.eachFileRecurse(groovy.io.FileType.FILES) { f -> files << f }
@@ -108,7 +126,7 @@ class TemplateRename {
                     }
                 }
 
-        ['common', 'neoforge', 'fabric'].each { module ->
+        ['common', 'neoforge', 'forge', 'fabric'].each { module ->
             File javaRoot = new File(root, "${module}/src/main/java")
             File from = new File(javaRoot, OLD_PACKAGE.replace('.', '/'))
             if (from.isDirectory()) {
@@ -122,7 +140,7 @@ class TemplateRename {
         }
         // data/exampleaddon, exampleaddon_cannon.yml, ...: deepest first, so a moved folder's children are done
         List<File> named = []
-        ['common', 'neoforge', 'fabric'].each { module ->
+        ['common', 'neoforge', 'forge', 'fabric'].each { module ->
             File d = new File(root, module + '/src')
             if (d.isDirectory()) {
                 d.eachFileRecurse { f -> if (f.name.contains(OLD_ID)) named << f }

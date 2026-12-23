@@ -12,11 +12,12 @@ import java.util.List;
 
 /**
  * The addon's game tests, built here and registered by each loader ({@code AddonNeoForgeGameTests},
- * {@code AddonFabricGameTests}). They run on a game test server with MCHeli loaded next to the addon:
- * {@code ./gradlew :neoforge:runGameTestServer} or {@code ./gradlew :fabric:runGameTestServer}.
+ * {@code AddonForgeGameTests}, {@code AddonFabricGameTests}). They run on a game test server with MCHeli loaded next
+ * to the addon: {@code ./gradlew :neoforge:runGameTestServer}, {@code ./gradlew -Pmc=1.20.1 :forge:runGameTestServer}
+ * or {@code ./gradlew :fabric:runGameTestServer}.
  * <p>
- * Every test uses the empty 16x16x16 structure in {@code data/<mod id>/structure/empty.nbt}. Add your own
- * tests to {@link #all()}.
+ * Every test uses the empty 16x16x16 structure in {@code data/<mod id>/structure/empty.nbt} (the build moves it to
+ * {@code structures/} for Minecraft 1.20.1). Add your own tests to {@link #all()}.
  */
 public final class AddonGameTests {
 

@@ -1,8 +1,10 @@
 name: Build
 
-# Builds both jars on every push and pull request, and keeps them as a download on the run's page.
-# Add "./gradlew :neoforge:runGameTestServer :fabric:runGameTestServer" to the build step to run the game
-# tests here as well.
+# Builds the jars of every Minecraft version the addon is for (versions/), each in a job of its own, on every push
+# and pull request, and keeps them as a download on the run's page: NeoForge and Fabric for 1.21.1, Forge and Fabric
+# for 1.20.1. Drop a version from the matrix if your addon is not for it. Add
+# "./gradlew -Pmc=${{ matrix.mc }} runGameTestServer" (or one loader's, :fabric:runGameTestServer) to the build step
+# to run the game tests here as well.
 
 on:
   push:
@@ -14,26 +16,36 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.1', '1.20.1']
+    name: build (${{ matrix.mc }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
+      # Gradle runs on 21; Minecraft 1.20.1 builds with 17 (java_version in versions/<mc>.properties).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew -Pmc=${{ matrix.mc }} build
 
       - name: Upload the jars
         uses: actions/upload-artifact@v4
         with:
-          name: jars-${{ github.sha }}
+          name: jars-${{ matrix.mc }}-${{ github.sha }}
           path: |
-            neoforge/build/libs/*.jar
-            fabric/build/libs/*.jar
+            neoforge/build/${{ matrix.mc }}/libs/*.jar
+            forge/build/${{ matrix.mc }}/libs/*.jar
+            fabric/build/${{ matrix.mc }}/libs/*.jar
+          if-no-files-found: error
           retention-days: 14

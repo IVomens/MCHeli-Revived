@@ -6,11 +6,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The loader-independent part of the addon. Each loader's entry point calls {@link #init()} once, while the
- * mod is constructed (NeoForge) or initialised (Fabric). MCHeli is loaded by then: the API is ready.
+ * mod is constructed (NeoForge, Forge) or initialised (Fabric). MCHeli is loaded by then: the API is ready.
  */
 public final class AddonCommon {
 
-    /** The mod id, as in neoforge.mods.toml and fabric.mod.json. */
+    /** The mod id, as in neoforge.mods.toml, mods.toml and fabric.mod.json. */
     public static final String MOD_ID = "exampleaddon";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 

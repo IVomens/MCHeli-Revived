@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The sample listeners: a log line for every vehicle that appears, and a count of the shots fired with the
- * addon's own weapon. MCHeli's events have their own small bus, the same on both loaders; listeners run on
+ * addon's own weapon. MCHeli's events have their own small bus, the same on every loader; listeners run on
  * the server thread. Replace these with your own.
  */
 public final class AddonEvents {

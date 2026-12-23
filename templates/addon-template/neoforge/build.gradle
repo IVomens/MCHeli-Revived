@@ -1,5 +1,5 @@
-// The NeoForge mod: the NeoForge entry point plus common's sources and resources, compiled together into one
-// jar (build/libs/<mod_id>-neoforge-<version>.jar).
+// The NeoForge mod for Minecraft 1.21.1: the NeoForge entry point plus common's sources and resources, compiled
+// together into one jar (build/1.21.1/libs/<mod_id>-neoforge-1.21.1-<version>.jar).
 plugins {
     id 'net.neoforged.moddev'
 }
@@ -42,7 +42,7 @@ neoForge {
             type = 'gameTestServer'
         }
         configureEach {
-            gameDirectory = project.file('run')
+            gameDirectory = project.file("run/${mc}")
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -55,9 +55,9 @@ dependencies {
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
 
-    compileOnly "com.ivomens.mcheli:mcheli-revived-api:${mcheli_api_version}"
+    compileOnly "com.ivomens.mcheli:${mcheli_api_artifact}:${mcheli_api_version}"
     // MCHeli itself, for the development runs only: NeoForge loads it as a mod of its own, as from a mods folder.
-    runtimeOnly "com.ivomens.mcheli:mcheli-revived:${mcheli_version}:neoforge"
+    runtimeOnly "com.ivomens.mcheli:mcheli-revived:${mcheli_version}:${mcheli_jar_prefix}neoforge"
 }
 
 tasks.named('compileJava', JavaCompile) {

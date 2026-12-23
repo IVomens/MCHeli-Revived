@@ -1,22 +1,30 @@
-// The addon's shared code and resources: Java against vanilla Minecraft (Mojang names, from NeoForm) and the
-// MCHeli API, with no loader. The neoforge and fabric modules compile these sources into their own jars, so
-// this module's own jar is never shipped; building it on its own proves the code needs no loader.
-plugins {
-    id 'net.neoforged.moddev'
-}
-
-neoForge {
-    neoFormVersion = neo_form_version
-
-    parchment {
-        mappingsVersion = parchment_mappings_version
-        minecraftVersion = parchment_minecraft_version
+// The addon's shared code and resources: Java against vanilla Minecraft (Mojang names) and the MCHeli API, with no
+// loader. The loader modules compile these sources into their own jars, so this module's own jar is never shipped;
+// building it on its own proves the code needs no loader. Vanilla comes from ModDevGradle: NeoForm on 1.21.1, the
+// legacy plugin's MCP mode on 1.20.1 (mcp_version in versions/1.20.1.properties).
+if (project.hasProperty('mcp_version')) {
+    apply plugin: 'net.neoforged.moddev.legacyforge'
+    legacyForge {
+        mcpVersion = mcp_version
+        parchment {
+            mappingsVersion = parchment_mappings_version
+            minecraftVersion = parchment_minecraft_version
+        }
+    }
+} else {
+    apply plugin: 'net.neoforged.moddev'
+    neoForge {
+        neoFormVersion = neo_form_version
+        parchment {
+            mappingsVersion = parchment_mappings_version
+            minecraftVersion = parchment_minecraft_version
+        }
     }
 }
 
 dependencies {
     // The API, at compile time only: at run time its classes come from the MCHeli mod jar.
-    compileOnly "com.ivomens.mcheli:mcheli-revived-api:${mcheli_api_version}"
+    compileOnly "com.ivomens.mcheli:${mcheli_api_artifact}:${mcheli_api_version}"
 }
 
 // The source and resource folders, handed to the loader modules.
