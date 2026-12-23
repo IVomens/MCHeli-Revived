@@ -697,6 +697,43 @@ Record on a quiet machine; the time numbers are relative to the calibration loop
 does not have to be the one CI uses. If CI keeps failing on time alone, take `server-gate.json`
 from the CI run's artifact, check the numbers, and commit it as the baseline.
 
+### Minecraft 1.20.1
+
+Each Minecraft version is gated against its own baseline (docs/PORT_1_20_1.md §5.7):
+[`server-gate-baseline-1.20.1.json`](../common/src/gametest/resources/bench/server-gate-baseline-1.20.1.json), recorded on
+Forge 47.1.3 the way the 1.21.1 one was recorded on NeoForge (`./gradlew -Pmc=1.20.1 :forge:runBenchmarkGate -Pbench=record`,
+on a fresh test level), and checked with `./gradlew -Pmc=1.20.1 :forge:runBenchmarkGate` (or `:fabric:runBenchmarkGate`).
+Forge 1.20.1's game test server plays in the world its `server.properties` describes, so the build writes vanilla's
+test level there (creative, flat, seed 0, no structures, no mob spawning or weather cycle) and runs the game test,
+benchmark and stress runs in `forge/build/1.20.1/gametest`. The gate logs its run next to every other version's
+baseline (`[bench] side by side with ...`), never failing on them. The first runs, 600 warm-up and 600 measured ticks
+(machine shared with other builds; times in calibration loops, the gate's own unit):
+
+| Tier | | entities | p50 / calibration | alloc KiB/tick | net B/tick/vehicle | tracked |
+|---|---|---:|---:|---:|---:|---:|
+| parked/100 | NeoForge 1.21.1 (baseline) | 375 | 0.172 | 155.6 | 0.47 | 99 |
+| | Forge 1.20.1 (baseline) | 375 | 0.118 | 213.3 | 0.45 | 99 |
+| | Fabric 1.20.1 | 375 | 0.115 | 197.4 | 0.45 | 99 |
+| flying/100 | NeoForge 1.21.1 | 590 | 0.463 | 1,303.4 | 6.71 | 99 |
+| | Forge 1.20.1 | 590 | 0.485 | 1,883.4 | 6.91 | 96 |
+| | Fabric 1.20.1 | 590 | 0.430 | 1,643.2 | 6.91 | 96 |
+| firefight/100 | NeoForge 1.21.1 | 5,672 | 1.190 | 4,014.2 | 23.56 | 100 |
+| | Forge 1.20.1 | 2,825 | 1.578 | 5,498.0 | 22.12 | 99 |
+| | Fabric 1.20.1 | 2,740 | 1.260 | 5,160.6 | 22.23 | 99 |
+
+The bytes MCHeli sends are the same: in `flying` every vehicle's moves and rotations cost 660.0 B/tick on both
+versions and the per-vehicle figure differs only by the tracked count (1.20.1 decides an entity's tracking range
+from the server's view distance and its own chunk check, 96 of 100 here); `parked` differs by vanilla's periodic
+position updates (29.4 against 31.2 B/tick of moves). What differs is the scene vanilla builds around it: 1.20.1
+has no per-player view distance (1.20.2 added it), so the benchmark's crew players, which ask for 2 chunks, load
+and tick the server's 12 like the observer. More chunks tick (allocation samples of the measured ticks are led by
+vanilla's chunk ticking: `ServerChunkCache$ChunkAndHolder`, `ChunkHolder.getTickingChunk`'s `Optional`, random
+ticks, and Forge's fluid type checks in `Entity.baseTick`; no MCHeli frame is among the sites 1.21.1 does not
+have), and in `firefight` the rounds fly on through chunks that tick instead of freezing at the edge of the crew's
+small ones, so half as many are alive (2,280 against 3,993). The 1.20.1 numbers are therefore compared with the
+1.20.1 baseline only; a missing fast path would show as a gap in the bytes per vehicle or in a tier whose scene
+is the same on both versions, and none does.
+
 ## Client benchmark
 
 `/mcheli benchmark client` (single player, cheats allowed; `ClientBenchmark = false` in mcheli.cfg
