@@ -86,11 +86,12 @@ final class ForgeClientEvents {
         }
     }
 
+    /** The frame's partial tick, which stays put while the game is paused, as NeoForge's render frame events give. */
     private static void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             ClientEventHooks.onRenderFrameStart(event.renderTickTime);
         } else {
-            ClientEventHooks.onRenderFrameEnd(event.renderTickTime);
+            ClientEventHooks.onRenderFrameEnd();
         }
     }
 

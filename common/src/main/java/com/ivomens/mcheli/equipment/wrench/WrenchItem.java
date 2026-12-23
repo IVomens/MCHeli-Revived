@@ -3,6 +3,7 @@ package com.ivomens.mcheli.equipment.wrench;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftPicking;
 import com.ivomens.mcheli.aircraft.VehicleTool;
+import com.ivomens.mcheli.compat.Enchantments;
 import com.ivomens.mcheli.compat.StackData;
 import com.ivomens.mcheli.compat.Stacks;
 import com.ivomens.mcheli.platform.LocalClient;
@@ -10,7 +11,6 @@ import com.ivomens.mcheli.sound.ModSounds;
 import com.ivomens.mcheli.util.McheliItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -215,13 +215,13 @@ public class WrenchItem extends McheliItem implements VehicleTool {
     }
 
     @Override
-    public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.value().isSupportedItem(stack);
+    protected boolean takesEnchantment(ItemStack stack, Enchantment enchantment) {
+        return Enchantments.isSupportedItem(enchantment, stack);
     }
 
     @Override
-    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.value().isPrimaryItem(stack);
+    protected boolean offersEnchantment(ItemStack stack, Enchantment enchantment) {
+        return Enchantments.isPrimaryItem(enchantment, stack);
     }
 
     @Override

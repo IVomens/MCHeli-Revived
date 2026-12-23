@@ -40,16 +40,39 @@ addVersionOverlay(sourceSets.gametest.java, 'gametest', 'sharedGametestJava')
 
 // The unit tests run on plain vanilla Minecraft (mcheli.minecraft-conventions). Tests that need the mod set up by
 // a loader (the content, config, HUD and network goldens) live in :neoforge.
-// The access transformer is written in Mojang names. On 1.20.1 (ModDevGradle legacy, mcp_version) the setup applies it
-// to the SRG-named game before renaming it, so it gets the SRG copy, with the 1.20.1 overlay's own entries
-// (AccessTransformerFile in buildSrc; docs/PORT_1_20_1.md §2.4).
-if (project.hasProperty('mcp_version')) {
-    minecraftSetup.setAccessTransformers(AccessTransformerFile.srg(project, files('src/main/resources/META-INF/accesstransformer.cfg',
-            "src/${mcOverlay}/resources/META-INF/accesstransformer.cfg").filter { it.isFile() }))
-} else {
-    minecraftSetup.setAccessTransformers(files('src/main/resources/META-INF/accesstransformer.cfg'))
-}
 minecraftSetup.addModdingDependenciesTo(sourceSets.gametest)
+
+// The access transformer, in Mojang names: src/main/resources/META-INF/accesstransformer.cfg, unless the selected
+// version's overlay has its own (src/mc1201/resources/...), which then replaces it in the resources too.
+// AccessTransformerVersionsTest keeps the versions' files in step.
+var sharedAccessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+var overlayAccessTransformer = file("src/${mcOverlay}/resources/META-INF/accesstransformer.cfg")
+var accessTransformer = overlayAccessTransformer.exists() ? overlayAccessTransformer : sharedAccessTransformer
+if (accessTransformer == overlayAccessTransformer) {
+    tasks.named('processResources', ProcessResources) {
+        filesMatching('META-INF/accesstransformer.cfg') { details ->
+            if (details.file == sharedAccessTransformer) details.exclude()
+        }
+    }
+}
+if (project.hasProperty('mcp_version')) {
+    // ModDevGradle's legacy (MCP) setup matches access transformers in SRG names, as Forge 1.20.1 does. The mappings
+    // come from :api's setup of the same Minecraft, which applies no access transformer (this module's own setup
+    // takes the transformer as an input, so its mappings cannot be used to write it).
+    evaluationDependsOn(':api')
+    var apiMinecraft = project(':api').tasks.named('createMinecraftArtifacts')
+    var srgAccessTransformer = tasks.register('srgAccessTransformer', SrgAccessTransformer) {
+        dependsOn apiMinecraft
+        source = accessTransformer
+        mappings = layout.file(providers.provider {
+            apiMinecraft.get().additionalResults.get()['namedToIntermediaryMapping']
+        })
+        output = layout.buildDirectory.file('moddev/srg/accesstransformer.cfg')
+    }
+    minecraftSetup.setAccessTransformers(files(srgAccessTransformer.flatMap { it.output }))
+} else {
+    minecraftSetup.setAccessTransformers(files(accessTransformer))
+}
 
 dependencies {
     api project(':core')

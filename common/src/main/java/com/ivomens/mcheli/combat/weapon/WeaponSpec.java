@@ -2,6 +2,7 @@ package com.ivomens.mcheli.combat.weapon;
 
 import com.ivomens.mcheli.combat.projectile.behaviour.WeaponBehaviourSet;
 import com.ivomens.mcheli.combat.projectile.behaviour.WeaponBehaviours;
+import com.ivomens.mcheli.compat.Holders;
 import com.ivomens.mcheli.content.def.weapon.BuckshotPellet;
 import com.ivomens.mcheli.content.def.weapon.DecayCurve;
 import com.ivomens.mcheli.content.def.weapon.MineFuze;
@@ -18,7 +19,6 @@ import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
@@ -300,7 +300,7 @@ public record WeaponSpec(WeaponDefinition definition, @Nullable DamageFactor dam
         for (PotionEffectSpec spec : specs) {
             BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, spec.effect()))
                     .ifPresent(potion -> effects.add(new WeaponPotionEffect(
-                            new MobEffectInstance(potion, spec.duration(), spec.amplifier(), false, true),
+                            Holders.effectInstance(potion, spec.duration(), spec.amplifier(), false, true),
                             spec.startDist(), spec.endDist())));
         }
         return effects;

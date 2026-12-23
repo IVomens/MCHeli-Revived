@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.bench;
 
+import com.ivomens.mcheli.gametest.compat.EntityDataIds;
 import net.minecraft.network.syncher.EntityDataAccessor;
 
 import javax.annotation.Nullable;
@@ -34,8 +35,7 @@ final class EntityDataNames {
                 try {
                     field.setAccessible(true);
                     EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) field.get(null);
-                    // the accessor's hash code is its id on every version (getId() on 1.20.1, id() on 1.21)
-                    names.putIfAbsent(accessor.hashCode(), c.getSimpleName() + "#" + field.getName());
+                    names.putIfAbsent(EntityDataIds.id(accessor), c.getSimpleName() + "#" + field.getName());
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     // a field we cannot read keeps its number
                 }
