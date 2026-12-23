@@ -11,6 +11,7 @@ plugins {
 
 evaluationDependsOn(':forge')
 def forgeProject = project(':forge')
+layout.buildDirectory = layout.projectDirectory.dir("build/${mc}")
 def gameDir = rootProject.file("run/${mc}-neoforge")
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(project.java_version as int)

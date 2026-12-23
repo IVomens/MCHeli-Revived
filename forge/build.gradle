@@ -286,12 +286,6 @@ tasks.named('processResources', ProcessResources) {
             line.contains('"compatibilityLevel"') ? line + "\n  \"refmap\": \"${refmap}\"," : line
         }
     }
-    // The bundled resources' pack format is the selected version's (pack_format in versions/<mc>.properties).
-    var packFormat = project.pack_format.toString()
-    inputs.property 'packFormat', packFormat
-    filesMatching('pack.mcmeta') {
-        filter { String line -> line.replaceFirst(/"pack_format": *\d+/, "\"pack_format\": ${packFormat}") }
-    }
     // The access transformers are written in Mojang names (the shared one, the 1.20.1 overlay's and this module's);
     // the jar gets the SRG one below.
     exclude 'META-INF/accesstransformer.cfg'

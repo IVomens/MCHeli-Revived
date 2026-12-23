@@ -1,24 +1,23 @@
 package com.ivomens.mcheli.forge;
 
+import com.ivomens.mcheli.datalayout.TagConvention;
 import com.ivomens.mcheli.platform.PackHelper;
-import net.minecraft.SharedConstants;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.flag.FeatureFlagSet;
 
-/**
- * The metadata of MCHeli's built-in packs (add-ons, generated recipes, legacy models), hidden from the pack screens
- * like on NeoForge. Minecraft 1.20.1 has {@code Pack.Info} where 1.21.1 has {@code Pack.Metadata}, and the hidden
- * flag is Forge's own; the pack matches the running game's formats, so it is never reported as incompatible.
- */
+/** MCHeli's built-in packs on Forge 1.20.1, hidden from the pack screens like on NeoForge. */
 public class ForgePackHelper implements PackHelper {
 
+    /** Minecraft 1.20.1's pack metadata is {@code Pack.Info}; its hidden flag is Forge's own (the fifth argument). */
     @Override
-    public Pack.Info hiddenPackMetadata(Component description) {
-        return new Pack.Info(description,
-                SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA),
-                SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES),
-                FeatureFlagSet.of(), true);
+    @SuppressWarnings("unchecked")
+    public <T> T hidden(T metadata) {
+        Pack.Info visible = (Pack.Info) metadata;
+        return (T) new Pack.Info(visible.description(), visible.dataFormat(), visible.resourceFormat(),
+                visible.requestedFeatures(), true);
+    }
+
+    @Override
+    public TagConvention tagConvention() {
+        return TagConvention.FORGE;
     }
 }
