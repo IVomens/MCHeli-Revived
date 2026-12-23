@@ -47,15 +47,6 @@ import java.util.List;
 @Mixin(Entity.class)
 public abstract class MixinEntityCollision {
 
-    @Shadow
-    public abstract float maxUpStep();
-
-    @Shadow
-    public abstract boolean onGround();
-
-    @Shadow
-    public abstract Level level();
-
     /** The same on both versions. */
     @Shadow
     private static Vec3 collideWithShapes(Vec3 movement, AABB box, List<VoxelShape> shapes) {
@@ -89,14 +80,15 @@ public abstract class MixinEntityCollision {
         boolean cutY = movement.y != collided.y;
         boolean cutZ = movement.z != collided.z;
         boolean landed = cutY && movement.y < 0.0;
-        float maxUpStep = maxUpStep();
-        if (maxUpStep > 0.0F && (landed || onGround()) && (cutX || cutZ)) {
+        Entity self = (Entity) (Object) this;
+        float maxUpStep = self.maxUpStep();
+        if (maxUpStep > 0.0F && (landed || self.onGround()) && (cutX || cutZ)) {
             AABB start = landed ? box.move(0.0, collided.y, 0.0) : box;
             AABB around = start.expandTowards(movement.x, maxUpStep, movement.z);
             if (!landed) {
                 around = around.expandTowards(0.0, -1.0E-5F, 0.0);
             }
-            List<VoxelShape> colliders = mcheli$colliders((Entity) (Object) this, level(), entityShapes, around);
+            List<VoxelShape> colliders = mcheli$colliders(self, self.level(), entityShapes, around);
             for (float height : mcheli$stepHeights(start, colliders, maxUpStep, (float) collided.y)) {
                 Vec3 stepped = collideWithShapes(new Vec3(movement.x, height, movement.z), start, colliders);
                 if (stepped.horizontalDistanceSqr() > collided.horizontalDistanceSqr()) {
