@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.entity.Entity;
 
 import java.util.concurrent.atomic.AtomicLong;
@@ -35,7 +34,7 @@ public final class BeaconBehaviour implements VehicleBehaviour {
                 .apply(instance, Settings::new));
 
         static Settings decode(CompoundTag tag) {
-            return CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow(IllegalArgumentException::new);
+            return ExampleCodecs.decode(CODEC, tag);
         }
     }
 

@@ -10,19 +10,16 @@ import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
 import com.ivomens.mcheli.combat.projectile.ProjectileKind;
 import com.ivomens.mcheli.combat.weapon.WeaponSpec;
 import com.ivomens.mcheli.combat.weapon.Weapons;
-import com.ivomens.mcheli.example.ExampleAddon;
 import com.ivomens.mcheli.example.weapon.ExampleBehaviours;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +29,6 @@ import java.util.Optional;
  * its pack picked the behaviours up, the beam-riding missile flies onto its gunner's line of sight, and the EMP
  * rocket stops a helicopter's engine for its four seconds.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleWeaponGameTests {
 
     private static final String BEAM_RIDER = "example_beam_rider";
@@ -45,9 +40,19 @@ public final class ExampleWeaponGameTests {
     private ExampleWeaponGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(ExampleWeaponGameTests.class, "exampleWeaponsUseTheAddonBehaviours", 20,
+                        ExampleWeaponGameTests::exampleWeaponsUseTheAddonBehaviours),
+                ExampleGameTests.test(ExampleWeaponGameTests.class, "beamRiderFliesAlongTheGunnersSight", 100,
+                        ExampleWeaponGameTests::beamRiderFliesAlongTheGunnersSight),
+                ExampleGameTests.test(ExampleWeaponGameTests.class, "empRocketStopsAnEngine", 200,
+                        ExampleWeaponGameTests::empRocketStopsAnEngine));
+    }
+
     /** The weapons of the addon's pack name behaviours its provider registered. */
-    @GameTest(template = "empty", timeoutTicks = 20)
-    public static void exampleWeaponsUseTheAddonBehaviours(GameTestHelper h) {
+    private static void exampleWeaponsUseTheAddonBehaviours(GameTestHelper h) {
         WeaponInfo beamRider = weapon(BEAM_RIDER);
         check(beamRider.guidance().equals(Optional.of(ExampleBehaviours.BEAM_RIDER)), "beam rider guidance "
                 + beamRider.guidance());
@@ -61,9 +66,8 @@ public final class ExampleWeaponGameTests {
      * A gunner looks east; the missile is launched three blocks to the side of his line of sight, angled off it.
      * The law brings it onto the line and keeps it there.
      */
-    @GameTest(template = "empty", timeoutTicks = 100)
-    public static void beamRiderFliesAlongTheGunnersSight(GameTestHelper h) {
-        ServerPlayer gunner = h.makeMockServerPlayerInLevel();
+    private static void beamRiderFliesAlongTheGunnersSight(GameTestHelper h) {
+        ServerPlayer gunner = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         Vec3 eyeAt = h.absoluteVec(new Vec3(2, 12, 8));
         gunner.moveTo(eyeAt.x, eyeAt.y - gunner.getEyeHeight(), eyeAt.z, -90.0F, 0.0F);
         gunner.setYHeadRot(-90.0F);
@@ -84,8 +88,7 @@ public final class ExampleWeaponGameTests {
     }
 
     /** The EMP rocket bursts over a parked helicopter: no blast, and its engine is dead for four seconds. */
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void empRocketStopsAnEngine(GameTestHelper h) {
+    private static void empRocketStopsAnEngine(GameTestHelper h) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);

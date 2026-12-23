@@ -7,18 +7,15 @@ import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.api.vehicle.extension.VehicleExtensions;
 import com.ivomens.mcheli.example.BeaconBehaviour;
-import com.ivomens.mcheli.example.ExampleAddon;
 import com.ivomens.mcheli.example.ExampleExtensions;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,8 +24,6 @@ import java.util.Optional;
  * The example addon's vehicle extensions, from its own jar: the pack's {@code example_hovercraft} hovers and flies
  * as {@code HovercraftModel} says, and its beacon behaviour pulses on the server.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleExtensionGameTests {
 
     private static final String HOVERCRAFT = "example_hovercraft";
@@ -43,12 +38,18 @@ public final class ExampleExtensionGameTests {
     private ExampleExtensionGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(ExampleExtensionGameTests.class, "hovercraftFliesAndBeaconPulses", 200,
+                        ExampleExtensionGameTests::hovercraftFliesAndBeaconPulses));
+    }
+
     /**
      * The hovercraft rises to its cushion height over a stone floor, then the forward key is held for a while: it
      * covers exactly the distance the model's thrust and drag give, and its beacon pulsed every ten ticks.
      */
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void hovercraftFliesAndBeaconPulses(GameTestHelper h) {
+    private static void hovercraftFliesAndBeaconPulses(GameTestHelper h) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);

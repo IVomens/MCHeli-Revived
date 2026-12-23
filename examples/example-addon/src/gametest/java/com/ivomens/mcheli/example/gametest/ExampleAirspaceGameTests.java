@@ -8,12 +8,11 @@ import com.ivomens.mcheli.api.event.Subscription;
 import com.ivomens.mcheli.api.event.VehicleBoardAttempt;
 import com.ivomens.mcheli.api.event.VehicleDamaged;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
-import com.ivomens.mcheli.example.ExampleAddon;
 import com.ivomens.mcheli.example.ExampleConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,16 +20,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 /**
  * The addon's airspace rules ({@code ExampleAirspace}): a player inside spawn protection cannot take a
  * helicopter's pilot seat until the protection goes, and vehicles take half damage from the configured mod's
  * damage types. In a batch of their own, as the spawn protection of the tests is one area at a time.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleAirspaceGameTests {
 
     private static final String BATCH = "mcheli_example_airspace";
@@ -39,11 +36,19 @@ public final class ExampleAirspaceGameTests {
     private ExampleAirspaceGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(BATCH, ExampleAirspaceGameTests.class, "noFlyZoneKeepsPilotsOut", 400,
+                        ExampleAirspaceGameTests::noFlyZoneKeepsPilotsOut),
+                ExampleGameTests.test(BATCH, ExampleAirspaceGameTests.class, "halvesDamageFromTheConfiguredMod", 100,
+                        ExampleAirspaceGameTests::halvesDamageFromTheConfiguredMod));
+    }
+
     /** Clicks every half second: refused while the area is protected, seated once it no longer is. */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 400)
-    public static void noFlyZoneKeepsPilotsOut(GameTestHelper h) {
+    private static void noFlyZoneKeepsPilotsOut(GameTestHelper h) {
         AircraftEntity ac = spawnHelicopter(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         Vec3 near = h.absoluteVec(new Vec3(10, 1, 8));
         player.moveTo(near.x, near.y, near.z);
         TestSpawnProtection.protect(h.getLevel(), BoundingBox.fromCorners(h.absolutePos(new BlockPos(-8, -8, -8)),
@@ -77,8 +82,7 @@ public final class ExampleAirspaceGameTests {
     }
 
     /** With {@code halfDamageFromMod} naming vanilla, a later listener sees a vanilla hit halved; empty, whole. */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
-    public static void halvesDamageFromTheConfiguredMod(GameTestHelper h) {
+    private static void halvesDamageFromTheConfiguredMod(GameTestHelper h) {
         AircraftEntity ac = spawnHelicopter(h);
         float[] seen = {-1.0F};
         // registered after the addon's listener, so it sees the addon's change

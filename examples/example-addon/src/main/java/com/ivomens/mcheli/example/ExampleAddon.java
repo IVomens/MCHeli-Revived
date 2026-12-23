@@ -6,9 +6,6 @@ import net.minecraft.ResourceLocationException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,8 +17,11 @@ import java.util.concurrent.atomic.AtomicLong;
  * protection when the server config says so ({@link ExampleConfig}). It also turns tagged armor stands into
  * radar targets ({@link ExampleTargets}), orders wingmen through the API ({@link ExampleWingmen}) and keeps a
  * sortie count on every vehicle with the API's vehicle data ({@link ExampleSorties}).
+ * <p>
+ * This code is the same on every Minecraft version and loader; only the small entry points of each loader
+ * ({@code src/neoforge} for NeoForge 1.21.1, {@code src/forge} for Forge and NeoForge 1.20.1) differ, and they call
+ * {@link #init()} and build the config from {@link ExampleConfig}.
  */
-@Mod(ExampleAddon.MOD_ID)
 public final class ExampleAddon {
 
     public static final String MOD_ID = "mcheli_example";
@@ -31,9 +31,11 @@ public final class ExampleAddon {
     /** The shots fired since the game started; cancelled ones do not count. */
     private static final AtomicLong SHOTS = new AtomicLong();
 
-    public ExampleAddon(ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, ExampleConfig.SPEC);
+    private ExampleAddon() {
+    }
 
+    /** Called once by the loader's entry point, while the mod is constructed. MCHeli is loaded by then. */
+    public static void init() {
         McheliApi api = McheliApi.get();
         LOGGER.info("MCHeli API {} found", api.apiVersion());
         api.events().register(WeaponFired.class, ExampleAddon::onWeaponFired);

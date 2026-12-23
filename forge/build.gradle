@@ -244,12 +244,22 @@ tasks.matching { it.name in ['runGameTestServer', 'runBenchmarks', 'runBenchmark
 }
 
 configurations {
+    // The mod jar in Mojang names (-forge-dev), for the example addon's game tests, which compile against it and
+    // load it as a separate mod the way a player's mods folder does (as :neoforge's modJar on 1.21.1).
+    modJar {
+        canBeConsumed = true
+        canBeResolved = false
+    }
     // Mods for the development runs only, never bundled (localRuntime 'group:mod:version').
     localRuntime
     runtimeClasspath.extendsFrom localRuntime
     // the client scenes (dev scene, client stress, render check) run from the game test source set
     gametestRuntimeClasspath.extendsFrom localRuntime
 }
+artifacts {
+    modJar tasks.named('jar')
+}
+
 // SRG-named mods (Flywheel's Forge jar) remapped to Mojang names for the development runs.
 def modLocalRuntime = obfuscation.createRemappingConfiguration(configurations.localRuntime)
 

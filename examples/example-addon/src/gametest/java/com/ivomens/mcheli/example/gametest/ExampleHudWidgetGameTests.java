@@ -12,9 +12,9 @@ import com.ivomens.mcheli.example.ExampleClockWidget;
 import com.ivomens.mcheli.hud.client.widget.HudLayout;
 import com.ivomens.mcheli.hud.client.widget.HudWidgetLayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,8 +22,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 /**
  * The addon's HUD widget, {@link ExampleClockWidget}, registered through the client API from the addon's jar and
@@ -31,8 +31,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * game test server never runs, so the test registers it under an id of its own. The server has no screen: the
  * layer draws on a {@link TextCanvas}.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleHudWidgetGameTests {
 
     private static final String HELICOPTER = "ah-64";
@@ -40,9 +38,17 @@ public final class ExampleHudWidgetGameTests {
     private ExampleHudWidgetGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(ExampleHudWidgetGameTests.class, "clockReadsTheTimeOfDay", 20,
+                        ExampleHudWidgetGameTests::clockReadsTheTimeOfDay),
+                ExampleGameTests.test(ExampleHudWidgetGameTests.class, "clockWidgetDrawsForThePilot", 300,
+                        ExampleHudWidgetGameTests::clockWidgetDrawsForThePilot));
+    }
+
     /** The clock reads the world's time of day, with tick 0 at 06:00. */
-    @GameTest(template = "empty", timeoutTicks = 20)
-    public static void clockReadsTheTimeOfDay(GameTestHelper h) {
+    private static void clockReadsTheTimeOfDay(GameTestHelper h) {
         check(ExampleClockWidget.clock(0).equals("06:00"), "tick 0 is " + ExampleClockWidget.clock(0));
         check(ExampleClockWidget.clock(6500).equals("12:30"), "tick 6500 is " + ExampleClockWidget.clock(6500));
         check(ExampleClockWidget.clock(18000).equals("00:00"), "tick 18000 is " + ExampleClockWidget.clock(18000));
@@ -51,8 +57,7 @@ public final class ExampleHudWidgetGameTests {
     }
 
     /** The pilot sees the clock in his HUD; once unsubscribed it is gone. */
-    @GameTest(template = "empty", timeoutTicks = 300)
-    public static void clockWidgetDrawsForThePilot(GameTestHelper h) {
+    private static void clockWidgetDrawsForThePilot(GameTestHelper h) {
         h.setBlock(new BlockPos(8, 0, 8), Blocks.STONE);
         ServerLevel level = h.getLevel();
         if (!(VehicleTypes.get(VehicleKind.HELICOPTER, HELICOPTER).flatMap(VehicleTypes::item).orElse(null)
@@ -62,7 +67,7 @@ public final class ExampleHudWidgetGameTests {
         }
         Vec3 pos = h.absoluteVec(new Vec3(8, 1.5, 8));
         AircraftEntity ac = item.createAircraft(level, pos.x, pos.y, pos.z, new ItemStack(item));
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         player.moveTo(pos.x + 2, pos.y, pos.z);
         level.addFreshEntity(ac);
 

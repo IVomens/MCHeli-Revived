@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="LGPL-3.0-only"
+
+# The example addon's game tests, a mod of their own so the addon's jar stays as it ships. Its mixin config
+# (mcheli_example_test.mixins.json: a game test server never has spawn protection; this lets a test switch it on for
+# an area) is passed to the run by the build, as Forge 47 reads mixin configs from a jar's manifest only.
+[[mods]]
+modId="mcheli_example_test"
+version="1.0.0"
+displayName="MCHeli Example Addon Game Tests"
+description='''Game tests that run the example addon next to MCHeli: Revived.'''
+
+[[dependencies.mcheli_example_test]]
+    modId="mcheli_example"
+    mandatory=true
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.mcheli_example_test]]
+    modId="mcheli"
+    mandatory=true
+    versionRange="[2.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
