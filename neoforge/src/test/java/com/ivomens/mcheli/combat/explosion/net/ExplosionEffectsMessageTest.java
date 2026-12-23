@@ -6,10 +6,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.VarInt;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -49,7 +46,7 @@ class ExplosionEffectsMessageTest {
     @Test
     void aTickOfExplosionsRoundTrips() {
         ExplosionEffectsMessage message = new ExplosionEffectsMessage(aTick());
-        RegistryFriendlyByteBuf buf = buffer();
+        FriendlyByteBuf buf = buffer();
         ExplosionEffectsMessage.TYPE.codec().encode(buf, message);
         assertEquals(message, ExplosionEffectsMessage.TYPE.codec().decode(buf));
         assertEquals(0, buf.readableBytes());
@@ -57,7 +54,7 @@ class ExplosionEffectsMessageTest {
 
     @Test
     void theBytesAreTheRecordedOnes() throws NoSuchAlgorithmException {
-        RegistryFriendlyByteBuf buf = buffer();
+        FriendlyByteBuf buf = buffer();
         ExplosionEffectsMessage.TYPE.codec().encode(buf, new ExplosionEffectsMessage(aTick()));
         assertEquals(TICK_SHA256,
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(ByteBufUtil.getBytes(buf))));
@@ -67,9 +64,9 @@ class ExplosionEffectsMessageTest {
     void anExplosionWithoutBlocksNearTheOneBeforeIsAFewBytes() {
         ExplosionEffect first = effect(new Vec3(100.37, 64.5, -200.01), 2.0F, false, 0);
         ExplosionEffect second = effect(new Vec3(103.89, 65.1, -190.66), 2.0F, false, 0);
-        RegistryFriendlyByteBuf one = buffer();
+        FriendlyByteBuf one = buffer();
         ExplosionEffectsMessage.TYPE.codec().encode(one, new ExplosionEffectsMessage(List.of(first)));
-        RegistryFriendlyByteBuf two = buffer();
+        FriendlyByteBuf two = buffer();
         ExplosionEffectsMessage.TYPE.codec().encode(two, new ExplosionEffectsMessage(List.of(first, second)));
         // flags, offsets of 3.5, 0.6 and 9.4 blocks in 3, 2 and 3 bytes; the size repeats
         assertEquals(9, two.readableBytes() - one.readableBytes());
@@ -85,12 +82,12 @@ class ExplosionEffectsMessageTest {
         assertThrows(EncoderException.class,
                 () -> ExplosionEffectsMessage.TYPE.codec().encode(buffer(), new ExplosionEffectsMessage(tooManyBlocks)));
 
-        RegistryFriendlyByteBuf hostile = buffer();
-        VarInt.write(hostile, 1);
+        FriendlyByteBuf hostile = buffer();
+        hostile.writeVarInt(1);
         hostile.writeByte(4); // has blocks
         hostile.writeByte(0).writeByte(0).writeByte(0);
         hostile.writeFloat(1.0F);
-        VarInt.write(hostile, ExplosionEffect.MAX_POSITIONS + 1);
+        hostile.writeVarInt(ExplosionEffect.MAX_POSITIONS + 1);
         assertThrows(DecoderException.class, () -> ExplosionEffectsMessage.TYPE.codec().decode(hostile));
     }
 
@@ -127,8 +124,7 @@ class ExplosionEffectsMessageTest {
         return new ExplosionEffect(pos, size, inWater, list);
     }
 
-    private static RegistryFriendlyByteBuf buffer() {
-        return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+    private static FriendlyByteBuf buffer() {
+        return new FriendlyByteBuf(Unpooled.buffer());
     }
 }

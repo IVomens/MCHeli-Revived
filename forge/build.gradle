@@ -354,3 +354,41 @@ configurations.configureEach {
         }
     }
 }
+
+// The unit tests of :neoforge, which hold the content, HUD, config and inspector goldens, run here too: Forge 47 has
+// no JUnit launcher that loads the mod (NeoForge's unitTest), and these tests need none, only vanilla bootstrapped
+// (MinecraftBootstrap) and the mod's classes. They compare with the same goldens (neoforge/src/test/resources). Left
+// out, each for its reason: WirePayloadTest tests the NeoForge glue; MessageCodecTest records the bytes of every
+// message, and 1.20.1 writes a chat component as JSON where 1.21.1 writes NBT (compat.WireCodecs), so TitleMessage's
+// bytes are another version's; EntityVertexWriterTest drives 1.21's vertex buffers (ByteBufferBuilder, MeshData),
+// which 1.20.1 does not have. docs/PORT_1_20_1.md (WP16b) has the list.
+var neoforgeTests = rootProject.file('neoforge/src/test')
+sourceSets.test.java.srcDir(new File(neoforgeTests, 'java'))
+sourceSets.test.java.exclude('com/ivomens/mcheli/neoforge/**', '**/networking/MessageCodecTest.java',
+        '**/networking/MessageSamples.java', '**/client/render/EntityVertexWriterTest.java')
+sourceSets.test.resources.srcDir(new File(neoforgeTests, 'resources'))
+legacyForge.addModdingDependenciesTo(sourceSets.test)
+
+dependencies {
+    testCompileOnly libs.lombok
+    // see :neoforge: the formula compiler is tested against the expression engine HUD formulas were written for
+    testImplementation libs.aviator
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
+}
+
+test {
+    // the same settings as :neoforge's unit tests
+    maxHeapSize = '2g'
+    // Minecraft's logging setup writes logs/latest.log into the working directory
+    var testRun = layout.buildDirectory.dir('test-run').get().asFile
+    workingDir = testRun
+    doFirst { testRun.mkdirs() }
+    systemProperty 'architecture.mainClasses', sourceSets.main.output.classesDirs.asPath
+    // compared only: the goldens are recorded on 1.21.1 (./gradlew :neoforge:test -Pgolden=record)
+    systemProperty 'mcheli.golden', 'compare'
+    systemProperty 'mcheli.golden.testDir', new File(neoforgeTests, 'resources/golden').absolutePath
+    systemProperty 'mcheli.golden.commit', GitCommit.shortHash()
+    systemProperty 'mcheli.mainResources', project(':common').file('src/main/resources').absolutePath
+    systemProperty 'mcheli.testResources', new File(neoforgeTests, 'resources').absolutePath
+}

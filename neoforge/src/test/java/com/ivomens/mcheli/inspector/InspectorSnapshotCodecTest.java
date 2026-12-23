@@ -3,10 +3,7 @@ package com.ivomens.mcheli.inspector;
 import com.ivomens.mcheli.golden.MinecraftBootstrap;
 import com.ivomens.mcheli.inspector.net.InspectorReplyMessage;
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -53,8 +50,7 @@ class InspectorSnapshotCodecTest {
     void replyMessageSurvivesARoundTrip() {
         InspectorReplyMessage denied = new InspectorReplyMessage(InspectorReplyMessage.Status.DENIED,
                 InspectorSnapshot.empty(7));
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         InspectorReplyMessage.TYPE.codec().encode(buffer, denied);
         InspectorReplyMessage copy = InspectorReplyMessage.TYPE.codec().decode(buffer);
         assertEquals(denied, copy);

@@ -1,8 +1,11 @@
 package com.ivomens.mcheli.golden.content;
 
+import com.ivomens.mcheli.compat.Stacks;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -229,8 +232,11 @@ public final class InfoDump {
         } else if (value instanceof Vector3f v) {
             return "(" + v.x + ", " + v.y + ", " + v.z + ")";
         } else if (value instanceof ItemStack stack) {
-            return stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem())
-                    + (stack.getComponentsPatch().isEmpty() ? "" : " " + stack.getComponentsPatch());
+            String item = stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem());
+            // a stack with more than its item and count (components on 1.21.1, a tag on 1.20.1) as it is saved
+            return ItemStack.matches(stack, new ItemStack(stack.getItem(), stack.getCount())) ? item : item + " "
+                    + Stacks.save(stack, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY),
+                            new CompoundTag());
         } else if (value instanceof Quaternionf q) {
             return "(" + q.x + ", " + q.y + ", " + q.z + ", " + q.w + ")";
         } else if (value instanceof AABB box) {

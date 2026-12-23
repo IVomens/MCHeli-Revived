@@ -5,9 +5,7 @@ import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +36,7 @@ class RadarContactsMessageTest {
     @Test
     void aSnapshotRoundTrips() {
         RadarContactsMessage message = snapshot();
-        RegistryFriendlyByteBuf buf = buffer();
+        FriendlyByteBuf buf = buffer();
         RadarContactsMessage.TYPE.codec().encode(buf, message);
         RadarContactsMessage copy = RadarContactsMessage.TYPE.codec().decode(buf);
         assertEquals(0, buf.readableBytes());
@@ -52,11 +50,11 @@ class RadarContactsMessageTest {
 
     @Test
     void theBytesAreTheRecordedOnes() {
-        RegistryFriendlyByteBuf buf = buffer();
+        FriendlyByteBuf buf = buffer();
         RadarContactsMessage.TYPE.codec().encode(buf, snapshot());
         assertEquals(SNAPSHOT_SHA256, sha256(ByteBufUtil.getBytes(buf)));
 
-        RegistryFriendlyByteBuf small = buffer();
+        FriendlyByteBuf small = buffer();
         RadarContactsMessage.TYPE.codec().encode(small, new RadarContactsMessage(3, -1, 70, 2,
                 List.of(new RadarContact(17, "minecraft:overworld", "Pig", RadarContactKind.OTHER)),
                 List.of(new RadarContactFix(17, 256, -512, 3, 0, 0, 0), new RadarContactFix(20, -1, 0, 1, 5, -6, 7)),
@@ -70,12 +68,12 @@ class RadarContactsMessageTest {
         assertThrows(EncoderException.class, () -> RadarContactsMessage.TYPE.codec().encode(buffer(),
                 new RadarContactsMessage(0, 0, 0, 0, List.of(), List.of(), tooManyIds)));
 
-        RegistryFriendlyByteBuf tooMany = buffer();
+        FriendlyByteBuf tooMany = buffer();
         tooMany.writeVarLong(1).writeVarInt(0).writeVarInt(0).writeVarInt(0);
         tooMany.writeVarInt(RadarContactsMessage.MAX_CONTACTS + 1);
         assertThrows(DecoderException.class, () -> RadarContactsMessage.TYPE.codec().decode(tooMany));
 
-        RegistryFriendlyByteBuf unknownKind = buffer();
+        FriendlyByteBuf unknownKind = buffer();
         unknownKind.writeVarLong(1).writeVarInt(0).writeVarInt(0).writeVarInt(0);
         unknownKind.writeVarInt(1).writeVarInt(2).writeUtf("l").writeUtf("n");
         unknownKind.writeVarInt(RadarContactKind.values().length);
@@ -111,8 +109,7 @@ class RadarContactsMessageTest {
         }
     }
 
-    private static RegistryFriendlyByteBuf buffer() {
-        return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+    private static FriendlyByteBuf buffer() {
+        return new FriendlyByteBuf(Unpooled.buffer());
     }
 }

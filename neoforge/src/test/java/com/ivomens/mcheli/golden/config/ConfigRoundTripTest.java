@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.golden.config;
 
+import com.ivomens.mcheli.compat.MinecraftVersion;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.golden.Golden;
 import com.ivomens.mcheli.golden.LogCapture;
@@ -19,6 +20,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 /**
  * Config golden (docs/ARCHITECTURE.md Part 2, §5.8): sample {@code mcheli.cfg} and
  * {@code mcheli-wingman.cfg} files (old versions, repeated keys, missing keys, values out of range or
@@ -26,6 +29,9 @@ import java.util.stream.Stream;
  * the game writes, plus what it logged; a typed config rewrite has to write the same file.
  */
 class ConfigRoundTripTest {
+
+    /** The Minecraft version the goldens were recorded on; they are compared on 1.20.1 as well. */
+    private static final String RECORDED_ON = "1.21.1";
 
     @TempDir
     Path workDir;
@@ -61,6 +67,10 @@ class ConfigRoundTripTest {
         // the running mod's version is written into the file; keep the golden independent of releases
         String written = read(file).replace("MOD_Version = " + Services.PLATFORM.getModVersion() + "\n",
                 "MOD_Version = <mod version>\n");
+        // and the running Minecraft version, which the goldens hold as they were recorded, on 1.21.1
+        String minecraftVersion = "MOD_MC_Version = " + MinecraftVersion.ID + "\n";
+        assertTrue(written.contains(minecraftVersion), () -> "the file names the running version: " + minecraftVersion);
+        written = written.replace(minecraftVersion, "MOD_MC_Version = " + RECORDED_ON + "\n");
         return report.append(written).toString();
     }
 
