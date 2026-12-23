@@ -64,7 +64,7 @@ public class ItemModelRenderers {
         if (!ModelIds.isInventory(id) || model instanceof ItemBakedModel) {
             return model;
         }
-        IItemModelRenderer renderer = RENDERERS.get(BuiltInRegistries.ITEM.get(id.id()));
+        IItemModelRenderer renderer = RENDERERS.get(BuiltInRegistries.ITEM.get(ModelIds.baseId(id)));
         return renderer != null ? wrapper.create(model, renderer, McheliClient.itemRenderContext()) : model;
     }
 

@@ -23,4 +23,9 @@ public final class ModelIds {
     public static boolean isInventory(ModelResourceLocation model) {
         return ModelResourceLocation.INVENTORY_VARIANT.equals(model.variant());
     }
+
+    /** The id of the item or block whose model this is, without the variant. */
+    public static ResourceLocation baseId(ModelResourceLocation model) {
+        return model.id();
+    }
 }
