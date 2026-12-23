@@ -3,5 +3,8 @@
   "mixins": [
     "MixinEntityCollision",
     "MixinServerEntityTracker"
+  ],
+  "client": [
+    "client.MixinGameRendererGui"
   ]
 }
