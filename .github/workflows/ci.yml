@@ -3,9 +3,8 @@ name: CI
 # Builds every push and pull request: compiles all modules and runs the unit and architecture tests
 # (build, a job per Minecraft version), runs the dedicated-server game tests on every loader of every version in
 # parallel (gametest, a job per version and loader), and checks server performance against a committed baseline
-# (benchmark, a job per version). Minecraft 1.20.1 is being ported (docs/PORT_1_20_1.md): its jobs run, but are
-# allowed to fail until its seams have landed and it compiles; then continue-on-error goes. A newer push to the
-# same branch or pull request cancels the run still going for the older one. When something fails,
+# (benchmark, a job per version). Every job of every version is required, 1.20.1's as well (docs/PORT_1_20_1.md,
+# WP16b). A newer push to the same branch or pull request cancels the run still going for the older one. When something fails,
 # the test reports and game test logs are uploaded so the failure can be read without rerunning it
 # locally. The content job checks the bundled YAML content against the JSON Schemas in schemas/. The
 # addon-template job builds templates/addon-template against this commit's API and mod jars, once per version.
@@ -33,8 +32,6 @@ jobs:
     name: build (${{ matrix.mc }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # 1.20.1 does not compile until its seams land (docs/PORT_1_20_1.md §6); its result is shown, not required.
-    continue-on-error: ${{ matrix.mc == '1.20.1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -99,8 +96,6 @@ jobs:
     name: game tests (${{ matrix.mc }}, ${{ matrix.loader }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # see the build job: 1.20.1 is allowed to fail until its port lands
-    continue-on-error: ${{ matrix.mc == '1.20.1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -142,8 +137,7 @@ jobs:
     # server-gate-baseline.json (server-gate-baseline-1.20.1.json on 1.20.1, docs/PORT_1_20_1.md §5.7).
     # It fails when a tier allocates more than 10 % more per tick, or when its median tick time,
     # divided by a calibration loop timed in the same run, grows by more than 35 %. The results are
-    # always uploaded, so a new baseline can be taken from a CI run as well (1.20.1 has none until its
-    # first passing game tests; until then its job only measures).
+    # always uploaded, so a new baseline can be taken from a CI run as well.
     strategy:
       fail-fast: false
       matrix:
@@ -155,8 +149,6 @@ jobs:
     name: benchmark (${{ matrix.mc }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # see the build job: 1.20.1 is allowed to fail until its port lands
-    continue-on-error: ${{ matrix.mc == '1.20.1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -195,8 +187,6 @@ jobs:
     name: addon template (${{ matrix.mc }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # see the build job: 1.20.1 is allowed to fail until its port lands
-    continue-on-error: ${{ matrix.mc == '1.20.1' }}
     steps:
       - uses: actions/checkout@v4
 
