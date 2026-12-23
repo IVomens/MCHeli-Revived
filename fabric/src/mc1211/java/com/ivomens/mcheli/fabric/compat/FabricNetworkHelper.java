@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 /**
  * Payloads through Fabric's networking API. Both directions' payload types and the server receivers
@@ -64,8 +65,12 @@ public class FabricNetworkHelper implements NetworkHelper {
                 (wire, context) -> spec.onServer().accept((T) wire.payload(), context.player()));
     }
 
-    /** Called by the client initializer; client handlers run on the client thread. */
-    public synchronized void registerClientReceivers() {
+    /**
+     * Called by the client initializer; client handlers run on the client thread. Fabric on 1.21.1 calls play
+     * payload handlers there itself, so {@code clientThread} (which the 1.20.1 half hands each payload to) goes
+     * unused.
+     */
+    public synchronized void registerClientReceivers(Executor clientThread) {
         for (PayloadSpec<?> spec : this.clientbound) {
             registerClientbound(this.types.get(spec.id()), spec);
         }

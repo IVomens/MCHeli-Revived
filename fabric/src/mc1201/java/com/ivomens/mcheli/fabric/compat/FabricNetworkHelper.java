@@ -17,11 +17,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 /**
  * Payloads through Fabric's networking API. The server receivers are registered during common init; the client
- * receivers wait for {@link #registerClientReceivers}, which the client initializer calls, so a dedicated server
- * never loads the client networking classes.
+ * receivers wait for {@link #registerClientReceivers}, which the client initializer calls with the client thread, so
+ * a dedicated server never loads the client networking classes and this class touches no client class.
  * <p>
  * Fabric negotiates channels, not versions, so the protocol version is not checked; both sides run the
  * same jar. A client without MCHeli's channels gets no MCHeli payloads, as on NeoForge.
@@ -59,17 +60,20 @@ public class FabricNetworkHelper implements NetworkHelper {
         });
     }
 
-    /** Called by the client initializer; client handlers run on the client thread. */
-    public synchronized void registerClientReceivers() {
+    /**
+     * Called by the client initializer; client handlers run on {@code clientThread}, the client's main thread: Fabric
+     * on 1.20.1 calls the receivers on the network thread, so each payload is decoded there and handed over.
+     */
+    public synchronized void registerClientReceivers(Executor clientThread) {
         for (PayloadSpec<?> spec : this.clientbound) {
-            registerClientbound(spec);
+            registerClientbound(spec, clientThread);
         }
     }
 
-    private static <T extends Payload> void registerClientbound(PayloadSpec<T> spec) {
+    private static <T extends Payload> void registerClientbound(PayloadSpec<T> spec, Executor clientThread) {
         ClientPlayNetworking.registerGlobalReceiver(spec.id(), (client, handler, buf, sender) -> {
             T payload = spec.decoder().apply(buf);
-            client.execute(() -> spec.onClient().accept(payload));
+            clientThread.execute(() -> spec.onClient().accept(payload));
         });
     }
 

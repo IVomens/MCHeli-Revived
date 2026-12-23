@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallbac
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -49,7 +50,8 @@ public final class McheliFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         McheliClient.init();
-        ((FabricNetworkHelper) Services.NETWORK).registerClientReceivers();
+        // the client thread, which client payload handlers run on
+        ((FabricNetworkHelper) Services.NETWORK).registerClientReceivers(Minecraft.getInstance());
         registerRenderers();
         MenuScreenBindings.register(MenuScreens::register);
         ClientEventHooks.keyMappings().forEach(KeyBindingHelper::registerKeyBinding);
