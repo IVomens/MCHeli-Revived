@@ -39,6 +39,9 @@ dependencies {
 }
 
 test {
+    // The rules read class files and sources, so they run on Java 21 whatever the selected version builds with:
+    // Java17ApiSelfTest compiles its Java 21 fixture against the running JDK's class library (CI installs 17 and 21).
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     // The size rules measure the version overlays of every version, not only the selected one's: SeamContractTest
     // reads them all as well (JavaParser, no compiled classes), so one run checks every version's seams.
     var overlaySources = files(checkedModules.collect { path ->

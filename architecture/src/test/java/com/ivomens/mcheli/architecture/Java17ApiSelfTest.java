@@ -14,6 +14,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** {@link Java17ApiTest} finds what Java 18 to 21 added, and accepts what Java 17 has. */
 class Java17ApiSelfTest {
@@ -55,6 +56,10 @@ class Java17ApiSelfTest {
 
     @Test
     void findsTheJava21Api(@TempDir Path classes) {
+        // The build runs these tests on Java 21 for every Minecraft version (architecture/build.gradle); an IDE run
+        // on an older JDK cannot compile the fixture.
+        assumeTrue(Runtime.version().feature() >= 21,
+                "the Java 21 fixture needs a Java 21 compiler; this JDK is " + Runtime.version());
         compile(classes, "Java21", JAVA_21);
         Set<String> found = Java17ApiTest.violations(new ClassFileImporter().importPath(classes)).keySet();
         for (String expected : List.of(
