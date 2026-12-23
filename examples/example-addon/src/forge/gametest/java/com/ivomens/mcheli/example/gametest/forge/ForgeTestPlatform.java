@@ -29,21 +29,31 @@ public final class ForgeTestPlatform implements ExampleTestPlatform {
     @Override
     public ServerPlayer mockPlayer(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(),
-                "test-mock-player")) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return true;
-            }
-        };
+        ServerPlayer player = new MockPlayer(level, new GameProfile(UUID.randomUUID(), "test-mock-player"));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player);
         return player;
+    }
+
+    /**
+     * A creative player that is never a spectator. A named class rather than an anonymous one: javac 17 rejects an
+     * anonymous subclass of 1.20.1's ServerPlayer, whose constructor's parameters share a name in the compiled game.
+     */
+    private static final class MockPlayer extends ServerPlayer {
+
+        MockPlayer(ServerLevel level, GameProfile profile) {
+            super(level.getServer(), level, profile);
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return true;
+        }
     }
 }

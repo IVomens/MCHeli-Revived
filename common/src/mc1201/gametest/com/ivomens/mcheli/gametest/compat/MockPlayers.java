@@ -46,18 +46,7 @@ public final class MockPlayers {
      */
     public static ServerPlayer mockServerPlayer(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(),
-                "test-mock-player")) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return true;
-            }
-        };
+        ServerPlayer player = new Joined(level, new GameProfile(UUID.randomUUID(), "test-mock-player"), true);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player);
@@ -69,12 +58,7 @@ public final class MockPlayers {
      * {@code GameTestHelper.makeMockServerPlayerInLevel} but with its own name.
      */
     public static ServerPlayer joinNamed(ServerLevel level, GameProfile profile) {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-        };
+        ServerPlayer player = new Joined(level, profile, false);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player);
@@ -95,6 +79,31 @@ public final class MockPlayers {
     }
 
     /** A creative player whose client asks for {@code viewDistance} chunks, which it gets ({@link PlayerViewDistance}). */
+    /**
+     * A joined player that is never a spectator, and creative if asked. A named class rather than an anonymous one:
+     * javac 17 rejects an anonymous subclass of 1.20.1's ServerPlayer, whose constructor's parameters share a name in
+     * the compiled game.
+     */
+    private static final class Joined extends ServerPlayer {
+
+        private final boolean creative;
+
+        Joined(ServerLevel level, GameProfile profile, boolean creative) {
+            super(level.getServer(), level, profile);
+            this.creative = creative;
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return this.creative || super.isCreative();
+        }
+    }
+
     private static final class Observer extends ServerPlayer implements PlayerViewDistance {
 
         private final int viewDistance;
