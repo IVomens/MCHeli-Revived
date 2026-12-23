@@ -1,4 +1,4 @@
-# Fabric 1.21.1
+# Fabric (1.21.1 and 1.20.1)
 
 MCHeli: Revived ships on Fabric next to NeoForge. Both jars come from one codebase; content packs,
 configs and gameplay are identical. This page records how the Fabric build is put together, how each
@@ -44,12 +44,23 @@ cockpit, the HUD, the effects and the livery screens the way the NeoForge client
 * Fabric's runs use `fabric/run`, so the two loaders' configs and saves never mix. The game tests run
   in `fabric/build/1.21.1/gametest`.
 
+### Minecraft 1.20.1
+
+The same module builds the Fabric 1.20.1 jar with `-Pmc=1.20.1` (Fabric API 0.92, Team Reborn Energy 3.0.0,
+Flywheel 1.0.6, Java 17). What differs is in the overlays `fabric/src/mc1211` and `fabric/src/mc1201`
+(docs/PORT_1_20_1.md §5.8): networking and menus (`fabric.compat`), a few small helpers, the mixins whose targets
+differ (`fabric.mixin.compat`, listed in each overlay's `mcheli.fabric.mixins.compat.json`, which the build appends to
+`mcheli.fabric.mixins.json`), and the access widener. On 1.20.1 the payload channels and the menu opening data use
+1.20.1's Fabric API (a channel per payload id, the opening data written into the packet's buffer); the HUD is drawn
+inside 1.20.1's single `Gui.render`, after the camera overlays and after the chat, as on 1.21.1.
+
 ### Access widener
 
-`fabric/src/main/resources/mcheli.accesswidener` holds every entry of common's
-`META-INF/accesstransformer.cfg`, including those NeoForge's own transformer also opens, plus the few
-the Fabric glue needs (the creative tab constructor, the entity tracker's player set).
-`AccessWidenerCoverageTest` fails the build when a transformer entry has no widener entry.
+`fabric/src/<version>/resources/mcheli.accesswidener` holds every entry of that version's
+`META-INF/accesstransformer.cfg` (common's shared one, or common's overlay one on 1.20.1), including those
+NeoForge's own transformer also opens, plus the few the Fabric glue needs (the creative tab constructor, the entity
+tracker's player set). `AccessWidenerCoverageTest` fails the build when a transformer entry of any version has no
+widener entry in that version's widener.
 
 Loom can only set up one Minecraft per project, and `:common` gets its Minecraft from NeoForm through
 ModDevGradle, so the widener does not apply to common's own compilation; it does not need to, the
@@ -84,7 +95,7 @@ never loads them.
 |---|---|---|
 | `PlatformHelper` | `FMLEnvironment`, `FMLPaths`, `ModList`, `ServerLifecycleHooks` | `FabricLoader`; the running server is tracked from the server lifecycle events |
 | `RegistryHelper` | one `DeferredRegister` per registry | entries are collected and registered after common init, one registry at a time in the game's registry order (the order of NeoForge's `RegisterEvent`); the creative tabs subclass `CreativeModeTab` for the live icon |
-| `NetworkHelper` | `RegisterPayloadHandlersEvent`, `PacketDistributor`, `hasChannel` | `PayloadTypeRegistry`, `ServerPlayNetworking`/`ClientPlayNetworking` (client receivers registered by the client initializer), `canSend` as the channel check; the tracking players are read from the entity tracker in NeoForge's order |
+| `NetworkHelper` | `RegisterPayloadHandlersEvent`, `PacketDistributor`, `hasChannel` | `PayloadTypeRegistry`, `ServerPlayNetworking`/`ClientPlayNetworking` (client receivers registered by the client initializer; on 1.20.1 a channel per payload id), `canSend` as the channel check; the tracking players are read from the entity tracker in NeoForge's order |
 | `MenuHelper` | `IMenuTypeExtension` | `ExtendedScreenHandlerType` carrying the raw extra-data bytes |
 | `ChunkTickets` | `TicketController` | a vanilla `TicketType` per set, with per-level bookkeeping |
 | `GameplayHooks` | `EventHooks`, block and item extensions | vanilla behaviour; "no repair" through mixins |
@@ -118,7 +129,8 @@ from `fabric.event.McheliEvents` or `fabric.client.event.McheliClientEvents`. `F
 | `PlayerTickEvent.Pre` | `McheliEvents.PLAYER_TICK_START` from a mixin in `Player.tick` |
 | `PlayerInteractEvent.EntityInteract` | `UseEntityCallback` without a hit result |
 | `AttackEntityEvent`, `LeftClickBlock` (highest) | `AttackEntityCallback`, `AttackBlockCallback` in a phase before the default one |
-| `PlayerEvent.Clone`, `PlayerRespawnEvent`, `PlayerLoggedOutEvent` | `ServerPlayerEvents.COPY_FROM`, `AFTER_RESPAWN`, `LEAVE` |
+| `PlayerEvent.Clone`, `PlayerRespawnEvent` | `ServerPlayerEvents.COPY_FROM`, `AFTER_RESPAWN` |
+| `PlayerLoggedOutEvent` | mixin at the start of `PlayerList.remove`, where Fabric API fires `ServerPlayerEvents.LEAVE` on 1.21.1 (1.20.1's has none) |
 | `RegisterEvent` | `FabricRegistryHelper.registerAll` |
 | `EntityAttributeCreationEvent` | `FabricDefaultAttributeRegistry` |
 | `RegisterCapabilitiesEvent` | charger: Team Reborn Energy `EnergyStorage.SIDED`; entities: none (see below) |
@@ -136,10 +148,10 @@ from `fabric.event.McheliEvents` or `fabric.client.event.McheliClientEvents`. `F
 | `RegisterColorHandlersEvent.Item` | mixin at the end of `ItemColors.createDefault` |
 | `ModelEvent.RegisterAdditional`, `ModifyBakingResult` | `ModelLoadingPlugin`, its after-bake modifier |
 | `BakedModel.applyTransform` | mixin at the start of `ItemRenderer.render` |
-| `RegisterGuiLayersEvent`, `RenderGuiLayerEvent` | `GuiMixin`: the HUD after the camera overlays and after the chat, one layer step deeper each; hidden layers skipped |
-| `RenderGuiEvent.Pre`/`Post` | mixin around the layers in `Gui.render` |
+| `RegisterGuiLayersEvent`, `RenderGuiLayerEvent` | `GuiLayersMixin`: the HUD after the camera overlays and after the chat, one layer step deeper each (1.20.1: in `Gui.render`, no depth step); hidden layers skipped (`GuiMixin`, `BossHealthOverlayMixin`) |
+| `RenderGuiEvent.Pre`/`Post` | mixin around the layers in `Gui.render` (1.20.1: around the whole method) |
 | `ClientTickEvent.Pre`/`Post` | `ClientTickEvents.START/END_CLIENT_TICK` |
-| `RenderFrameEvent.Pre`/`Post` | `McheliClientEvents.FRAME_START/END` around the game renderer |
+| `RenderFrameEvent.Pre`/`Post` | `McheliClientEvents.FRAME_START/END` around the game renderer (`MinecraftFrameMixin`), with the frame's partial tick |
 | `RenderLevelStageEvent` `AFTER_SKY`, `AFTER_PARTICLES` | mixin in `LevelRenderer.renderLevel` |
 | `RenderLivingEvent`, `RenderPlayerEvent`, `RenderHandEvent`, `RenderNameTagEvent` | mixins in the living, player, hand and entity renderers |
 | `ViewportEvent.ComputeCameraAngles`, `CalculateDetachedCameraDistanceEvent` | `CameraMixin`, including the camera roll vanilla lacks |
