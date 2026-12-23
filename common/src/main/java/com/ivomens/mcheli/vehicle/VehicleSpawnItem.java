@@ -16,8 +16,12 @@ import javax.annotation.Nullable;
  */
 public abstract class VehicleSpawnItem<E extends AircraftEntity> extends AircraftItem {
 
+    /**
+     * @param properties with the vehicle's durability, which also makes the item stack to one on every version
+     *                   (1.20.1 refuses {@code stacksTo} after {@code durability}; 1.21.1 sets the same stack size)
+     */
     protected VehicleSpawnItem(Item.Properties properties) {
-        super(properties.stacksTo(1));
+        super(properties);
     }
 
     protected abstract E newEntity(Level level);

@@ -191,7 +191,7 @@ public class VehicleGameTests {
 
     /** A recipe that needs two of an item must not be craftable with one, and takes exactly two. */
     private static void draftingRecipesCountIngredients(GameTestHelper h) {
-        var recipe = new net.minecraft.world.item.crafting.ShapelessRecipe("", net.minecraft.world.item.crafting.CraftingBookCategory.MISC,
+        var recipe = com.ivomens.mcheli.gametest.compat.TestRecipes.shapeless(
                 new ItemStack(net.minecraft.world.item.Items.IRON_BLOCK), net.minecraft.core.NonNullList.of(
                 net.minecraft.world.item.crafting.Ingredient.EMPTY,
                 net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT),

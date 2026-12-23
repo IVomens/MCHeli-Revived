@@ -18,6 +18,11 @@ final class GoldenVerdict {
 
     /** A failure message, or null when the case passes. */
     static String check(GoldenCase golden, List<GoldenFile> recordings) {
+        List<Path> copies = GoldenMode.versionCopies(golden.relativePath());
+        if (!copies.isEmpty()) {
+            return "trajectories must match on every Minecraft version, but " + copies
+                    + " replace the shared golden file; remove them and fix the difference";
+        }
         Path file = GoldenMode.goldenDir().resolve(golden.relativePath());
         GoldenFile actual = recordings.get(0);
         if (GoldenMode.CURRENT.records()) {

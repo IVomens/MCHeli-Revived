@@ -7,6 +7,7 @@ import com.ivomens.mcheli.combat.explosion.net.ExplosionEffect;
 import com.ivomens.mcheli.combat.explosion.net.ExplosionEffectsMessage;
 import com.ivomens.mcheli.fx.Effects;
 import com.ivomens.mcheli.fx.ParticleParams;
+import com.ivomens.mcheli.gametest.compat.ClientboundPackets;
 import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.util.ModLogger;
 import io.netty.buffer.Unpooled;
@@ -14,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -78,11 +78,11 @@ public final class ExplosionEffectGameTests {
             withBlocks.add(ExplosionEffect.of(blast.at(), blast.size(), blast.inWater(), blast.blocks(), true));
             withoutBlocks.add(ExplosionEffect.of(blast.at(), blast.size(), blast.inWater(), blast.blocks(), false));
         }
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
-        List<ExplosionEffect> legacy = roundTrip(buf, withBlocks);
+        FriendlyByteBuf buf = ClientboundPackets.buffer(Unpooled.buffer(), level.registryAccess());
+        List<ExplosionEffect> legacy = roundTrip(level, buf, withBlocks);
         int newBytes = buf.writerIndex();
-        buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
-        List<ExplosionEffect> modern = roundTrip(buf, withoutBlocks);
+        buf = ClientboundPackets.buffer(Unpooled.buffer(), level.registryAccess());
+        List<ExplosionEffect> modern = roundTrip(level, buf, withoutBlocks);
         int modernBytes = buf.writerIndex();
 
         List<String> failures = new ArrayList<>();
@@ -130,10 +130,10 @@ public final class ExplosionEffectGameTests {
         return new Blast(at, size, inWater, List.copyOf(blocks.subList(0, Math.min(blocks.size(), 4096))));
     }
 
-    private static List<ExplosionEffect> roundTrip(RegistryFriendlyByteBuf buf, List<ExplosionEffect> effects) {
+    private static List<ExplosionEffect> roundTrip(ServerLevel level, FriendlyByteBuf buf, List<ExplosionEffect> effects) {
         ExplosionEffectsMessage.TYPE.codec().encode(buf, new ExplosionEffectsMessage(effects));
         ExplosionEffectsMessage decoded = ExplosionEffectsMessage.TYPE.codec().decode(
-                new RegistryFriendlyByteBuf(buf.duplicate(), buf.registryAccess()));
+                ClientboundPackets.buffer(buf.duplicate(), level.registryAccess()));
         return decoded.effects();
     }
 

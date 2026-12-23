@@ -166,8 +166,8 @@ public final class ApiDataGameTests {
 
     private static CompoundTag fixture() {
         try {
-            return TagParser.parseTag(Files.readString(GoldenMode.fixtureDir().resolve("helicopter")
-                    .resolve(HELICOPTER + ".fresh.snbt"), StandardCharsets.UTF_8));
+            return TagParser.parseTag(Files.readString(GoldenMode.fixture("helicopter/" + HELICOPTER + ".fresh.snbt"),
+                    StandardCharsets.UTF_8));
         } catch (IOException | CommandSyntaxException e) {
             throw new AssertionError("could not read the save fixture: " + e);
         }

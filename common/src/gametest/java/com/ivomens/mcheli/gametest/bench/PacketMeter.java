@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.bench;
 
+import com.ivomens.mcheli.gametest.compat.ClientboundPackets;
 import com.ivomens.mcheli.networking.Message;
 import com.ivomens.mcheli.networking.codec.WireCodec;
 import com.ivomens.mcheli.platform.Services;
@@ -7,36 +8,18 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.util.ReferenceCountUtil;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.ProtocolInfo;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
-import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
-import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundProjectilePowerPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
-import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.IntPredicate;
 
@@ -53,21 +36,12 @@ import java.util.function.IntPredicate;
  */
 final class PacketMeter {
 
-    /** Packet types whose body starts with the entity id as a VarInt. */
-    private static final Set<Class<?>> LEADING_ENTITY_ID = Set.of(ClientboundAddEntityPacket.class,
-            ClientboundSetEntityDataPacket.class, ClientboundMoveEntityPacket.Pos.class,
-            ClientboundMoveEntityPacket.PosRot.class, ClientboundMoveEntityPacket.Rot.class,
-            ClientboundTeleportEntityPacket.class, ClientboundSetEntityMotionPacket.class,
-            ClientboundRotateHeadPacket.class, ClientboundSetPassengersPacket.class, ClientboundAnimatePacket.class,
-            ClientboundUpdateAttributesPacket.class, ClientboundHurtAnimationPacket.class,
-            ClientboundDamageEventPacket.class, ClientboundProjectilePowerPacket.class,
-            ClientboundSetEquipmentPacket.class);
     /** The two delimiter packets that frame a bundle on the wire: id and length byte each. */
     private static final int BUNDLE_DELIMITERS = 4;
 
     private final ServerLevel level;
     private final IntPredicate ours;
-    private final StreamCodec<ByteBuf, Packet<? super ClientGamePacketListener>> codec;
+    private final ClientboundPackets codec;
     private final ByteBuf scratch = Unpooled.buffer(1 << 16);
     private final Map<String, long[]> byKind = new TreeMap<>();
     private final Map<String, long[]> entityData = new TreeMap<>();
@@ -80,9 +54,7 @@ final class PacketMeter {
     PacketMeter(ServerLevel level, IntPredicate ours) {
         this.level = level;
         this.ours = ours;
-        ProtocolInfo<ClientGamePacketListener> protocol =
-                GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(level.registryAccess()));
-        this.codec = protocol.codec();
+        this.codec = new ClientboundPackets(level.registryAccess());
     }
 
     void setCounting(boolean counting) {
@@ -169,7 +141,7 @@ final class PacketMeter {
         if (packet instanceof ClientboundSetEntityDataPacket data) {
             countEntityData(data);
         }
-        if (LEADING_ENTITY_ID.contains(packet.getClass())) {
+        if (ClientboundPackets.startsWithEntityId(packet)) {
             FriendlyByteBuf buf = new FriendlyByteBuf(this.scratch.duplicate());
             buf.readVarInt(); // packet id
             Entity entity = this.level.getEntity(buf.readVarInt());
@@ -183,7 +155,7 @@ final class PacketMeter {
     }
 
     private boolean aboutOurEntity(Packet<?> packet) {
-        if (LEADING_ENTITY_ID.contains(packet.getClass())) {
+        if (ClientboundPackets.startsWithEntityId(packet)) {
             encodeVanilla(packet);
             FriendlyByteBuf buf = new FriendlyByteBuf(this.scratch.duplicate());
             buf.readVarInt(); // packet id
@@ -206,24 +178,23 @@ final class PacketMeter {
         Entity entity = this.level.getEntity(packet.id());
         for (SynchedEntityData.DataValue<?> value : packet.packedItems()) {
             this.scratch.clear();
-            value.write(new RegistryFriendlyByteBuf(this.scratch, this.level.registryAccess()));
+            ClientboundPackets.writeDataValue(value, ClientboundPackets.buffer(this.scratch, this.level.registryAccess()));
             long[] entry = this.entityData.computeIfAbsent(this.dataNames.name(entity, value.id()), k -> new long[2]);
             entry[0] += this.scratch.writerIndex();
             entry[1]++;
         }
     }
 
-    @SuppressWarnings("unchecked")
     private int encodeVanilla(Packet<?> packet) {
         this.scratch.clear();
-        this.codec.encode(this.scratch, (Packet<? super ClientGamePacketListener>) packet);
+        this.codec.encode(this.scratch, packet);
         return framed(this.scratch.writerIndex());
     }
 
     @SuppressWarnings("unchecked")
     private int encodeMessage(Message message) {
         this.scratch.clear();
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(this.scratch, this.level.registryAccess());
+        FriendlyByteBuf buf = ClientboundPackets.buffer(this.scratch, this.level.registryAccess());
         ((WireCodec<Message>) message.messageType().codec()).encode(buf, message);
         byte[] id = message.messageType().id().toString().getBytes(StandardCharsets.UTF_8);
         // custom payload packet id, then the payload id as a string, then the payload

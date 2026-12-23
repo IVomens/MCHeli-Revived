@@ -14,8 +14,10 @@ import com.ivomens.mcheli.gametest.api.TargetApiGameTests;
 import com.ivomens.mcheli.gametest.api.WeaponBehaviourGameTests;
 import com.ivomens.mcheli.gametest.api.WingmanApiGameTests;
 import com.ivomens.mcheli.gametest.bench.ServerBenchmark;
+import com.ivomens.mcheli.gametest.compat.TestFunctions;
 import com.ivomens.mcheli.gametest.controls.JoystickControlGameTests;
 import com.ivomens.mcheli.gametest.definitions.DefinitionGoldenTests;
+import com.ivomens.mcheli.gametest.fixtures.OlderSaveTests;
 import com.ivomens.mcheli.gametest.fixtures.SaveFixtureTests;
 import com.ivomens.mcheli.gametest.golden.GoldenTrajectoryTests;
 import com.ivomens.mcheli.gametest.network.ExplosionEffectGameTests;
@@ -54,6 +56,7 @@ public final class McheliGameTests {
         tests.addAll(StressTests.scenarios());
         tests.addAll(GoldenTrajectoryTests.goldenTrajectories());
         tests.addAll(SaveFixtureTests.saveFixtures());
+        tests.addAll(OlderSaveTests.olderSaves());
         tests.addAll(DefinitionGoldenTests.definitions());
         tests.addAll(WeaponSnapshotTests.weaponShots());
         tests.addAll(WeaponSnapshotTests.countermeasures());
@@ -91,7 +94,7 @@ public final class McheliGameTests {
         // -Dmcheli.gametest.batch=<batch> runs one batch alone, for working on it
         String batch = System.getProperty("mcheli.gametest.batch", "");
         if (!batch.isEmpty()) {
-            tests.removeIf(test -> !test.batchName().equals(batch));
+            tests.removeIf(test -> !TestFunctions.batchName(test).equals(batch));
         }
         return tests;
     }

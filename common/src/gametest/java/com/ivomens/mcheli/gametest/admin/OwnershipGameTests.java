@@ -135,7 +135,7 @@ public final class OwnershipGameTests {
      */
     private static void oldSaveLoadsUnlocked(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        CompoundTag old = read(GoldenMode.fixtureDir().resolve("helicopter").resolve(HELICOPTER + ".fresh.snbt"));
+        CompoundTag old = read(GoldenMode.fixture("helicopter/" + HELICOPTER + ".fresh.snbt"));
         expect(!old.contains(VehicleNbtCodec.OWNER), "the fixture already has an owner");
         AircraftEntity loaded = (AircraftEntity) EntityType.create(old, level).orElseThrow();
         ServerPlayer stranger = AdminFixtures.player(h, "gt_old_save");

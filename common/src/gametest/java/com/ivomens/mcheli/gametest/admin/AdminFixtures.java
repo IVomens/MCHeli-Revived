@@ -4,20 +4,17 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
+import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.config.McheliSettings;
 import com.ivomens.mcheli.config.Option;
-import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -40,19 +37,7 @@ final class AdminFixtures {
      */
     static ServerPlayer player(GameTestHelper h, String name) {
         ServerLevel level = h.getLevel();
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name),
-                false);
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(),
-                cookie.clientInformation()) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-        };
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
-        return player;
+        return MockPlayers.joinNamed(level, new GameProfile(UUID.randomUUID(), name));
     }
 
     static void makeOperator(ServerPlayer player) {

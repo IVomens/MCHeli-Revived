@@ -1,22 +1,14 @@
 package com.ivomens.mcheli.gametest.bench;
 
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.networking.MessageType;
 import com.ivomens.mcheli.setup.McheliMessages;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.ChatVisiblity;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -47,32 +39,10 @@ public final class MockPlayer {
 
     public static MockPlayer join(ServerLevel level, String name, int viewDistance) {
         GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name);
-        ClientInformation client = new ClientInformation("en_us", viewDistance, ChatVisiblity.FULL, true, 0x7F,
-                HumanoidArm.RIGHT, false, false);
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, client) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return true;
-            }
-        };
         Object lock = new Object();
-        Connection connection = new Connection(PacketFlow.SERVERBOUND) {
-            @Override
-            public void send(Packet<?> packet, @Nullable PacketSendListener listener, boolean flush) {
-                synchronized (lock) {
-                    super.send(packet, listener, flush);
-                }
-            }
-        };
+        Connection connection = MockPlayers.lockedConnection(lock);
         EmbeddedChannel channel = new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player,
-                new CommonListenerCookie(profile, 0, client, false));
-        player.updateOptions(client);
+        ServerPlayer player = MockPlayers.joinObserver(level, profile, viewDistance, connection);
         return new MockPlayer(player, connection, channel, lock);
     }
 
@@ -112,7 +82,7 @@ public final class MockPlayer {
 
     /** Tells the server the client took its last chunk batch, as a real client does, so chunks keep coming. */
     public void acknowledgeChunks() {
-        this.player.connection.chunkSender.onChunkBatchReceivedByClient(64.0F);
+        MockPlayers.acknowledgeChunks(this.player);
     }
 
     public void leave() {

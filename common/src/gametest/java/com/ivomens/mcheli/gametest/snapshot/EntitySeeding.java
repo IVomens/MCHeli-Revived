@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest.snapshot;
 
+import com.ivomens.mcheli.gametest.compat.EntityRandoms;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -31,7 +32,7 @@ public final class EntitySeeding {
 
     public static void onJoin(Entity entity, Level level) {
         if (active && !level.isClientSide()) {
-            entity.getRandom().setSeed(seed + 31L * ++joined);
+            EntityRandoms.of(entity).setSeed(seed + 31L * ++joined);
         }
     }
 }

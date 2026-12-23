@@ -53,7 +53,7 @@ public class DefinitionGoldenTests {
 
     private static void compare(GameTestHelper helper, VehicleKind kind) {
         List<String> actual = dump(kind);
-        Path file = GoldenMode.goldenDir().resolve("definitions").resolve(kind.directory() + ".txt");
+        Path file = GoldenMode.golden("definitions/" + kind.directory() + ".txt");
         try {
             if (GoldenMode.CURRENT.records()) {
                 write(file, actual);

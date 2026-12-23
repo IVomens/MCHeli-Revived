@@ -71,8 +71,8 @@ public class SaveFixtureTests {
         List<String> problems = new ArrayList<>();
         int checked = 0;
         for (FixtureState state : FixtureState.values()) {
-            Path file = GoldenMode.fixtureDir().resolve(subject.type())
-                    .resolve(subject.definition() + "." + state.fileName() + ".snbt");
+            Path file = GoldenMode.fixture(subject.type() + "/" + subject.definition() + "." + state.fileName()
+                    + ".snbt");
             if (GoldenMode.CURRENT.records()) {
                 record(helper.getLevel(), subject, state, file);
             }

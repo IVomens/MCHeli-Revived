@@ -35,7 +35,7 @@ public final class TextGolden {
      * @return a failure message, or null when the case passes
      */
     public static String check(String relativePath, String header, List<String> recordings) {
-        Path file = GoldenMode.goldenDir().resolve(relativePath);
+        Path file = GoldenMode.golden(relativePath);
         String actual = recordings.get(0);
         if (GoldenMode.CURRENT.records()) {
             for (int i = 1; i < recordings.size(); i++) {
