@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.wingman.McHeliWingman;
 import com.ivomens.mcheli.wingman.WingmanService;
@@ -50,7 +51,7 @@ public class WingmanServerStopGameTests {
         AircraftEntity aircraft = item.createAircraft(level, pos.x, pos.y, pos.z, new ItemStack(item));
         level.addFreshEntity(aircraft);
         UUID id = aircraft.getUUID();
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         WingmanService wingmen = WingmanService.of(level);
         Roster roster = wingmen.roster();
         try {

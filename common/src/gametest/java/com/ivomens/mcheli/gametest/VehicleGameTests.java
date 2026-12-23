@@ -8,6 +8,7 @@ import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.content.registry.ContentRegistry;
 import com.ivomens.mcheli.equipment.throwable.Throwables;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -89,7 +90,7 @@ public class VehicleGameTests {
         });
         h.runAfterDelay(200, () -> {
             if (!ac.rest().isResting()) h.fail("did not rest again after repair: " + ac.rest().status());
-            ServerPlayer player = h.makeMockServerPlayerInLevel();
+            ServerPlayer player = MockPlayers.mockServerPlayer(h);
             player.moveTo(pos.x + 2, pos.y, pos.z);
             ac.boarding().interact(player, InteractionHand.MAIN_HAND);
             if (ac.rest().isResting()) h.fail("interacting did not wake it");
@@ -200,7 +201,7 @@ public class VehicleGameTests {
                 net.minecraft.world.item.crafting.Ingredient.EMPTY,
                 net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT),
                 net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT)));
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         player.getInventory().clearContent();
         player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 1));
         if (com.ivomens.mcheli.content.recipe.InventoryIngredients.canCraft(player, recipe)) {
@@ -252,7 +253,7 @@ public class VehicleGameTests {
         }
         level.addFreshEntity(ac);
 
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         player.moveTo(pos.x + 2, pos.y, pos.z);
         // Board like a player: the first click may only open the canopy, so keep clicking.
         boolean rideable = info.file().canRide() && !ac.isUAV();

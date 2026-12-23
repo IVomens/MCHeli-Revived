@@ -12,6 +12,7 @@ import com.ivomens.mcheli.content.registry.ContentRegistry;
 import com.ivomens.mcheli.content.registry.ContentType;
 import com.ivomens.mcheli.content.registry.LoadedContent;
 import com.ivomens.mcheli.content.source.ContentFormat;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -98,7 +99,7 @@ public final class DispenserGameTests {
         h.setBlock(floor, Blocks.STONE);
         Vec3 dropFrom = h.absoluteVec(Vec3.atCenterOf(floor).add(0.0, 3.0, 0.0));
         // a container whose shooter is far away is dropped, so the shooter stands next to the floor
-        ServerPlayer shooter = h.makeMockServerPlayerInLevel();
+        ServerPlayer shooter = MockPlayers.mockServerPlayer(h);
         shooter.moveTo(dropFrom.x + 2.0, dropFrom.y - 2.5, dropFrom.z);
         ProjectileEntity container = ProjectileEntity.create(ProjectileKind.DISPENSED_ITEM, h.getLevel(), dropFrom,
                 new Vec3(0.0, -1.0, 0.0), 0.0F, 90.0F, 0.5);

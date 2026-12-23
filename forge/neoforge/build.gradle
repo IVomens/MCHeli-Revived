@@ -14,6 +14,8 @@ evaluationDependsOn(':forge')
 def forgeProject = project(':forge')
 layout.buildDirectory = layout.projectDirectory.dir("build/${mc}")
 def gameDir = rootProject.file("run/${mc}-neoforge")
+// the game tests run in the build folder, in the test level :forge describes (prepareGameTestDir)
+def gameTestDir = layout.buildDirectory.dir('gametest').get().asFile
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(project.java_version as int)
 
@@ -38,7 +40,7 @@ legacyForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            gameDirectory = gameDir
+            gameDirectory = gameTestDir
             forgeProject.ext.gameTestProperties.each { key, value -> systemProperty key, value }
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
@@ -79,6 +81,6 @@ configurations.configureEach {
 
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn forgeProject.tasks.named('gametestClasses'), forgeProject.tasks.named('classes')
-    // see :forge: a fresh world and no stale extracted content
-    doFirst { delete new File(gameDir, 'world'), new File(gameDir, 'mcheli_addons/default') }
+    // see :forge: a fresh test level and no stale extracted content
+    doFirst { forgeProject.ext.prepareGameTestDir(gameTestDir) }
 }

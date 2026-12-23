@@ -3,9 +3,10 @@ package com.ivomens.mcheli.gametest.weapons;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
+import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.combat.guidance.LockOnSeeker;
 import com.ivomens.mcheli.combat.weapon.WeaponMount;
-import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.gametest.golden.GoldenMode;
 import com.ivomens.mcheli.gametest.golden.PinnedSettings;
 import com.ivomens.mcheli.gametest.snapshot.TextGolden;
@@ -132,7 +133,7 @@ public class LockOnTests {
         private void setUp() {
             this.range.clearEntities();
             this.range.build();
-            this.shooter = this.helper.makeMockServerPlayerInLevel();
+            this.shooter = MockPlayers.mockServerPlayer(this.helper);
             Vec3 standing = WeaponRange.at(0.0, 1.0, 0.0);
             this.shooter.moveTo(standing.x, standing.y, standing.z, 0.0F, 0.0F);
             this.targets = new LinkedHashMap<>();

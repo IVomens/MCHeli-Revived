@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
+import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -85,6 +86,7 @@ final class GoldenRun {
             }
             driveVehicle(script);
         } catch (RuntimeException e) {
+            ModLogger.get().error("[gametest] golden run failed at tick {}", this.tick, e);
             fail("tick " + this.tick + ": " + e);
         }
     }

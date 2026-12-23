@@ -13,6 +13,7 @@ import com.ivomens.mcheli.aircraft.net.TankControlHandler;
 import com.ivomens.mcheli.aircraft.net.TankControlMessage;
 import com.ivomens.mcheli.aircraft.net.VehicleControlInputBuilder;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.util.Terrain;
 import com.ivomens.mcheli.vehicle.component.StatusWord;
 import net.minecraft.core.BlockPos;
@@ -249,7 +250,7 @@ public final class VehiclePhysicsGameTests {
     // Helpers
 
     private static ServerPlayer board(GameTestHelper h, AircraftEntity vehicle) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         for (int click = 0; click < 10 && player.getVehicle() != vehicle; click++) {
             player.moveTo(vehicle.getX() + 1.0, vehicle.getY(), vehicle.getZ());
             vehicle.boarding().interact(player, InteractionHand.MAIN_HAND);

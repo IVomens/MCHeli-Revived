@@ -4,11 +4,13 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.combat.weapon.WeaponGroup;
 import com.ivomens.mcheli.combat.weapon.WeaponMount;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.gametest.golden.PinnedSettings;
 import com.ivomens.mcheli.gametest.golden.SeededRandoms;
 import com.ivomens.mcheli.gametest.snapshot.EntitySeeding;
 import com.ivomens.mcheli.gametest.snapshot.QuietWorld;
 import com.ivomens.mcheli.gametest.snapshot.Vehicles;
+import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,6 +95,7 @@ final class FiringRun {
                 }
             }
         } catch (RuntimeException e) {
+            ModLogger.get().error("[gametest] {} failed", this.phase, e);
             fail(this.phase + " tick " + this.phaseTicks + ": " + e);
         }
     }
@@ -168,7 +171,7 @@ final class FiringRun {
 
     @Nullable
     private Mount createMount() {
-        ServerPlayer player = this.helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(this.helper);
         VehicleSpec carrier = this.scenario.carrierInfo();
         Mount created = carrier != null
                 ? VehicleMount.create(this.level, carrier, this.scenario.weapon(), player, FiringScenario.SEED,

@@ -51,7 +51,13 @@ public final class TextGolden {
             return "no golden file at " + file + "; record it with ./gradlew runGameTestServer -Pgolden=record";
         }
         String difference = firstDifference(readBody(file), actual);
-        return difference == null ? null : relativePath + " differs from the recording at " + difference;
+        if (difference == null) {
+            return null;
+        }
+        // the failed run, below the run folder, to compare with the committed file
+        Path kept = Path.of("golden-actual").resolve(relativePath).toAbsolutePath();
+        String keptNote = write(kept, header, actual) == null ? " (this run: " + kept + ")" : "";
+        return relativePath + " differs from the recording at " + difference + keptNote;
     }
 
     private static String readBody(Path file) {

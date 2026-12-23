@@ -10,6 +10,7 @@ import com.ivomens.mcheli.api.vehicle.action.SpawnResult;
 import com.ivomens.mcheli.api.vehicle.action.SpawnStatus;
 import com.ivomens.mcheli.api.vehicle.action.VehicleActions;
 import com.ivomens.mcheli.api.vehicle.action.VehicleControl;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -62,7 +63,7 @@ public final class ApiActionGameTests {
         expect(actions.spawner(level, VehicleKind.PLANE, HELICOPTER, pos).spawn().status()
                 == SpawnStatus.UNKNOWN_TYPE, "a helicopter spawned as a plane");
         SpawnResult noSeat = actions.spawner(level, VehicleKind.HELICOPTER, HELICOPTER, pos)
-                .rider(99, h.makeMockServerPlayerInLevel()).spawn();
+                .rider(99, MockPlayers.mockServerPlayer(h)).spawn();
         expect(noSeat.status() == SpawnStatus.INVALID_SEAT && noSeat.vehicle().isEmpty(), "seat 99: " + noSeat);
         Vec3 inFloor = h.absoluteVec(new Vec3(8, 0, 8));
         expect(actions.spawner(level, VehicleKind.HELICOPTER, HELICOPTER, inFloor).spawn().status()
@@ -79,7 +80,7 @@ public final class ApiActionGameTests {
     private static void changeAVehicle(GameTestHelper h) {
         floor(h);
         ServerLevel level = h.getLevel();
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         Pig pig = Objects.requireNonNull(EntityType.PIG.create(level));
         Vec3 pos = h.absoluteVec(new Vec3(8, 1, 8));
         pig.moveTo(pos.x + 3, pos.y, pos.z);

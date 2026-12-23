@@ -2,6 +2,7 @@ package com.ivomens.mcheli.gametest.compat;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.UUID;
 
 /**
  * Players without a client for the game tests and benchmarks; this is the 1.20.1 half (docs/PORT_1_20_1.md §5.8).
@@ -34,6 +36,30 @@ import java.util.Deque;
 public final class MockPlayers {
 
     private MockPlayers() {
+    }
+
+    /**
+     * {@code GameTestHelper.makeMockServerPlayerInLevel}, as 1.21.1's, whose connection is in a channel (1.20.1's vanilla one has none, which code that looks at
+     * the connection's channel, such as Forge's networking, does not expect of a joined player): a creative player without a client.
+     */
+    public static ServerPlayer mockServerPlayer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(),
+                "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        return player;
     }
 
     /**

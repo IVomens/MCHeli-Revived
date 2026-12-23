@@ -2,6 +2,7 @@ package com.ivomens.mcheli.gametest.compat;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
@@ -31,6 +32,13 @@ import javax.annotation.Nullable;
 public final class MockPlayers {
 
     private MockPlayers() {
+    }
+
+    /**
+     * {@code GameTestHelper.makeMockServerPlayerInLevel}, as vanilla's own: a creative player without a client.
+     */
+    public static ServerPlayer mockServerPlayer(GameTestHelper helper) {
+        return helper.makeMockServerPlayerInLevel();
     }
 
     /**

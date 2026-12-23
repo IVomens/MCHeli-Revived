@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.livery.Livery;
 import com.ivomens.mcheli.livery.LiveryManager;
 import net.minecraft.core.BlockPos;
@@ -65,9 +66,9 @@ public class LiveryGameTests {
         }
         level.addFreshEntity(aircraft);
 
-        ServerPlayer pilot = h.makeMockServerPlayerInLevel();
+        ServerPlayer pilot = MockPlayers.mockServerPlayer(h);
         pilot.moveTo(pos.x + 2, pos.y, pos.z);
-        ServerPlayer passenger = h.makeMockServerPlayerInLevel();
+        ServerPlayer passenger = MockPlayers.mockServerPlayer(h);
         passenger.moveTo(pos.x - 2, pos.y, pos.z);
 
         Livery livery = upload(manager, pilot);

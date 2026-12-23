@@ -5,12 +5,13 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.config.wingman.WingmanConfig;
+import com.ivomens.mcheli.core.wingman.brain.AttackMode;
+import com.ivomens.mcheli.core.wingman.mission.MissionType;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.wingman.WingmanService;
 import com.ivomens.mcheli.wingman.airfield.AirfieldData;
-import com.ivomens.mcheli.core.wingman.brain.AttackMode;
-import com.ivomens.mcheli.config.wingman.WingmanConfig;
 import com.ivomens.mcheli.wingman.mission.MissionRoutes;
-import com.ivomens.mcheli.core.wingman.mission.MissionType;
 import com.ivomens.mcheli.wingman.net.AbortAllMissionsHandler;
 import com.ivomens.mcheli.wingman.net.AbortAllMissionsMessage;
 import com.ivomens.mcheli.wingman.net.AbortMissionHandler;
@@ -84,9 +85,9 @@ public class WingmanOwnershipGameTests {
         level.addFreshEntity(aircraft);
         UUID id = aircraft.getUUID();
 
-        ServerPlayer owner = h.makeMockServerPlayerInLevel();
-        ServerPlayer stranger = h.makeMockServerPlayerInLevel();
-        ServerPlayer operator = h.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.mockServerPlayer(h);
+        ServerPlayer stranger = MockPlayers.mockServerPlayer(h);
+        ServerPlayer operator = MockPlayers.mockServerPlayer(h);
         PlayerList players = level.getServer().getPlayerList();
         // PlayerList.op would use the game test server's operator level, which is 0.
         players.getOps().add(new ServerOpListEntry(operator.getGameProfile(), OPERATOR_LEVEL, false));

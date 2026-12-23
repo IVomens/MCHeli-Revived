@@ -13,6 +13,7 @@ import com.ivomens.mcheli.api.event.VehicleSpawned;
 import com.ivomens.mcheli.api.event.WeaponFired;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.content.pack.AddonManager;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -91,7 +92,7 @@ public final class ApiGameTests {
         }
         Vec3 pos = h.absoluteVec(new Vec3(8, 1.5, 8));
         AircraftEntity ac = item.createAircraft(level, pos.x, pos.y, pos.z, new ItemStack(item));
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         player.moveTo(pos.x + 2, pos.y, pos.z);
 
         McheliApi api = McheliApi.get();

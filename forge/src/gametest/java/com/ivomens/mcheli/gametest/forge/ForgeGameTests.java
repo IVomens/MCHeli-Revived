@@ -4,8 +4,10 @@ import com.ivomens.mcheli.gametest.GameTestHooks;
 import com.ivomens.mcheli.gametest.McheliGameTests;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -29,6 +31,20 @@ public final class ForgeGameTests {
     @GameTestGenerator
     public static List<TestFunction> allTests() {
         return McheliGameTests.all();
+    }
+
+    /**
+     * Forge 1.20.1's game test server plays in a world made from its server.properties, which the build writes as
+     * vanilla's test level (forge/build.gradle); the game rules of that level are set here, as
+     * {@code GameTestServer.create} sets them: no mob spawning, no weather cycle.
+     */
+    @SubscribeEvent
+    public static void onServerStarting(ServerStartingEvent event) {
+        if (Boolean.getBoolean("forge.gameTestServer")) {
+            GameRules rules = event.getServer().getGameRules();
+            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, event.getServer());
+            rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, event.getServer());
+        }
     }
 
     @SubscribeEvent

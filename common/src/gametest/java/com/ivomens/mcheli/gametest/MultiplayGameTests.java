@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.gametest;
 
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.multiplay.OperatorRequests;
 import com.ivomens.mcheli.multiplay.net.ScreenshotChunkHandler;
 import com.ivomens.mcheli.multiplay.net.ScreenshotChunkMessage;
@@ -21,7 +22,7 @@ public class MultiplayGameTests {
     /** A screenshot chunk is ignored unless an operator asked that player for one, and a request covers one upload. */
     @SuppressWarnings("removal")
     private static void screenshotUploadNeedsRequest(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         OperatorRequests requests = OperatorRequests.of(h.getLevel().getServer());
         requests.resetUpload();
         // a total far larger than the chunk keeps the upload open, so nothing is written to disk

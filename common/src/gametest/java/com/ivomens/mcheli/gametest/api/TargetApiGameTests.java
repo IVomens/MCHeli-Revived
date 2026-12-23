@@ -16,6 +16,7 @@ import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
 import com.ivomens.mcheli.combat.projectile.ProjectileKind;
 import com.ivomens.mcheli.combat.weapon.WeaponMount;
 import com.ivomens.mcheli.combat.weapon.net.RadarContactKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.radar.RadarContactSync;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -58,7 +59,7 @@ public final class TargetApiGameTests {
 
     private static void externalTargets(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        ServerPlayer shooter = h.makeMockServerPlayerInLevel();
+        ServerPlayer shooter = MockPlayers.mockServerPlayer(h);
         Vec3 standing = h.absoluteVec(new Vec3(8, 2, 2));
         shooter.moveTo(standing.x, standing.y, standing.z, 0.0F, 0.0F);
         Minecart cart = floating(new Minecart(EntityType.MINECART, level), h.absoluteVec(new Vec3(8, 12, 14)));

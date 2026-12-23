@@ -12,6 +12,7 @@ import com.ivomens.mcheli.api.wingman.WingmanOrderResult;
 import com.ivomens.mcheli.api.wingman.WingmanState;
 import com.ivomens.mcheli.api.wingman.Wingmen;
 import com.ivomens.mcheli.core.wingman.mission.MissionOrder;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.wingman.WingmanService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -58,8 +59,8 @@ public final class WingmanApiGameTests {
         ServerLevel level = h.getLevel();
         AircraftEntity lead = helicopter(level, h.absoluteVec(new Vec3(4, 1.2, 8)));
         AircraftEntity wing = helicopter(level, h.absoluteVec(new Vec3(12, 1.2, 8)));
-        ServerPlayer commander = h.makeMockServerPlayerInLevel();
-        ServerPlayer stranger = h.makeMockServerPlayerInLevel();
+        ServerPlayer commander = MockPlayers.mockServerPlayer(h);
+        ServerPlayer stranger = MockPlayers.mockServerPlayer(h);
         Pig pig = new Pig(EntityType.PIG, level);
         Vec3 pigAt = h.absoluteVec(new Vec3(8, 1, 14));
         pig.moveTo(pigAt.x, pigAt.y, pigAt.z, 0.0F, 0.0F);

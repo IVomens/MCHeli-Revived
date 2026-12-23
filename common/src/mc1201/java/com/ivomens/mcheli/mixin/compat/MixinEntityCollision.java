@@ -70,9 +70,12 @@ public abstract class MixinEntityCollision {
         return mcheli$blockCollisions(level, entity, box, op);
     }
 
-    /** From where 1.20.1's step-up starts: the vehicles take 1.21.1's (Entity.collide of 1.21.1, after the move). */
+    /**
+     * From where 1.20.1's step-up starts (its first look at {@code onGround()}, the same where Forge reads its step
+     * height instead of {@code maxUpStep()}): the vehicles take 1.21.1's (Entity.collide of 1.21.1, after the move).
+     */
     @Inject(method = "collide", cancellable = true,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;maxUpStep()F", ordinal = 0))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;onGround()Z", ordinal = 0))
     private void mcheli$stepUpAsNewer(Vec3 movement, CallbackInfoReturnable<Vec3> cir, @Local AABB box,
             @Local List<VoxelShape> entityShapes, @Local(ordinal = 1) Vec3 collided) {
         if ((Object) this instanceof AircraftEntity) {

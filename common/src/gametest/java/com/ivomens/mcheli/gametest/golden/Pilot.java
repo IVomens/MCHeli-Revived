@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.net.ClientSettingsHandler;
 import com.ivomens.mcheli.aircraft.net.ClientSettingsMessage;
 import com.ivomens.mcheli.config.McheliConfig;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -30,7 +31,7 @@ final class Pilot {
     }
 
     static Pilot spawn(GameTestHelper helper) {
-        return new Pilot(helper.makeMockServerPlayerInLevel());
+        return new Pilot(MockPlayers.mockServerPlayer(helper));
     }
 
     boolean isAboard(AircraftEntity vehicle) {

@@ -1,6 +1,5 @@
 package com.ivomens.mcheli.gametest.api;
 
-import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.aircraft.AircraftEntity;
 import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
@@ -12,8 +11,10 @@ import com.ivomens.mcheli.api.client.McheliClientApi;
 import com.ivomens.mcheli.api.event.Subscription;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.apiservice.client.ClientApiService;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.hud.client.widget.HudLayout;
 import com.ivomens.mcheli.hud.client.widget.HudWidgetLayer;
+import com.ivomens.mcheli.util.Ids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -64,7 +65,7 @@ public final class HudWidgetGameTests {
         }
         Vec3 pos = h.absoluteVec(new Vec3(8, 1.5, 8));
         AircraftEntity ac = item.createAircraft(level, pos.x, pos.y, pos.z, new ItemStack(item));
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         player.moveTo(pos.x + 2, pos.y, pos.z);
         level.addFreshEntity(ac);
 

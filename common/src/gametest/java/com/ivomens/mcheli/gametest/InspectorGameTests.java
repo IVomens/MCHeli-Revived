@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.inspector.InspectorEntry;
 import com.ivomens.mcheli.inspector.InspectorSection;
 import com.ivomens.mcheli.inspector.InspectorSnapshot;
@@ -68,8 +69,8 @@ public final class InspectorGameTests {
         aircraft.fuel().setAmount(FUEL);
         aircraft.engine().setThrottle(0.5);
 
-        ServerPlayer operator = h.makeMockServerPlayerInLevel();
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer operator = MockPlayers.mockServerPlayer(h);
+        ServerPlayer player = MockPlayers.mockServerPlayer(h);
         PlayerList players = level.getServer().getPlayerList();
         // PlayerList.op would use the game test server's operator level, which is 0.
         players.getOps().add(new ServerOpListEntry(operator.getGameProfile(), OPERATOR_LEVEL, false));

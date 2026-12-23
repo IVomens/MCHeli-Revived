@@ -5,6 +5,7 @@ import com.ivomens.mcheli.aircraft.AircraftItem;
 import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.plane.PlaneEntity;
 import com.ivomens.mcheli.util.ModLogger;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -209,7 +210,7 @@ public class StressTests {
     private static List<ServerPlayer> board(GameTestHelper h, List<AircraftEntity> fleet) {
         List<ServerPlayer> crew = new ArrayList<>();
         for (AircraftEntity ac : fleet) {
-            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            ServerPlayer p = MockPlayers.mockServerPlayer(h);
             p.moveTo(ac.getX() + 1, ac.getY(), ac.getZ());
             crew.add(p);
         }

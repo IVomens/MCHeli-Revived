@@ -11,6 +11,7 @@ import com.ivomens.mcheli.api.event.VehiclePlaceAttempt;
 import com.ivomens.mcheli.api.event.VehicleScreen;
 import com.ivomens.mcheli.api.event.VehicleScreenOpenAttempt;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -55,9 +56,9 @@ public final class ApiPermissionGameTests {
     private static void refuseThenAllow(GameTestHelper h) {
         ApiTestScene scene = new ApiTestScene(h).floor();
         AircraftEntity ac = scene.spawn(VehicleKind.HELICOPTER, HELICOPTER, new Vec3(8, 1, 8));
-        ServerPlayer pilot = h.makeMockServerPlayerInLevel();
-        ServerPlayer passenger = h.makeMockServerPlayerInLevel();
-        ServerPlayer owner = h.makeMockServerPlayerInLevel();
+        ServerPlayer pilot = MockPlayers.mockServerPlayer(h);
+        ServerPlayer passenger = MockPlayers.mockServerPlayer(h);
+        ServerPlayer owner = MockPlayers.mockServerPlayer(h);
         Vec3 near = h.absoluteVec(new Vec3(11, 1, 8));
         for (ServerPlayer player : List.of(pilot, passenger, owner)) {
             player.moveTo(near.x, near.y, near.z);

@@ -51,8 +51,30 @@ def srgAccessTransformer = tasks.register('srgAccessTransformer') {
 }
 
 // Every run uses the game directory at the repository root, one per Minecraft version (run/1.20.1), like
-// :neoforge's runs on 1.21.1.
+// :neoforge's runs on 1.21.1, except the game test server runs (game tests, benchmarks, stress tests), which run in the
+// build folder (build/<mc>/gametest), as :fabric's do.
 def gameDir = rootProject.file("run/${mc}")
+def gameTestDir = layout.buildDirectory.dir('gametest').get().asFile
+
+/**
+ * Forge 1.20.1's game test server plays in the world its server.properties describes (Forge's patch of the server's
+ * Main), where vanilla's, Fabric's and NeoForge 1.21.1's make their own test level (GameTestServer.create): creative,
+ * normal difficulty, the default flat world, seed 0, no structures; its game rules (no mob spawning, no weather cycle)
+ * are set by ForgeGameTests. Every run starts from a fresh world: 1.20.1's test server would load the last run's,
+ * with every entity its tests left behind.
+ */
+def prepareGameTestDir = { File dir ->
+    project.delete(new File(dir, 'world'), new File(dir, 'mcheli_addons/default'))
+    dir.mkdirs()
+    new File(dir, 'server.properties').text = '''# Written by the build for the game test server runs: vanilla's game test level (forge/build.gradle).
+gamemode=creative
+difficulty=normal
+level-type=minecraft\\:flat
+level-seed=0
+generate-structures=false
+'''
+}
+ext.prepareGameTestDir = prepareGameTestDir
 
 /** Settings shared by the benchmark runs; see docs/BENCHMARKS.md. Each Minecraft version has its own baseline. */
 def benchmarkBaseline = new File(sharedGametestResourcesDir, "bench/server-gate-baseline-${mc}.json")
@@ -184,7 +206,9 @@ legacyForge {
             jvmArgument '-Xmx2G'
         }
         configureEach {
-            gameDirectory = gameDir
+            gameDirectory.set(type.map { String t ->
+                layout.projectDirectory.dir((t == 'gameTestServer' ? gameTestDir : gameDir).absolutePath)
+            })
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -213,15 +237,10 @@ tasks.named('reobfJar', Jar) {
     archiveClassifier = "${minecraft_version}-forge"
 }
 
-// see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build. The world
-// goes too: Minecraft 1.20.1's test server loads the last run's world, with every entity its tests left behind.
-tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete new File(gameDir, 'world'), new File(gameDir, 'mcheli_addons/default') }
-}
-
-// see the NeoForge benchmarks: every benchmark run starts from a fresh world
-tasks.matching { it.name in ['runBenchmarks', 'runBenchmarkGate'] }.configureEach {
-    doFirst { delete new File(gameDir, 'world'), new File(gameDir, 'mcheli_addons/default') }
+// see the NeoForge game tests and benchmarks: a fresh world, no stale extracted copy of the bundled content, and the
+// test level's server.properties (prepareGameTestDir)
+tasks.matching { it.name in ['runGameTestServer', 'runBenchmarks', 'runBenchmarkGate', 'runStressTest'] }.configureEach {
+    doFirst { prepareGameTestDir(gameTestDir) }
 }
 
 configurations {

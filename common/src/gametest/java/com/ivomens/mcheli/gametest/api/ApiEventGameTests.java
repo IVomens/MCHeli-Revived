@@ -20,6 +20,7 @@ import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
 import com.ivomens.mcheli.combat.projectile.ProjectileKind;
 import com.ivomens.mcheli.combat.weapon.WeaponGroup;
 import com.ivomens.mcheli.content.registry.ContentBindings;
+import com.ivomens.mcheli.gametest.compat.MockPlayers;
 import com.ivomens.mcheli.registry.McheliItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -211,7 +212,7 @@ public final class ApiEventGameTests {
     private static void missileWarningNamesTheSeeker(GameTestHelper h) {
         ApiTestScene scene = new ApiTestScene(h).floor();
         AircraftEntity jet = scene.spawn(VehicleKind.PLANE, "f-35a", new Vec3(8, 1, 8));
-        ServerPlayer pilot = h.makeMockServerPlayerInLevel();
+        ServerPlayer pilot = MockPlayers.mockServerPlayer(h);
         Vec3 standing = h.absoluteVec(new Vec3(10, 1, 8));
         pilot.moveTo(standing.x, standing.y, standing.z);
         List<String> seen = new ArrayList<>();
@@ -260,8 +261,8 @@ public final class ApiEventGameTests {
         ApiTestScene scene = new ApiTestScene(h).floor();
         AircraftEntity plane = scene.spawn(VehicleKind.PLANE, "a-10", new Vec3(8, 1, 8));
         AircraftEntity heli = scene.spawn(VehicleKind.HELICOPTER, HELICOPTER, new Vec3(22, 1, 8));
-        ServerPlayer jumper = h.makeMockServerPlayerInLevel();
-        ServerPlayer gunner = h.makeMockServerPlayerInLevel();
+        ServerPlayer jumper = MockPlayers.mockServerPlayer(h);
+        ServerPlayer gunner = MockPlayers.mockServerPlayer(h);
         Vec3 near = h.absoluteVec(new Vec3(14, 1, 8));
         jumper.moveTo(near.x, near.y, near.z);
         gunner.moveTo(near.x, near.y, near.z);
