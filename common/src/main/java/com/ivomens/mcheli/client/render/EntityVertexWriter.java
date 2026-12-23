@@ -1,9 +1,9 @@
 package com.ivomens.mcheli.client.render;
 
+import com.ivomens.mcheli.compat.client.BulkVertices;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -14,10 +14,10 @@ import java.nio.ByteOrder;
  * vertex is reserved at once and filled with plain memory writes, instead of one
  * {@code addVertex} call (with its per-vertex bookkeeping) per vertex.
  * <p>
- * The bytes are the ones {@link BufferBuilder#addVertex(float, float, float, int, float, float, int,
- * int, float, float, float)} writes for the {@link DefaultVertexFormat#NEW_ENTITY} format, computed
- * the same way, so the image is the same. The only difference is the unused padding byte after the
- * normal, which vanilla leaves as it was and this writes as zero.
+ * The bytes are the ones the builder writes for one {@link DefaultVertexFormat#NEW_ENTITY} vertex
+ * at a time, computed the same way, so the image is the same. The only difference is the unused
+ * padding byte after the normal, which vanilla leaves as it was and this writes as zero. How the
+ * space is taken from the builder differs between Minecraft versions ({@link BulkVertices}).
  * <p>
  * It only takes over a builder it fully understands: exactly {@code BufferBuilder} (not a subclass
  * or a wrapper such as an outline or decal consumer), building quads in the {@code NEW_ENTITY}
@@ -41,25 +41,7 @@ final class EntityVertexWriter {
 
     /** Whether {@link #write} can fill this consumer. */
     static boolean accepts(VertexConsumer consumer) {
-        return ENABLED
-                && consumer.getClass() == BufferBuilder.class
-                && accepts((BufferBuilder) consumer);
-    }
-
-    private static boolean accepts(BufferBuilder builder) {
-        return builder.building
-                && builder.format == DefaultVertexFormat.NEW_ENTITY
-                && builder.mode == VertexFormat.Mode.QUADS
-                && (builder.vertices == 0 || builder.elementsToFill == 0);
-    }
-
-    /** Reserves {@code count} vertices at the end of the builder and returns where the first one goes. */
-    private static long reserve(BufferBuilder builder, int count) {
-        long first = builder.buffer.reserve(count * VERTEX_SIZE);
-        builder.vertices += count;
-        builder.vertexPointer = first + (long) (count - 1) * VERTEX_SIZE;
-        builder.elementsToFill = 0;
-        return first;
+        return ENABLED && BulkVertices.accepts(consumer);
     }
 
     /**
@@ -69,7 +51,7 @@ final class EntityVertexWriter {
      */
     static void write(VertexConsumer consumer, float[] data, int firstVertex, int vertexCount, Matrix4f position,
                       Matrix3f normal, boolean renormalize, int argb, int overlay, int light) {
-        long pointer = reserve((BufferBuilder) consumer, vertexCount);
+        long pointer = BulkVertices.reserve(consumer, vertexCount, VERTEX_SIZE);
         VertexTransform transform = TRANSFORM;
         transform.set(position, normal, renormalize, argb, overlay, light);
         if (vertexCount >= MeshBlockCache.MIN_VERTICES && CACHE_ENABLED

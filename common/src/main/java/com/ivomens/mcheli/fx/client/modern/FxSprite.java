@@ -1,12 +1,9 @@
 package com.ivomens.mcheli.fx.client.modern;
 
+import com.ivomens.mcheli.compat.client.VersionedParticleRenderType;
 import com.ivomens.mcheli.util.Ids;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -47,11 +44,11 @@ public enum FxSprite {
     }
 
     private static ParticleRenderType createRenderType(FxSprite sprite) {
-        return new ParticleRenderType() {
+        return new VersionedParticleRenderType() {
             private boolean filterSet;
 
             @Override
-            public BufferBuilder begin(Tesselator tesselator, TextureManager textures) {
+            protected void setUp(TextureManager textures) {
                 if (!filterSet) {
                     // the sheets are soft gradients, so sample them smoothly instead of pixelated
                     AbstractTexture texture = textures.getTexture(sprite.texture);
@@ -75,7 +72,6 @@ public enum FxSprite {
                         RenderSystem.depthMask(true);
                     }
                 }
-                return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
             }
 
             // NeoForge hook, without @Override since plain vanilla has no such method:
