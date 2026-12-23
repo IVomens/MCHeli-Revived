@@ -37,7 +37,8 @@ for background pools, and an `if` chain where Java 21 would switch on types.
   game test classes and the example addon too. It is the second lock behind `--release 17`: it fails even if
   a module's compile settings change. `Java17ApiSelfTest` proves it finds the Java 18 to 21 additions.
 
-The module needs no Minecraft: it reads class files and sources from disk. The classes are those
+The module needs no Minecraft: it reads class files and sources from disk. Its tests run on Java 21 whatever the
+selected Minecraft version builds with, so that `Java17ApiSelfTest` has the Java 18 to 21 API to find. The classes are those
 of the main source sets of the selected Minecraft version's loader modules (`:neoforge` and `:fabric` on 1.21.1),
 each of which holds the whole mod as it ships (`:core`, `:api` and `:common` compiled together with that
 loader's glue), so every rule runs on each version's classes in that version's build, with no version
@@ -46,19 +47,21 @@ the `src/mc<version>/java` overlays of every version. Only main code is checked 
 Game tests and unit tests are not.
 
 **Version overlays.** The code that differs between Minecraft versions lives in overlay folders next to the
-shared ones, `src/mc1211/java` for 1.21.1 and `src/mc1201/java` for 1.20.1 (and `.../gametest`), of which the
-build compiles only the selected version's (docs/PORT_1_20_1.md §5). `SeamContractTest` reads all of them, so one
-run checks every version:
+shared ones, `src/mc1211/java` for 1.21.1 and `src/mc1201/java` for 1.20.1 (and `.../gametest` for the game tests,
+`.../test` for the unit tests, and `.../resources` and `.../gametest-resources` next to them), of which the build
+compiles only the selected version's (docs/PORT_1_20_1.md §5). `SeamContractTest` reads the source folders of all
+of them, so one run checks every version:
 
 * every class in an overlay exists in every version's overlay (one per file in `versions/`), with the same
   public and protected signatures: types, supertypes, fields, methods and constructors, type names resolved
   through the imports. Bodies, constant values and private or package-private members may differ, and so may
   methods marked `@Override`, which implement the vanilla method of that version in an adapter base class;
-* overlays hold only the packages `com.ivomens.mcheli.compat`, `com.ivomens.mcheli.mixin.compat` and
-  `com.ivomens.mcheli.gametest.compat` (and their subpackages), and the Fabric glue's own seams
+* each overlay folder holds only its own packages (and their subpackages): `java` the packages
+  `com.ivomens.mcheli.compat` and `com.ivomens.mcheli.mixin.compat`, and the Fabric glue's own seams
   `com.ivomens.mcheli.fabric.compat` and `com.ivomens.mcheli.fabric.mixin.compat` (below the only package allowed to
-  use Fabric's API), each class in its package's folder (`compat` is for version seams only: adapters for optional
-  mods, such as energy and HBM, are in `integration`);
+  use Fabric's API); `gametest` the package `com.ivomens.mcheli.gametest.compat`; `test` the package
+  `com.ivomens.mcheli.test.compat` (`compat` is for version seams only: adapters for optional mods, such as energy
+  and HBM, are in `integration`);
 * only `:common` and `:fabric` have overlays: `:core` and `:api` are the same on every version, and the other
   loader modules each build for one version;
 * the size of every overlay is printed with the build (`[overlays] common: mc1201 1 files, 14 lines; ...`), so
