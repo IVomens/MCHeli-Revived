@@ -1,12 +1,14 @@
 package com.ivomens.mcheli.networking.codec;
 
 import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
+import com.ivomens.mcheli.compat.WireCodecs;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.datafixers.util.Function6;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
@@ -62,6 +64,11 @@ public interface WireCodec<T> extends SyncCodec<T> {
     WireCodec<ResourceLocation> ID = ValueCodecs.IdCodec.INSTANCE;
     /** A position as three doubles. */
     WireCodec<Vec3> VEC3 = ValueCodecs.Vec3Codec.INSTANCE;
+    /**
+     * A chat component from a trusted source (the server), styles and all, as the running version's vanilla
+     * writes one ({@code compat.WireCodecs}: NBT on 1.21.1, JSON on 1.20.1).
+     */
+    WireCodec<Component> COMPONENT = of(WireCodecs::writeComponent, WireCodecs::readComponent);
 
     @Override
     void encode(FriendlyByteBuf buf, T value);

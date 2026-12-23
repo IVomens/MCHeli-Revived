@@ -1,13 +1,11 @@
 package com.ivomens.mcheli.client.overlay;
 
+import com.ivomens.mcheli.compat.client.Vertices;
 import com.ivomens.mcheli.util.Ids;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
@@ -193,46 +191,41 @@ public final class ScreenCanvas implements HudCanvas {
         float half = (float) (this.lineWidthPx / windowScale() / 2.0);
         BufferBuilder buffer = beginShapes(VertexFormat.Mode.QUADS);
         int points = length / 2;
-        boolean any = false;
         if (mode == LineMode.LINES) {
             for (int i = 0; i + 1 < points; i += 2) {
-                any |= segment(buffer, matrix, c[i * 2], c[i * 2 + 1], c[i * 2 + 2], c[i * 2 + 3], half, argb, factor, pattern);
+                segment(buffer, matrix, c[i * 2], c[i * 2 + 1], c[i * 2 + 2], c[i * 2 + 3], half, argb, factor, pattern);
             }
         } else {
             for (int i = 0; i + 1 < points; i++) {
-                any |= segment(buffer, matrix, c[i * 2], c[i * 2 + 1], c[i * 2 + 2], c[i * 2 + 3], half, argb, factor, pattern);
+                segment(buffer, matrix, c[i * 2], c[i * 2 + 1], c[i * 2 + 2], c[i * 2 + 3], half, argb, factor, pattern);
             }
             if (mode == LineMode.LINE_LOOP && points > 2) {
-                any |= segment(buffer, matrix, c[(points - 1) * 2], c[(points - 1) * 2 + 1], c[0], c[1], half, argb,
+                segment(buffer, matrix, c[(points - 1) * 2], c[(points - 1) * 2 + 1], c[0], c[1], half, argb,
                         factor, pattern);
             }
         }
-        if (any) {
-            upload(buffer);
-        } else {
-            buffer.build();
-        }
+        // a buffer left empty (every segment too short or stippled away) draws nothing
+        upload(buffer);
         endShapes();
     }
 
-    private boolean segment(BufferBuilder buffer, Matrix4f matrix, double x1, double y1, double x2, double y2,
-                            float half, int argb, int factor, int pattern) {
+    private void segment(BufferBuilder buffer, Matrix4f matrix, double x1, double y1, double x2, double y2,
+                         float half, int argb, int factor, int pattern) {
         Vector3f a = matrix.transformPosition((float) x1, (float) y1, 0.0F, this.start);
         Vector3f b = matrix.transformPosition((float) x2, (float) y2, 0.0F, this.end);
         float dx = b.x - a.x;
         float dy = b.y - a.y;
         float length = (float) Math.sqrt(dx * dx + dy * dy);
-        if (length < 1.0E-4F) return false;
+        if (length < 1.0E-4F) return;
         float ux = dx / length;
         float uy = dy / length;
         if (factor <= 0 || pattern == 0xFFFF) {
             quad(buffer, a.x - ux * half, a.y - uy * half, b.x + ux * half, b.y + uy * half, a.z, ux, uy, half, argb);
-            return true;
+            return;
         }
-        if (pattern == 0) return false;
+        if (pattern == 0) return;
         // Stipple: one pattern bit covers 'factor' physical pixels.
         float bitLength = (float) (factor / windowScale());
-        boolean drawn = false;
         float position = 0.0F;
         int bit = 0;
         while (position < length) {
@@ -240,22 +233,20 @@ public final class ScreenCanvas implements HudCanvas {
             if ((pattern >> (bit & 15) & 1) != 0) {
                 quad(buffer, a.x + ux * position, a.y + uy * position, a.x + ux * next, a.y + uy * next, a.z, ux, uy,
                         half, argb);
-                drawn = true;
             }
             position = next;
             bit++;
         }
-        return drawn;
     }
 
     private static void quad(BufferBuilder buffer, float ax, float ay, float bx, float by, float z, float ux, float uy,
                              float half, int argb) {
         float nx = -uy * half;
         float ny = ux * half;
-        buffer.addVertex(ax + nx, ay + ny, z).setColor(argb);
-        buffer.addVertex(bx + nx, by + ny, z).setColor(argb);
-        buffer.addVertex(bx - nx, by - ny, z).setColor(argb);
-        buffer.addVertex(ax - nx, ay - ny, z).setColor(argb);
+        Vertices.positionColor(buffer, ax + nx, ay + ny, z, argb);
+        Vertices.positionColor(buffer, bx + nx, by + ny, z, argb);
+        Vertices.positionColor(buffer, bx - nx, by - ny, z, argb);
+        Vertices.positionColor(buffer, ax - nx, ay - ny, z, argb);
     }
 
     /** A filled polygon of the first {@code length} values of {@code coords}, for the older screens. */
@@ -263,7 +254,7 @@ public final class ScreenCanvas implements HudCanvas {
         Matrix4f matrix = this.graphics.pose().last().pose();
         BufferBuilder buffer = beginShapes(mode);
         for (int i = 0; i + 1 < length; i += 2) {
-            buffer.addVertex(matrix, (float) coords[i], (float) coords[i + 1], 0.0F).setColor(argb);
+            Vertices.positionColor(buffer, matrix, (float) coords[i], (float) coords[i + 1], 0.0F, argb);
         }
         upload(buffer);
         endShapes();
@@ -278,10 +269,10 @@ public final class ScreenCanvas implements HudCanvas {
         BufferBuilder buffer = beginShapes(VertexFormat.Mode.QUADS);
         for (int i = 0; i + 1 < even; i += 2) {
             Vector3f p = matrix.transformPosition((float) coords[i], (float) coords[i + 1], 0.0F, this.start);
-            buffer.addVertex(p.x - half, p.y + half, p.z).setColor(argb);
-            buffer.addVertex(p.x + half, p.y + half, p.z).setColor(argb);
-            buffer.addVertex(p.x + half, p.y - half, p.z).setColor(argb);
-            buffer.addVertex(p.x - half, p.y - half, p.z).setColor(argb);
+            Vertices.positionColor(buffer, p.x - half, p.y + half, p.z, argb);
+            Vertices.positionColor(buffer, p.x + half, p.y + half, p.z, argb);
+            Vertices.positionColor(buffer, p.x + half, p.y - half, p.z, argb);
+            Vertices.positionColor(buffer, p.x - half, p.y - half, p.z, argb);
         }
         upload(buffer);
         endShapes();
@@ -296,10 +287,10 @@ public final class ScreenCanvas implements HudCanvas {
         double bottom = Math.max(y1, y2);
         Matrix4f matrix = this.graphics.pose().last().pose();
         BufferBuilder buffer = beginShapes(VertexFormat.Mode.QUADS);
-        buffer.addVertex(matrix, (float) left, (float) bottom, 0).setColor(argb);
-        buffer.addVertex(matrix, (float) right, (float) bottom, 0).setColor(argb);
-        buffer.addVertex(matrix, (float) right, (float) top, 0).setColor(argb);
-        buffer.addVertex(matrix, (float) left, (float) top, 0).setColor(argb);
+        Vertices.positionColor(buffer, matrix, (float) left, (float) bottom, 0, argb);
+        Vertices.positionColor(buffer, matrix, (float) right, (float) bottom, 0, argb);
+        Vertices.positionColor(buffer, matrix, (float) right, (float) top, 0, argb);
+        Vertices.positionColor(buffer, matrix, (float) left, (float) top, 0, argb);
         upload(buffer);
         endShapes();
     }
@@ -314,7 +305,7 @@ public final class ScreenCanvas implements HudCanvas {
         RenderSystem.enableBlend();
         if (!this.customBlend) RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        return Tesselator.getInstance().begin(mode, DefaultVertexFormat.POSITION_COLOR);
+        return Vertices.begin(mode, DefaultVertexFormat.POSITION_COLOR);
     }
 
     private void endShapes() {
@@ -324,8 +315,7 @@ public final class ScreenCanvas implements HudCanvas {
     }
 
     private static void upload(BufferBuilder buffer) {
-        MeshData mesh = buffer.build();
-        if (mesh != null) BufferUploader.drawWithShader(mesh);
+        Vertices.draw(buffer);
     }
 
     // Textures
@@ -370,11 +360,11 @@ public final class ScreenCanvas implements HudCanvas {
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(matrix, (float) x, (float) (y + height), 0).setUv((float) u0, (float) v1);
-        buffer.addVertex(matrix, (float) (x + width), (float) (y + height), 0).setUv((float) u1, (float) v1);
-        buffer.addVertex(matrix, (float) (x + width), (float) y, 0).setUv((float) u1, (float) v0);
-        buffer.addVertex(matrix, (float) x, (float) y, 0).setUv((float) u0, (float) v0);
+        BufferBuilder buffer = Vertices.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        Vertices.positionTex(buffer, matrix, (float) x, (float) (y + height), 0, (float) u0, (float) v1);
+        Vertices.positionTex(buffer, matrix, (float) (x + width), (float) (y + height), 0, (float) u1, (float) v1);
+        Vertices.positionTex(buffer, matrix, (float) (x + width), (float) y, 0, (float) u1, (float) v0);
+        Vertices.positionTex(buffer, matrix, (float) x, (float) y, 0, (float) u0, (float) v0);
         upload(buffer);
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
@@ -446,20 +436,20 @@ public final class ScreenCanvas implements HudCanvas {
         float ny = -dx / length * width / 2;
         Matrix4f matrix = this.graphics.pose().last().pose();
         VertexConsumer vertices = this.graphics.bufferSource().getBuffer(RenderType.gui());
-        vertices.addVertex(matrix, x1 + nx, y1 + ny, 0).setColor(argb);
-        vertices.addVertex(matrix, x1 - nx, y1 - ny, 0).setColor(argb);
-        vertices.addVertex(matrix, x2 - nx, y2 - ny, 0).setColor(argb);
-        vertices.addVertex(matrix, x2 + nx, y2 + ny, 0).setColor(argb);
+        Vertices.positionColor(vertices, matrix, x1 + nx, y1 + ny, 0, argb);
+        Vertices.positionColor(vertices, matrix, x1 - nx, y1 - ny, 0, argb);
+        Vertices.positionColor(vertices, matrix, x2 - nx, y2 - ny, 0, argb);
+        Vertices.positionColor(vertices, matrix, x2 + nx, y2 + ny, 0, argb);
     }
 
     @Override
     public void fill(float x, float y, float width, float height, int argb) {
         Matrix4f matrix = this.graphics.pose().last().pose();
         VertexConsumer vertices = this.graphics.bufferSource().getBuffer(RenderType.gui());
-        vertices.addVertex(matrix, x, y, 0).setColor(argb);
-        vertices.addVertex(matrix, x, y + height, 0).setColor(argb);
-        vertices.addVertex(matrix, x + width, y + height, 0).setColor(argb);
-        vertices.addVertex(matrix, x + width, y, 0).setColor(argb);
+        Vertices.positionColor(vertices, matrix, x, y, 0, argb);
+        Vertices.positionColor(vertices, matrix, x, y + height, 0, argb);
+        Vertices.positionColor(vertices, matrix, x + width, y + height, 0, argb);
+        Vertices.positionColor(vertices, matrix, x + width, y, 0, argb);
     }
 
     @Override

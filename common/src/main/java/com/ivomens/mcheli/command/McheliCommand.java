@@ -2,6 +2,7 @@ package com.ivomens.mcheli.command;
 
 import com.ivomens.mcheli.aircraft.VehicleTypes;
 import com.ivomens.mcheli.combat.weapon.Weapons;
+import com.ivomens.mcheli.compat.Arguments;
 import com.ivomens.mcheli.config.DebugSettings;
 import com.ivomens.mcheli.config.McheliConfig;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
@@ -180,7 +181,7 @@ public final class McheliCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> titleCommand(CommandBuildContext ctx) {
         return sub(CMD_TITLE).then(Commands.argument("time", IntegerArgumentType.integer(1, 180))
                 .then(Commands.argument("position", IntegerArgumentType.integer(0, 5))
-                        .then(Commands.argument("message", ComponentArgument.textComponent(ctx))
+                        .then(Commands.argument("message", Arguments.textComponent(ctx))
                                 .executes(c -> {
                                     int showTime = IntegerArgumentType.getInteger(c, "time");
                                     int pos = IntegerArgumentType.getInteger(c, "position");

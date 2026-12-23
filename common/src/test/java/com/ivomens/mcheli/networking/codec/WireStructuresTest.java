@@ -1,7 +1,8 @@
 package com.ivomens.mcheli.networking.codec;
 
 import com.ivomens.mcheli.util.Ids;
-import com.ivomens.mcheli.networking.Codecs;
+import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,7 +22,6 @@ import static com.ivomens.mcheli.networking.codec.WireAssert.bothRefuseToEncode;
 import static com.ivomens.mcheli.networking.codec.WireAssert.encode;
 import static com.ivomens.mcheli.networking.codec.WireAssert.sameAsVanilla;
 import static com.ivomens.mcheli.networking.codec.WireAssert.sameBytesAndDecoding;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Strings, byte arrays, lists, optional values, enums, ids and mapped codecs against vanilla's. */
@@ -59,7 +59,6 @@ class WireStructuresTest {
             if (text.length() > max) {
                 continue;
             }
-            sameBytesAndDecoding(Codecs.utf(max), WireCodec.utf(max), text);
             sameBytesAndDecoding(ByteBufCodecs.stringUtf8(max), WireCodec.utf(max), text);
         }
         String[] malformed = {"\ud800", "\udfff", "\ud800a", "\ud800\u00e9", "\ud800\ud800\udc00", "a\ud83d"};
@@ -74,19 +73,18 @@ class WireStructuresTest {
             for (int length : new int[]{0, max / 2, max}) {
                 byte[] value = new byte[length];
                 this.random.nextBytes(value);
-                sameAsVanilla(Codecs.bytes(max), WireCodec.bytes(max), value);
                 sameAsVanilla(ByteBufCodecs.byteArray(max), WireCodec.bytes(max), value);
             }
-            bothRefuseToEncode(Codecs.bytes(max), WireCodec.bytes(max), new byte[max + 1]);
+            bothRefuseToEncode(ByteBufCodecs.byteArray(max), WireCodec.bytes(max), new byte[max + 1]);
             byte[] tooLong = encode(WireCodec.bytes(max + 1), new byte[max + 1]);
-            bothRefuseToDecode(Codecs.bytes(max), WireCodec.bytes(max), tooLong);
+            bothRefuseToDecode(ByteBufCodecs.byteArray(max), WireCodec.bytes(max), tooLong);
         }
     }
 
     @Test
     void listsUpToTheirBound() {
         WireCodec<List<Integer>> wire = WireCodec.list(WireCodec.VAR_INT, 64);
-        StreamCodec<FriendlyByteBuf, List<Integer>> vanilla = Codecs.list(ByteBufCodecs.VAR_INT, 64);
+        StreamCodec<FriendlyByteBuf, List<Integer>> vanilla = ByteBufCodecs.VAR_INT.<FriendlyByteBuf>cast().apply(ByteBufCodecs.list(64));
         for (int i = 0; i < SAMPLES; i++) {
             List<Integer> value = new ArrayList<>();
             int size = this.random.nextInt(65);
@@ -100,7 +98,7 @@ class WireStructuresTest {
         bothRefuseToDecode(vanilla, wire, encode(WireCodec.list(WireCodec.VAR_INT, 65), tooMany));
         assertThrows(UnsupportedOperationException.class,
                 () -> wire.decode(WireAssert.buffer(encode(wire, List.of(1, 2)))).add(3));
-        sameAsVanilla(Codecs.list(Codecs.list(Codecs.utf(8), 3), 3),
+        sameAsVanilla(ByteBufCodecs.stringUtf8(8).apply(ByteBufCodecs.list(3)).apply(ByteBufCodecs.list(3)),
                 WireCodec.list(WireCodec.list(WireCodec.utf(8), 3), 3),
                 List.of(List.of("a", "bc"), List.of(), List.of("d")));
     }
@@ -118,10 +116,10 @@ class WireStructuresTest {
     @Test
     void enumsByOrdinal() {
         for (Kind kind : Kind.values()) {
-            sameAsVanilla(Codecs.enumOf(Kind.class), WireCodec.enumOf(Kind.class), kind);
+            sameAsVanilla(vanillaEnum(Kind.class), WireCodec.enumOf(Kind.class), kind);
         }
-        bothRefuseToDecode(Codecs.enumOf(Kind.class), WireCodec.enumOf(Kind.class), new byte[]{3});
-        bothRefuseToDecode(Codecs.enumOf(Kind.class), WireCodec.enumOf(Kind.class), new byte[]{-1, -1, -1, -1, 15});
+        bothRefuseToDecode(vanillaEnum(Kind.class), WireCodec.enumOf(Kind.class), new byte[]{3});
+        bothRefuseToDecode(vanillaEnum(Kind.class), WireCodec.enumOf(Kind.class), new byte[]{-1, -1, -1, -1, 15});
     }
 
     @Test
@@ -152,13 +150,15 @@ class WireStructuresTest {
         sameAsVanilla(vanilla, wire, new Wrapped(300));
     }
 
-    @Test
-    void adaptedToStreamCodecWritesTheSameBytes() {
-        WireCodec<List<String>> wire = WireCodec.list(WireCodec.utf(10), 4);
-        StreamCodec<FriendlyByteBuf, List<String>> adapted = WireStreamCodecs.toStreamCodec(wire);
-        List<String> value = List.of("a", "\u4e2d\u6587", "");
-        sameAsVanilla(adapted, wire, value);
-        assertArrayEquals(encode(Codecs.list(Codecs.utf(10), 4), value), encode(adapted, value));
+    /** An enum by ordinal, refusing ordinals outside it with a {@link DecoderException}, as the messages did. */
+    private static <E extends Enum<E>> StreamCodec<ByteBuf, E> vanillaEnum(Class<E> type) {
+        E[] values = type.getEnumConstants();
+        return ByteBufCodecs.VAR_INT.map(ordinal -> {
+            if (ordinal < 0 || ordinal >= values.length) {
+                throw new DecoderException(type.getSimpleName() + " ordinal out of range: " + ordinal);
+            }
+            return values[ordinal];
+        }, Enum::ordinal);
     }
 
     private String randomText(int length) {

@@ -4,6 +4,7 @@ import com.ivomens.mcheli.aircraft.VehicleSpec;
 import com.ivomens.mcheli.client.model.BakedModelBase;
 import com.ivomens.mcheli.client.model.ModelBounds;
 import com.ivomens.mcheli.client.render.LegacyGL;
+import com.ivomens.mcheli.compat.client.Poses;
 import com.ivomens.mcheli.vehicle.client.OnDemandModels;
 import com.ivomens.mcheli.vehicle.client.VehicleModelRegistry;
 import com.ivomens.mcheli.vehicle.client.render.StaticTracks;
@@ -45,7 +46,8 @@ public class WidgetAircraftViewport {
         g.enableScissor(x, y, x + width, y + height);
         g.pose().pushPose();
         g.pose().translate(x + width / 2.0, y + height / 2.0, 150.0);
-        g.pose().scale((float) scale, (float) -scale, (float) scale);
+        // the mirrored Y axis must flip the normals as on 1.21.1, so the model is lit from the same side
+        Poses.scale(g.pose(), (float) scale, (float) -scale, (float) scale);
         // One turn every 18 seconds.
         float angle = (Util.getMillis() % 18000L) / 18000.0f * 360.0f;
         g.pose().mulPose(Axis.YP.rotationDegrees(angle));

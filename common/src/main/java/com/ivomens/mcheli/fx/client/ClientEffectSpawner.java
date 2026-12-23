@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.fx.client;
 
+import com.ivomens.mcheli.compat.client.ClientEntities;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -23,7 +24,7 @@ public final class ClientEffectSpawner {
             if (this.nextId <= Integer.MIN_VALUE + 1) {
                 this.nextId = FIRST_ID;
             }
-            clientLevel.addEntity(entity);
+            ClientEntities.add(clientLevel, entity);
         }
     }
 }

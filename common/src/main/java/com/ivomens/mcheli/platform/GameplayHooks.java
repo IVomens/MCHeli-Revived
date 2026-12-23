@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -37,6 +38,24 @@ public interface GameplayHooks {
 
     /** Explosion resistance of the block alone, ignoring its fluid. Vanilla: the block's fixed resistance. */
     float getBlockExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion);
+
+    /**
+     * Whether the block drops its loot when an explosion breaks it, for a Minecraft version whose blocks have no
+     * explosion hit of their own ({@code compat.ExplosionHooks}). Vanilla: {@code Block.dropFromExplosion}.
+     */
+    default boolean canDropFromExplosion(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+        return state.getBlock().dropFromExplosion(explosion);
+    }
+
+    /**
+     * What an explosion does to the block after its drops, for a Minecraft version whose blocks have no explosion
+     * hit of their own ({@code compat.ExplosionHooks}). Vanilla: it turns to air, then {@code Block.wasExploded}
+     * (TNT primes).
+     */
+    default void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        state.getBlock().wasExploded(level, pos, explosion);
+    }
 
     /** Whether a rider may target the entity it rides (with the crosshair, for example). Vanilla: false. */
     boolean canRiderInteract(Entity vehicle);

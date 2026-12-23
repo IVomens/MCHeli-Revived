@@ -9,6 +9,7 @@ import com.ivomens.mcheli.combat.guidance.LockOnSeeker;
 import com.ivomens.mcheli.combat.weapon.WeaponGroup;
 import com.ivomens.mcheli.client.overlay.HudOverlay;
 import com.ivomens.mcheli.combat.weapon.WeaponSpec;
+import com.ivomens.mcheli.compat.client.PartialTicks;
 import com.ivomens.mcheli.core.sim.math.Clamp;
 import com.ivomens.mcheli.util.EntityIds;
 import com.ivomens.mcheli.vehicle.uav.IUavStation;
@@ -45,7 +46,7 @@ public final class LockOnMarkerRenderer {
     /** The marker inside an open {@link LegacyGL} frame posed at the entity. */
     public static void renderInFrame(Entity entity) {
         if (LegacyGL.active()) {
-            render(entity, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+            render(entity, PartialTicks.frame());
         }
     }
 

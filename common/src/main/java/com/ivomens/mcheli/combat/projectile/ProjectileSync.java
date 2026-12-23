@@ -61,7 +61,7 @@ public final class ProjectileSync {
         private int catchUp;
     }
 
-    /** The server's tracker of an entity, opened up by {@code MixinServerEntity}. */
+    /** The server's tracker of an entity, opened up by {@code MixinServerEntityTracker}. */
     public interface Tracker {
 
         /** Takes the entity's current position, motion and rotation as what was sent last. */

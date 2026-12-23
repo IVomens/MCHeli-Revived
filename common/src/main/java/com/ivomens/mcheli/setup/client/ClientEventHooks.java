@@ -27,7 +27,6 @@ import com.ivomens.mcheli.wingman.client.WingmanClientReg;
 import com.ivomens.mcheli.world.uavstation.client.UavCameraFeed;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -99,16 +98,17 @@ public final class ClientEventHooks {
         McheliClient.session().explosionDetail().onClientTick(Minecraft.getInstance());
     }
 
-    public static void onRenderFrameStart(DeltaTracker deltaTracker) {
-        McheliClient.session().uavFeed().onRenderFrameStart(deltaTracker);
+    /** Start of a frame; {@code partialTick} is the game time's, while the game runs normally. */
+    public static void onRenderFrameStart(float partialTick) {
+        McheliClient.session().uavFeed().onRenderFrameStart(partialTick);
         ClientTicks ticks = McheliClient.session().ticks();
         if (ticks != null) {
-            ticks.onFrameStart(deltaTracker.getGameTimeDeltaPartialTick(true));
+            ticks.onFrameStart(partialTick);
         }
         McheliClient.session().benchmark().onFrameStart();
     }
 
-    public static void onRenderFrameEnd(DeltaTracker deltaTracker) {
+    public static void onRenderFrameEnd() {
         ClientTicks ticks = McheliClient.session().ticks();
         if (ticks != null) {
             ticks.onFrameEnd();

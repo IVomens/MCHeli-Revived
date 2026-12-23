@@ -51,8 +51,9 @@ public final class NeoForgeClientEvents {
     static void register(IEventBus bus) {
         bus.addListener((ClientTickEvent.Pre e) -> ClientEventHooks.onClientTickStart());
         bus.addListener((ClientTickEvent.Post e) -> ClientEventHooks.onClientTickEnd());
-        bus.addListener((RenderFrameEvent.Pre e) -> ClientEventHooks.onRenderFrameStart(e.getPartialTick()));
-        bus.addListener((RenderFrameEvent.Post e) -> ClientEventHooks.onRenderFrameEnd(e.getPartialTick()));
+        bus.addListener((RenderFrameEvent.Pre e) ->
+                ClientEventHooks.onRenderFrameStart(e.getPartialTick().getGameTimeDeltaPartialTick(true)));
+        bus.addListener((RenderFrameEvent.Post e) -> ClientEventHooks.onRenderFrameEnd());
         bus.addListener((PlayerTickEvent.Pre e) -> ClientEventHooks.onPlayerTickStart(e.getEntity()));
         bus.addListener(NeoForgeClientEvents::onPlayerTurn);
         bus.addListener(NeoForgeClientEvents::onRenderLevelStage);

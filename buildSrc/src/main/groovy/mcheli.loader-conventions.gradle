@@ -75,6 +75,10 @@ tasks.named('compileJava', JavaCompile) {
 tasks.named('processResources', ProcessResources) {
     dependsOn configurations.sharedResources
     from configurations.sharedResources
+    // The per-version mixins listed in an overlay's <name>.mixins.compat.json join the shared <name>.mixins.json.
+    doLast {
+        MixinConfigs.mergeOverlays(destinationDir)
+    }
 }
 
 tasks.named('compileGametestJava', JavaCompile) {

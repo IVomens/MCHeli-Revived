@@ -1,12 +1,12 @@
 package com.ivomens.mcheli.world.uavstation.client;
 
 import com.ivomens.mcheli.aircraft.AircraftEntity;
+import com.ivomens.mcheli.compat.client.RenderSetup;
 import com.ivomens.mcheli.vehicle.client.camera.VehicleCamera;
 import com.ivomens.mcheli.vehicle.client.camera.ViewEntityDummy;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import net.minecraft.client.CameraType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 
@@ -72,7 +72,7 @@ public final class UavCameraFeed {
     }
 
     /** Renders the pending feed, if a station screen asked for one during the last frames. */
-    public void onRenderFrameStart(DeltaTracker deltaTracker) {
+    public void onRenderFrameStart(float partialTicks) {
         this.frameCounter++;
         if (this.pendingUav == null || this.frameCounter - this.pendingFrame > REQUEST_TIMEOUT_FRAMES) {
             this.pendingUav = null;
@@ -81,7 +81,7 @@ public final class UavCameraFeed {
         // Rendering the level twice per frame is expensive, so the feed refreshes every other frame.
         if ((this.frameCounter & 1) != 0 && this.ready) return;
         try {
-            render(Minecraft.getInstance(), this.pendingUav, deltaTracker);
+            render(Minecraft.getInstance(), this.pendingUav, partialTicks);
         } catch (Throwable t) {
             // A render hiccup must never take down the GUI.
             this.ready = false;
@@ -89,13 +89,12 @@ public final class UavCameraFeed {
         }
     }
 
-    private void render(Minecraft mc, AircraftEntity uav, DeltaTracker deltaTracker) {
+    private void render(Minecraft mc, AircraftEntity uav, float partialTicks) {
         if (mc.level == null || mc.player == null || uav.isRemoved() || uav.level() != mc.level) {
             this.ready = false;
             return;
         }
         TextureTarget target = resizedBuffer(mc);
-        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(true);
         ViewEntityDummy dummy = this.camera.viewDummy(mc.level);
         if (dummy == null) return;
         double camX = uav.xOld + (uav.getX() - uav.xOld) * partialTicks;
@@ -120,7 +119,7 @@ public final class UavCameraFeed {
             mc.mainRenderTarget = target;
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);
-            mc.gameRenderer.renderLevel(deltaTracker);
+            RenderSetup.renderLevel(mc, partialTicks);
             this.ready = true;
         } finally {
             this.rendering = false;

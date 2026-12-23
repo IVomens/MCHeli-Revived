@@ -1,16 +1,14 @@
 package com.ivomens.mcheli.client.render;
 
+import com.ivomens.mcheli.compat.client.Poses;
+import com.ivomens.mcheli.compat.client.Vertices;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /** The hot path of all model rendering: baked model data straight into the frame's buffer. */
 final class BakedEmitter {
-
-    /** Scratch normal for {@link #needsNormalization}; render thread only. */
-    private static final Vector3f SCRATCH_NORMAL = new Vector3f();
 
     private BakedEmitter() {
     }
@@ -20,11 +18,11 @@ final class BakedEmitter {
      * every face already stored as a quad) through the current pose, colour, light and texture.
      * <p>
      * This is the hot path of all model rendering, so the pose is read into locals once and each
-     * vertex goes through the single-call {@link VertexConsumer#addVertex(float, float, float, int,
-     * float, float, int, int, float, float, float)}, which buffer builders write in one go. The
-     * result is the same as the per-attribute {@code addVertex(pose, ...)...setNormal(pose, ...)}
-     * chain. A plain vanilla buffer builder is filled in one block by {@link EntityVertexWriter},
-     * with the same bytes.
+     * vertex goes through the single-call {@link Vertices#entity(VertexConsumer, float, float, float,
+     * int, float, float, int, int, float, float, float)}, which buffer builders write in one go. The
+     * result is the same as the per-attribute chain through the pose, with normals renormalized when
+     * the pose stack would ({@link Poses#renormalizes}). A plain vanilla buffer builder is filled in
+     * one block by {@link EntityVertexWriter}, with the same bytes.
      */
     static void emit(RenderFrame current, float[] data, int firstVertex, int vertexCount) {
         RenderState state = current.state;
@@ -34,7 +32,7 @@ final class BakedEmitter {
         Matrix3f normal = pose.normal();
         if (EntityVertexWriter.accepts(consumer)) {
             EntityVertexWriter.write(consumer, data, firstVertex, vertexCount, position, normal,
-                    needsNormalization(pose), state.packedColor(), current.overlay, current.effectiveLight());
+                    Poses.renormalizes(pose), state.packedColor(), current.overlay, current.effectiveLight());
             return;
         }
         float p00 = position.m00(), p01 = position.m01(), p02 = position.m02();
@@ -44,7 +42,7 @@ final class BakedEmitter {
         float n00 = normal.m00(), n01 = normal.m01(), n02 = normal.m02();
         float n10 = normal.m10(), n11 = normal.m11(), n12 = normal.m12();
         float n20 = normal.m20(), n21 = normal.m21(), n22 = normal.m22();
-        boolean renormalize = needsNormalization(pose);
+        boolean renormalize = Poses.renormalizes(pose);
         int color = state.packedColor();
         int light = current.effectiveLight();
         int overlay = current.overlay;
@@ -62,20 +60,11 @@ final class BakedEmitter {
                 tny *= scale;
                 tnz *= scale;
             }
-            consumer.addVertex(
+            Vertices.entity(consumer,
                     p00 * x + p10 * y + p20 * z + p30,
                     p01 * x + p11 * y + p21 * z + p31,
                     p02 * x + p12 * y + p22 * z + p32,
                     color, data[i + 3], data[i + 4], overlay, light, tnx, tny, tnz);
         }
-    }
-
-    /**
-     * Whether the pose stack would renormalize transformed normals. Its flag for that is not
-     * public, but a trusted normal matrix is orthonormal and keeps a probe's length of 2, while an
-     * untrusted one renormalizes it to 1.
-     */
-    private static boolean needsNormalization(PoseStack.Pose pose) {
-        return pose.transformNormal(2.0F, 0.0F, 0.0F, SCRATCH_NORMAL).lengthSquared() < 2.0F;
     }
 }

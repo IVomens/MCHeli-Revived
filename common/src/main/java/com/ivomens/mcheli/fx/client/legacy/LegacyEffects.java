@@ -1,8 +1,8 @@
 package com.ivomens.mcheli.fx.client.legacy;
 
+import com.ivomens.mcheli.compat.client.SpellParticles;
 import com.ivomens.mcheli.fx.Effects;
 import com.ivomens.mcheli.fx.ParticleParams;
-import com.ivomens.mcheli.util.Argb;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -10,7 +10,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -106,12 +105,16 @@ public class LegacyEffects implements Effects {
             return fx;
         }
 
+        // coloured spell / dust particles took their colour from the motion arguments
+        if (key.equals("mobspell") || key.equals("mobspellambient")) {
+            return SpellParticles.create(mc.particleEngine, key.equals("mobspellambient"), x, y, z,
+                    (float) mx, (float) my, (float) mz);
+        }
         ParticleOptions options = toOptions(key, mx, my, mz, params);
         if (options == null) {
             return null;
         }
-        // coloured spell / dust particles took their colour from the motion arguments
-        boolean colourInMotion = key.equals("mobspell") || key.equals("mobspellambient") || key.equals("reddust");
+        boolean colourInMotion = key.equals("reddust");
         return mc.particleEngine.createParticle(options, x, y, z, colourInMotion ? 0.0 : mx, colourInMotion ? 0.0 : my,
                 colourInMotion ? 0.0 : mz);
     }
@@ -139,9 +142,6 @@ public class LegacyEffects implements Effects {
             case "crit" -> ParticleTypes.CRIT;
             case "magiccrit" -> ParticleTypes.ENCHANTED_HIT;
             case "smoke" -> ParticleTypes.SMOKE;
-            case "mobspell" -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, (float) mx, (float) my, (float) mz);
-            case "mobspellambient" -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT,
-                    Argb.fromFloats(0.15F, (float) mx, (float) my, (float) mz));
             case "spell" -> ParticleTypes.EFFECT;
             case "instantspell" -> ParticleTypes.INSTANT_EFFECT;
             case "witchmagic" -> ParticleTypes.WITCH;

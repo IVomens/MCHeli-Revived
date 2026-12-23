@@ -3,6 +3,7 @@ package com.ivomens.mcheli.setup.client.item;
 import com.ivomens.mcheli.client.model.IItemModelRenderer;
 import com.ivomens.mcheli.client.model.ItemRenderContext;
 import com.ivomens.mcheli.client.render.LegacyGL;
+import com.ivomens.mcheli.compat.client.PartialTicks;
 import com.ivomens.mcheli.setup.client.McheliClient;
 import com.ivomens.mcheli.util.state.StaticCache;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -47,8 +48,7 @@ public class CustomItemStackRenderer extends BlockEntityWithoutLevelRenderer {
         if (renderer != null) {
             LegacyGL.begin(poseStack, buffers, packedLight, packedOverlay);
             try {
-                renderer.renderItem(stack, this.context.holder(), displayContext,
-                        Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                renderer.renderItem(stack, this.context.holder(), displayContext, PartialTicks.frame());
             } finally {
                 LegacyGL.end();
             }
