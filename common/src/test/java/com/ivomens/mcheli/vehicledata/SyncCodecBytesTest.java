@@ -3,14 +3,12 @@ package com.ivomens.mcheli.vehicledata;
 import com.ivomens.mcheli.util.Ids;
 import com.ivomens.mcheli.api.vehicle.data.SyncCodec;
 import com.ivomens.mcheli.networking.codec.WireCodec;
+import com.ivomens.mcheli.test.VanillaCodec;
+import com.ivomens.mcheli.test.compat.VanillaCodecs;
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The API's {@link SyncCodec} writes the bytes of vanilla's {@code ByteBufCodecs} counterpart and of the mod's
  * own {@link WireCodec} of the same name, and reads theirs back to the same value, so the two codec families
- * cannot drift apart and addon sync traffic is what it was with {@code StreamCodec}.
+ * cannot drift apart and addon sync traffic is what it was with {@code StreamCodec} (the running version's vanilla
+ * codecs: {@link VanillaCodecs}).
  */
 class SyncCodecBytesTest {
 
@@ -48,33 +47,33 @@ class SyncCodecBytesTest {
     @Test
     void numbersAndFlags() {
         for (boolean value : new boolean[]{false, true}) {
-            same(ByteBufCodecs.BOOL, SyncCodec.BOOL, WireCodec.BOOL, value);
+            same(VanillaCodecs.BOOL, SyncCodec.BOOL, WireCodec.BOOL, value);
         }
         for (int i = 0; i < SAMPLES; i++) {
             int anInt = this.random.nextInt() >> this.random.nextInt(32);
             long aLong = this.random.nextLong() >> this.random.nextInt(64);
-            same(ByteBufCodecs.VAR_INT, SyncCodec.VAR_INT, WireCodec.VAR_INT, anInt);
-            same(ByteBufCodecs.INT, SyncCodec.INT, WireCodec.INT, anInt);
-            same(ByteBufCodecs.BYTE, SyncCodec.BYTE, WireCodec.BYTE, (byte) anInt);
-            same(ByteBufCodecs.SHORT, SyncCodec.SHORT, WireCodec.SHORT, (short) anInt);
-            same(ByteBufCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, aLong);
-            same(StreamCodec.<FriendlyByteBuf, Long>of(FriendlyByteBuf::writeLong, FriendlyByteBuf::readLong),
+            same(VanillaCodecs.VAR_INT, SyncCodec.VAR_INT, WireCodec.VAR_INT, anInt);
+            same(VanillaCodecs.INT, SyncCodec.INT, WireCodec.INT, anInt);
+            same(VanillaCodecs.BYTE, SyncCodec.BYTE, WireCodec.BYTE, (byte) anInt);
+            same(VanillaCodecs.SHORT, SyncCodec.SHORT, WireCodec.SHORT, (short) anInt);
+            same(VanillaCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, aLong);
+            same(VanillaCodecs.<Long>of(FriendlyByteBuf::writeLong, FriendlyByteBuf::readLong),
                     SyncCodec.LONG, null, aLong);
-            same(ByteBufCodecs.FLOAT, SyncCodec.FLOAT, WireCodec.FLOAT, Float.intBitsToFloat(anInt));
-            same(ByteBufCodecs.DOUBLE, SyncCodec.DOUBLE, WireCodec.DOUBLE, Double.longBitsToDouble(aLong));
+            same(VanillaCodecs.FLOAT, SyncCodec.FLOAT, WireCodec.FLOAT, Float.intBitsToFloat(anInt));
+            same(VanillaCodecs.DOUBLE, SyncCodec.DOUBLE, WireCodec.DOUBLE, Double.longBitsToDouble(aLong));
         }
         for (int edge : new int[]{0, -1, 127, 128, 16383, 16384, Integer.MAX_VALUE, Integer.MIN_VALUE}) {
-            same(ByteBufCodecs.VAR_INT, SyncCodec.VAR_INT, WireCodec.VAR_INT, edge);
-            same(ByteBufCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, (long) edge << 31);
+            same(VanillaCodecs.VAR_INT, SyncCodec.VAR_INT, WireCodec.VAR_INT, edge);
+            same(VanillaCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, (long) edge << 31);
         }
-        same(ByteBufCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, Long.MIN_VALUE);
-        same(ByteBufCodecs.FLOAT, SyncCodec.FLOAT, WireCodec.FLOAT, Float.NaN);
+        same(VanillaCodecs.VAR_LONG, SyncCodec.VAR_LONG, WireCodec.VAR_LONG, Long.MIN_VALUE);
+        same(VanillaCodecs.FLOAT, SyncCodec.FLOAT, WireCodec.FLOAT, Float.NaN);
     }
 
     @Test
     void stringsUpToTheirBound() {
         for (int max : new int[]{0, 1, 16, 255, Short.MAX_VALUE}) {
-            StreamCodec<FriendlyByteBuf, String> vanilla = ByteBufCodecs.stringUtf8(max).cast();
+            VanillaCodec<String> vanilla = VanillaCodecs.stringUtf8(max);
             SyncCodec<String> sync = SyncCodec.utf(max);
             same(vanilla, sync, WireCodec.utf(max), "");
             same(vanilla, sync, WireCodec.utf(max), "x".repeat(max));
@@ -87,27 +86,27 @@ class SyncCodecBytesTest {
             int max = 1 + this.random.nextInt(64);
             String text = randomText(this.random.nextInt(max + 1));
             if (text.length() <= max) {
-                same(ByteBufCodecs.stringUtf8(max).cast(), SyncCodec.utf(max), WireCodec.utf(max), text);
+                same(VanillaCodecs.stringUtf8(max), SyncCodec.utf(max), WireCodec.utf(max), text);
             }
         }
-        same(ByteBufCodecs.STRING_UTF8, SyncCodec.STRING_UTF8, WireCodec.STRING_UTF8,
+        same(VanillaCodecs.STRING_UTF8, SyncCodec.STRING_UTF8, WireCodec.STRING_UTF8,
                 "\ud83d\ude80".repeat(Short.MAX_VALUE / 2));
     }
 
     @Test
     void vanillaValues() {
         for (int i = 0; i < 200; i++) {
-            same(UUIDUtil.STREAM_CODEC, SyncCodec.UUID, WireCodec.UUID,
+            same(VanillaCodecs.UUID, SyncCodec.UUID, WireCodec.UUID,
                     new UUID(this.random.nextLong(), this.random.nextLong()));
             BlockPos pos = new BlockPos(this.random.nextInt(60_000_000) - 30_000_000, this.random.nextInt(4064) - 2032,
                     this.random.nextInt(60_000_000) - 30_000_000);
-            same(BlockPos.STREAM_CODEC, SyncCodec.BLOCK_POS, WireCodec.BLOCK_POS, pos);
+            same(VanillaCodecs.BLOCK_POS, SyncCodec.BLOCK_POS, WireCodec.BLOCK_POS, pos);
             Vec3 vec = new Vec3(this.random.nextGaussian() * 1e4, this.random.nextGaussian(),
                     -this.random.nextDouble());
             same(null, SyncCodec.VEC3, WireCodec.VEC3, vec);
         }
         for (String id : new String[]{"minecraft:stone", "mcheli:weapon/a-10_gau8", "a:b", "x.y:z/w.v_u-t"}) {
-            same(ResourceLocation.STREAM_CODEC, SyncCodec.ID, WireCodec.ID, Ids.parse(id));
+            same(VanillaCodecs.ID, SyncCodec.ID, WireCodec.ID, Ids.parse(id));
         }
         byte[] badId = encode(SyncCodec.STRING_UTF8, "Bad:Id");
         assertThrows(RuntimeException.class, () -> SyncCodec.ID.decode(buffer(badId)));
@@ -115,8 +114,7 @@ class SyncCodecBytesTest {
 
     @Test
     void listsUpToTheirBound() {
-        StreamCodec<FriendlyByteBuf, List<Integer>> vanilla = ByteBufCodecs.<FriendlyByteBuf, Integer, List<Integer>>
-                collection(ArrayList::new, ByteBufCodecs.VAR_INT, 64);
+        VanillaCodec<List<Integer>> vanilla = VanillaCodecs.list(VanillaCodecs.VAR_INT, 64);
         SyncCodec<List<Integer>> sync = SyncCodec.list(SyncCodec.VAR_INT, 64);
         WireCodec<List<Integer>> wire = WireCodec.list(WireCodec.VAR_INT, 64);
         for (int i = 0; i < SAMPLES / 4; i++) {
@@ -137,14 +135,13 @@ class SyncCodecBytesTest {
 
     @Test
     void optionalValuesAndEnums() {
-        StreamCodec<FriendlyByteBuf, Optional<UUID>> vanilla = ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC).cast();
+        VanillaCodec<Optional<UUID>> vanilla = VanillaCodecs.optional(VanillaCodecs.UUID);
         SyncCodec<Optional<UUID>> sync = SyncCodec.optional(SyncCodec.UUID);
         WireCodec<Optional<UUID>> wire = WireCodec.optional(WireCodec.UUID);
         same(vanilla, sync, wire, Optional.empty());
         same(vanilla, sync, wire, Optional.of(new UUID(this.random.nextLong(), this.random.nextLong())));
 
-        StreamCodec<FriendlyByteBuf, Kind> byOrdinal = ByteBufCodecs.VAR_INT.<Kind>map(o -> Kind.values()[o],
-                Kind::ordinal).cast();
+        VanillaCodec<Kind> byOrdinal = VanillaCodecs.map(VanillaCodecs.VAR_INT, o -> Kind.values()[o], Kind::ordinal);
         for (Kind kind : Kind.values()) {
             same(byOrdinal, SyncCodec.enumOf(Kind.class), WireCodec.enumOf(Kind.class), kind);
         }
@@ -153,11 +150,11 @@ class SyncCodecBytesTest {
 
     @Test
     void compositesMapsAndHandWritten() {
-        StreamCodec<FriendlyByteBuf, Sample> vanilla = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Sample::count,
-                ByteBufCodecs.stringUtf8(16), Sample::name,
-                ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Sample::owner,
-                ByteBufCodecs.VAR_INT.map(o -> Kind.values()[o], Kind::ordinal), Sample::kind,
+        VanillaCodec<Sample> vanilla = VanillaCodecs.composite(
+                VanillaCodecs.VAR_INT, Sample::count,
+                VanillaCodecs.stringUtf8(16), Sample::name,
+                VanillaCodecs.optional(VanillaCodecs.UUID), Sample::owner,
+                VanillaCodecs.map(VanillaCodecs.VAR_INT, o -> Kind.values()[o], Kind::ordinal), Sample::kind,
                 Sample::new);
         SyncCodec<Sample> sync = SyncCodec.composite(
                 SyncCodec.VAR_INT, Sample::count,
@@ -174,10 +171,10 @@ class SyncCodecBytesTest {
         same(vanilla, sync, wire, new Sample(300, "Viper", Optional.empty(), Kind.SECOND));
         same(vanilla, sync, wire, new Sample(-1, "", Optional.of(new UUID(1, 2)), Kind.THIRD));
 
-        same(ByteBufCodecs.VAR_INT.map(Integer::toBinaryString, s -> Integer.parseInt(s, 2)),
+        same(VanillaCodecs.map(VanillaCodecs.VAR_INT, Integer::toBinaryString, s -> Integer.parseInt(s, 2)),
                 SyncCodec.VAR_INT.map(Integer::toBinaryString, s -> Integer.parseInt(s, 2)),
                 WireCodec.VAR_INT.map(Integer::toBinaryString, s -> Integer.parseInt(s, 2)), "101101");
-        same(StreamCodec.<FriendlyByteBuf, Integer>of((buf, v) -> buf.writeVarInt(v * 2), buf -> buf.readVarInt() / 2),
+        same(VanillaCodecs.<Integer>of((buf, v) -> buf.writeVarInt(v * 2), buf -> buf.readVarInt() / 2),
                 SyncCodec.<Integer>of((buf, v) -> buf.writeVarInt(v * 2), buf -> buf.readVarInt() / 2),
                 WireCodec.<Integer>of((buf, v) -> buf.writeVarInt(v * 2), buf -> buf.readVarInt() / 2), 4000);
 
@@ -200,7 +197,7 @@ class SyncCodecBytesTest {
      * The codecs write the same bytes for {@code value}; each of them reads every one's bytes back to
      * {@code value}, using them all up. A null vanilla or wire codec is left out.
      */
-    private static <T> void same(StreamCodec<? super FriendlyByteBuf, T> vanilla, SyncCodec<T> sync,
+    private static <T> void same(VanillaCodec<T> vanilla, SyncCodec<T> sync,
                                  WireCodec<T> wire, T value) {
         byte[] bytes = encode(sync, value);
         if (vanilla != null) {

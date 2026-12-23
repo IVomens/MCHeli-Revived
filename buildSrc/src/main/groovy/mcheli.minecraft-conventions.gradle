@@ -9,10 +9,11 @@
 // configures the setup through `minecraftSetup` (the neoForge or legacyForge extension), with what both have.
 //
 // It also adds the selected version's overlay folders next to the shared ones: src/mc1211/java and
-// src/mc1211/resources on 1.21.1, src/mc1201/... on 1.20.1. They hold the version seams, the classes written once
-// per Minecraft version with the same signatures (package com.ivomens.mcheli.compat; docs/PORT_1_20_1.md §5.2).
-// They are compiled here and handed to the loader modules with the shared folders. SeamContractTest
-// (:architecture) keeps the versions' overlays in step and allows none in :core and :api.
+// src/mc1211/resources on 1.21.1, src/mc1201/... on 1.20.1 (and src/mc1211/test next to the unit tests). They hold
+// the version seams, the classes written once per Minecraft version with the same signatures (package
+// com.ivomens.mcheli.compat; docs/PORT_1_20_1.md §5.2). They are compiled here and handed to the loader modules
+// with the shared folders. SeamContractTest (:architecture) keeps the versions' overlays in step and allows none
+// in :core and :api.
 plugins {
     id 'mcheli.shared-conventions'
 }
@@ -47,3 +48,6 @@ ext.addVersionOverlay = { SourceDirectorySet directories, String folder, String 
 }
 addVersionOverlay(sourceSets.main.java, 'java', 'sharedJava')
 addVersionOverlay(sourceSets.main.resources, 'resources', 'sharedResources')
+// The unit tests' seams (src/mc1211/test, package com.ivomens.mcheli.test.compat): what a shared unit test compares
+// the mod with where each Minecraft version has its own vanilla counterpart. They stay in this module's tests.
+sourceSets.test.java.srcDir(file("src/${mcOverlay}/test"))

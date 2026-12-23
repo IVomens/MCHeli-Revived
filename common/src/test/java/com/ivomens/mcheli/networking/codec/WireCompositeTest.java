@@ -1,10 +1,7 @@
 package com.ivomens.mcheli.networking.codec;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.ivomens.mcheli.test.VanillaCodec;
+import com.ivomens.mcheli.test.compat.VanillaCodecs;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,7 +10,10 @@ import java.util.UUID;
 
 import static com.ivomens.mcheli.networking.codec.WireAssert.sameAsVanilla;
 
-/** Records of one to six fields, the arities the messages use, against {@code StreamCodec.composite}. */
+/**
+ * Records of one to six fields, the arities the messages use, against {@code StreamCodec.composite} (on 1.20.1, the
+ * fields written in order with vanilla's writers: {@link VanillaCodecs}).
+ */
 class WireCompositeTest {
 
     private static final int SAMPLES = 1000;
@@ -26,7 +26,7 @@ class WireCompositeTest {
 
     @Test
     void everyArityWritesFieldsInOrder() {
-        List<StreamCodec<FriendlyByteBuf, Fields>> vanilla = vanillaCodecs();
+        List<VanillaCodec<Fields>> vanilla = vanillaCodecs();
         List<WireCodec<Fields>> wire = wireCodecs();
         for (int arity = 1; arity <= 6; arity++) {
             for (int i = 0; i < SAMPLES; i++) {
@@ -37,7 +37,7 @@ class WireCompositeTest {
 
     @Test
     void nestedComposites() {
-        StreamCodec<FriendlyByteBuf, List<Fields>> vanilla = vanillaCodecs().get(5).apply(ByteBufCodecs.list(8));
+        VanillaCodec<List<Fields>> vanilla = VanillaCodecs.list(vanillaCodecs().get(5), 8);
         WireCodec<List<Fields>> wire = WireCodec.list(wireCodecs().get(5), 8);
         for (int i = 0; i < SAMPLES; i++) {
             Fields[] items = new Fields[this.random.nextInt(9)];
@@ -57,26 +57,25 @@ class WireCompositeTest {
                 arity >= 6 ? this.random.doubles(this.random.nextInt(5)).boxed().toList() : List.of());
     }
 
-    private static List<StreamCodec<FriendlyByteBuf, Fields>> vanillaCodecs() {
-        StreamCodec<ByteBuf, String> name = ByteBufCodecs.stringUtf8(16);
-        StreamCodec<FriendlyByteBuf, List<Double>> values = ByteBufCodecs.DOUBLE.<FriendlyByteBuf>cast()
-                .apply(ByteBufCodecs.list(4));
+    private static List<VanillaCodec<Fields>> vanillaCodecs() {
+        VanillaCodec<String> name = VanillaCodecs.stringUtf8(16);
+        VanillaCodec<List<Double>> values = VanillaCodecs.list(VanillaCodecs.DOUBLE, 4);
         return List.of(
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count,
                         count -> new Fields(count, 0F, "", false, NO_ID, List.of())),
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count, ByteBufCodecs.FLOAT, Fields::speed,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count, VanillaCodecs.FLOAT, Fields::speed,
                         (count, speed) -> new Fields(count, speed, "", false, NO_ID, List.of())),
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count, ByteBufCodecs.FLOAT, Fields::speed,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count, VanillaCodecs.FLOAT, Fields::speed,
                         name, Fields::name,
                         (count, speed, text) -> new Fields(count, speed, text, false, NO_ID, List.of())),
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count, ByteBufCodecs.FLOAT, Fields::speed,
-                        name, Fields::name, ByteBufCodecs.BOOL, Fields::on,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count, VanillaCodecs.FLOAT, Fields::speed,
+                        name, Fields::name, VanillaCodecs.BOOL, Fields::on,
                         (count, speed, text, on) -> new Fields(count, speed, text, on, NO_ID, List.of())),
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count, ByteBufCodecs.FLOAT, Fields::speed,
-                        name, Fields::name, ByteBufCodecs.BOOL, Fields::on, UUIDUtil.STREAM_CODEC, Fields::id,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count, VanillaCodecs.FLOAT, Fields::speed,
+                        name, Fields::name, VanillaCodecs.BOOL, Fields::on, VanillaCodecs.UUID, Fields::id,
                         (count, speed, text, on, id) -> new Fields(count, speed, text, on, id, List.of())),
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Fields::count, ByteBufCodecs.FLOAT, Fields::speed,
-                        name, Fields::name, ByteBufCodecs.BOOL, Fields::on, UUIDUtil.STREAM_CODEC, Fields::id,
+                VanillaCodecs.composite(VanillaCodecs.VAR_INT, Fields::count, VanillaCodecs.FLOAT, Fields::speed,
+                        name, Fields::name, VanillaCodecs.BOOL, Fields::on, VanillaCodecs.UUID, Fields::id,
                         values, Fields::values, Fields::new));
     }
 

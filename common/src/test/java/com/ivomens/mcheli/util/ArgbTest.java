@@ -1,13 +1,16 @@
 package com.ivomens.mcheli.util;
 
-import net.minecraft.util.FastColor;
+import com.ivomens.mcheli.test.compat.VanillaColors;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** {@link Argb} and {@link Abgr} against the vanilla methods they replace, over edge values and random ones. */
+/**
+ * {@link Argb} and {@link Abgr} against the vanilla methods they replace, over edge values and random ones (the running
+ * version's, {@link VanillaColors}).
+ */
 class ArgbTest {
 
     private static final int SAMPLES = 100_000;
@@ -20,14 +23,14 @@ class ArgbTest {
     void colorMatchesVanilla() {
         for (int a : EDGES) {
             for (int rgb : EDGES) {
-                assertEquals(FastColor.ARGB32.color(a, rgb), Argb.color(a, rgb), () -> a + " " + rgb);
+                assertEquals(VanillaColors.color(a, rgb), Argb.color(a, rgb), () -> a + " " + rgb);
             }
         }
         Random random = new Random(1);
         for (int i = 0; i < SAMPLES; i++) {
             int a = i % 2 == 0 ? random.nextInt(256) : random.nextInt();
             int rgb = random.nextInt();
-            assertEquals(FastColor.ARGB32.color(a, rgb), Argb.color(a, rgb));
+            assertEquals(VanillaColors.color(a, rgb), Argb.color(a, rgb));
         }
     }
 
@@ -36,8 +39,8 @@ class ArgbTest {
         Random random = new Random(2);
         for (int i = 0; i < SAMPLES + EDGES.length; i++) {
             int argb = i < EDGES.length ? EDGES[i] : random.nextInt();
-            assertEquals(FastColor.ARGB32.opaque(argb), Argb.opaque(argb));
-            assertEquals(FastColor.ABGR32.fromArgb32(argb), Abgr.fromArgb(argb));
+            assertEquals(VanillaColors.opaque(argb), Argb.opaque(argb));
+            assertEquals(VanillaColors.abgrFromArgb(argb), Abgr.fromArgb(argb));
         }
     }
 
@@ -45,7 +48,7 @@ class ArgbTest {
     void fromFloatsMatchesVanilla() {
         for (float a : FLOAT_EDGES) {
             for (float c : FLOAT_EDGES) {
-                assertEquals(FastColor.ARGB32.colorFromFloat(a, c, 1 - c, c / 2), Argb.fromFloats(a, c, 1 - c, c / 2));
+                assertEquals(VanillaColors.fromFloats(a, c, 1 - c, c / 2), Argb.fromFloats(a, c, 1 - c, c / 2));
             }
         }
         Random random = new Random(3);
@@ -54,7 +57,7 @@ class ArgbTest {
             float r = random.nextFloat() * 2 - 0.5F;
             float g = random.nextFloat();
             float b = random.nextFloat();
-            assertEquals(FastColor.ARGB32.colorFromFloat(a, r, g, b), Argb.fromFloats(a, r, g, b));
+            assertEquals(VanillaColors.fromFloats(a, r, g, b), Argb.fromFloats(a, r, g, b));
         }
     }
 }

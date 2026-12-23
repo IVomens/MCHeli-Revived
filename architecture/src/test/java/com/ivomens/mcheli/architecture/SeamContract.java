@@ -21,9 +21,9 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
- * The version overlays of the repository (docs/PORT_1_20_1.md §5.2): the folders {@code src/mc<version>/java} and
- * {@code src/mc<version>/gametest} that hold the classes written once per Minecraft version, one overlay per file in
- * {@code versions/}. Read from the sources with JavaParser, so one run checks every version, whichever the build
+ * The version overlays of the repository (docs/PORT_1_20_1.md §5.2): the folders {@code src/mc<version>/java},
+ * {@code src/mc<version>/gametest} and {@code src/mc<version>/test} that hold the classes written once per Minecraft
+ * version, one overlay per file in {@code versions/}. Read from the sources with JavaParser, so one run checks every version, whichever the build
  * selected.
  */
 final class SeamContract {
@@ -31,14 +31,18 @@ final class SeamContract {
     /** The modules that may have overlays: the shared Minecraft code, and the loader module built for two versions. */
     static final Set<String> OVERLAY_MODULES = Set.of("common", "fabric");
     /**
-     * The packages overlay classes live in, with their subpackages. The Fabric glue's own seams sit below its package
-     * ({@code fabric.compat}, {@code fabric.mixin.compat}), the only one allowed to use Fabric's API.
+     * The packages the classes of each source folder of an overlay live in, with their subpackages: the mod's seams in
+     * {@code java}, the game tests' in {@code gametest}, the unit tests' in {@code test}, never one folder's package in
+     * another. The Fabric glue's own seams sit below its package ({@code fabric.compat}, {@code fabric.mixin.compat}),
+     * the only one allowed to use Fabric's API.
      */
-    static final List<String> SEAM_PACKAGES = List.of("com.ivomens.mcheli.compat", "com.ivomens.mcheli.mixin.compat",
-            "com.ivomens.mcheli.gametest.compat", "com.ivomens.mcheli.fabric.compat",
-            "com.ivomens.mcheli.fabric.mixin.compat");
+    static final Map<String, List<String>> SEAM_PACKAGES = Map.of(
+            "java", List.of("com.ivomens.mcheli.compat", "com.ivomens.mcheli.mixin.compat",
+                    "com.ivomens.mcheli.fabric.compat", "com.ivomens.mcheli.fabric.mixin.compat"),
+            "gametest", List.of("com.ivomens.mcheli.gametest.compat"),
+            "test", List.of("com.ivomens.mcheli.test.compat"));
     /** The source folders of an overlay that hold Java code; {@code resources} is free per version. */
-    static final List<String> SOURCE_FOLDERS = List.of("java", "gametest");
+    static final List<String> SOURCE_FOLDERS = List.of("java", "gametest", "test");
 
     private final Path root;
     private final SortedSet<String> versions = new TreeSet<>();
@@ -84,17 +88,19 @@ final class SeamContract {
         return found;
     }
 
-    /** Overlay classes outside {@link #SEAM_PACKAGES}, or in a folder that is not their package's. */
+    /** Overlay classes outside their source folder's {@link #SEAM_PACKAGES}, or in a folder not their package's. */
     SortedMap<String, String> classesOutsideTheSeamPackages() {
         SortedMap<String, String> found = new TreeMap<>();
-        forEachSource((overlay, file, source) -> {
+        forEachSource((folderName, overlay, file, source) -> {
+            List<String> seamPackages = SEAM_PACKAGES.get(folderName);
             String packageName = source.getPackageDeclaration().map(PackageDeclaration::getNameAsString).orElse("");
             Path folder = overlay.relativize(file).getParent();
             String expected = folder == null ? "" : folder.toString().replace(file.getFileSystem().getSeparator(), ".");
-            boolean seamPackage = SEAM_PACKAGES.stream()
+            boolean seamPackage = seamPackages.stream()
                     .anyMatch(seam -> packageName.equals(seam) || packageName.startsWith(seam + "."));
             if (!seamPackage) {
-                found.put(relative(file), "package " + packageName + "; overlays hold only " + SEAM_PACKAGES);
+                found.put(relative(file), "package " + packageName + "; the " + folderName + " folders of overlays "
+                        + "hold only " + seamPackages);
             } else if (!packageName.equals(expected)) {
                 found.put(relative(file), "package " + packageName + " in the folder of " + expected);
             }
@@ -171,7 +177,7 @@ final class SeamContract {
                 line.append(' ').append(overlay.getFileName()).append(' ').append(size[0]).append(" files, ")
                         .append(size[1]).append(" lines;");
             }
-            // src/main/java next to the java overlays, src/gametest/java next to the gametest ones
+            // src/main/java next to the java overlays, src/gametest/java and src/test/java next to the others
             int[] shared = size(SOURCE_FOLDERS.stream()
                     .map(folder -> module.resolve("src").resolve(folder.equals("java") ? "main" : folder))
                     .map(folder -> folder.resolve("java"))
@@ -199,7 +205,7 @@ final class SeamContract {
     }
 
     private interface SourceVisitor {
-        void visit(Path overlayFolder, Path file, CompilationUnit source);
+        void visit(String folderName, Path overlayFolder, Path file, CompilationUnit source);
     }
 
     private void forEachSource(SourceVisitor visitor) {
@@ -207,7 +213,7 @@ final class SeamContract {
             for (Path overlay : overlays(module)) {
                 for (String folder : SOURCE_FOLDERS) {
                     Path sources = overlay.resolve(folder);
-                    javaFiles(sources).values().forEach(file -> visitor.visit(sources, file, parse(file)));
+                    javaFiles(sources).values().forEach(file -> visitor.visit(folder, sources, file, parse(file)));
                 }
             }
         }

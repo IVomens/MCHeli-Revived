@@ -114,6 +114,40 @@ class SeamContractSelfTest {
     }
 
     @Test
+    void pairsTheUnitTestOverlaysAndKeepsEachFolderToItsPackages() throws IOException {
+        repository();
+        overlay("common", "mc1211", "test", "com/ivomens/mcheli/test/compat/Reference.java", """
+                package com.ivomens.mcheli.test.compat;
+                public final class Reference { public static int size(int value) { return 1; } }
+                """);
+        overlay("common", "mc1201", "test", "com/ivomens/mcheli/test/compat/Reference.java", """
+                package com.ivomens.mcheli.test.compat;
+                public final class Reference { public static long size(int value) { return 1; } }
+                """);
+        overlay("common", "mc1211", "test", "com/ivomens/mcheli/test/compat/Alone.java",
+                "package com.ivomens.mcheli.test.compat; final class Alone { }");
+        for (String version : List.of("mc1211", "mc1201")) {
+            // a unit test seam in the game tests' package, and a mod seam among the unit tests
+            overlay("common", version, "test", "com/ivomens/mcheli/gametest/compat/Borrowed.java",
+                    "package com.ivomens.mcheli.gametest.compat; final class Borrowed { }");
+            overlay("common", version, "test", SEAM + "Mod.java",
+                    "package com.ivomens.mcheli.compat; final class Mod { }");
+            overlay("common", version, "gametest", "com/ivomens/mcheli/test/compat/Wrong.java",
+                    "package com.ivomens.mcheli.test.compat; final class Wrong { }");
+        }
+        assertEquals(Set.of("common/src/mc1201/test/com/ivomens/mcheli/test/compat/Alone.java",
+                        "common/src/mc1211/test/com/ivomens/mcheli/test/compat/Reference.java"),
+                contract().unpairedOrDifferentClasses().keySet());
+        assertEquals(Set.of("common/src/mc1201/test/com/ivomens/mcheli/gametest/compat/Borrowed.java",
+                        "common/src/mc1211/test/com/ivomens/mcheli/gametest/compat/Borrowed.java",
+                        "common/src/mc1201/test/" + SEAM + "Mod.java",
+                        "common/src/mc1211/test/" + SEAM + "Mod.java",
+                        "common/src/mc1201/gametest/com/ivomens/mcheli/test/compat/Wrong.java",
+                        "common/src/mc1211/gametest/com/ivomens/mcheli/test/compat/Wrong.java"),
+                contract().classesOutsideTheSeamPackages().keySet());
+    }
+
+    @Test
     void findsOverlaysOfOtherModulesAndUnknownVersions() throws IOException {
         repository();
         module("api");
