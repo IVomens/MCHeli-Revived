@@ -706,33 +706,41 @@ on a fresh test level), and checked with `./gradlew -Pmc=1.20.1 :forge:runBenchm
 Forge 1.20.1's game test server plays in the world its `server.properties` describes, so the build writes vanilla's
 test level there (creative, flat, seed 0, no structures, no mob spawning or weather cycle) and runs the game test,
 benchmark and stress runs in `forge/build/1.20.1/gametest`. The gate logs its run next to every other version's
-baseline (`[bench] side by side with ...`), never failing on them. The first runs, 600 warm-up and 600 measured ticks
-(machine shared with other builds; times in calibration loops, the gate's own unit):
+baseline (`[bench] side by side with ...`), never failing on them. The benchmark's players get 1.21.1's view
+of the world on 1.20.1 as well: 1.20.1 has only the server's view distance (1.20.2 gave each player its own), so
+game test mixins of the 1.20.1 overlay (`gametest.compat.mixin`, never in the mod's jar) give the crew, who ask for
+2 chunks, and the observer their own view distance for the chunks and entities they are sent, with 1.21.1's chunk
+check for entity tracking; and Forge's test server has the test server's view and simulation distances (2 and 0)
+instead of a dedicated server's 10 and 10 (docs/PORT_1_20_1.md, WP16b). The runs, 600 warm-up and 600 measured
+ticks (machine shared with other builds; times in calibration loops, the gate's own unit):
 
-| Tier | | entities | p50 / calibration | alloc KiB/tick | net B/tick/vehicle | tracked |
-|---|---|---:|---:|---:|---:|---:|
-| parked/100 | NeoForge 1.21.1 (baseline) | 375 | 0.172 | 155.6 | 0.47 | 99 |
-| | Forge 1.20.1 (baseline) | 375 | 0.118 | 213.3 | 0.45 | 99 |
-| | Fabric 1.20.1 | 375 | 0.115 | 197.4 | 0.45 | 99 |
-| flying/100 | NeoForge 1.21.1 | 590 | 0.463 | 1,303.4 | 6.71 | 99 |
-| | Forge 1.20.1 | 590 | 0.485 | 1,883.4 | 6.91 | 96 |
-| | Fabric 1.20.1 | 590 | 0.430 | 1,643.2 | 6.91 | 96 |
-| firefight/100 | NeoForge 1.21.1 | 5,672 | 1.190 | 4,014.2 | 23.56 | 100 |
-| | Forge 1.20.1 | 2,825 | 1.578 | 5,498.0 | 22.12 | 99 |
-| | Fabric 1.20.1 | 2,740 | 1.260 | 5,160.6 | 22.23 | 99 |
+| Tier | | entities | p50 / calibration | alloc KiB/tick | net B/tick/vehicle | tracked | crew member B/tick |
+|---|---|---:|---:|---:|---:|---:|---:|
+| parked/100 | NeoForge 1.21.1 (baseline) | 375 | 0.172 | 155.6 | 0.47 | 99 | |
+| | Forge 1.20.1 (baseline) | 375 | 0.118 | 213.2 | 0.45 | 99 | |
+| | Fabric 1.20.1 | 375 | 0.134 | 197.4 | 0.45 | 99 | |
+| flying/100 | NeoForge 1.21.1 | 590 | 0.463 | 1,303.4 | 6.71 | 99 | 207.4 |
+| | Forge 1.20.1 | 590 | 0.313 | 1,662.1 | 6.91 | 96 | 206.7 |
+| | Fabric 1.20.1 | 590 | 0.329 | 1,345.0 | 6.91 | 96 | 205.2 |
+| firefight/100 | NeoForge 1.21.1 | 5,672 | 1.190 | 4,014.2 | 23.56 | 100 | 383.3 |
+| | Forge 1.20.1 | 2,834 | 0.980 | 4,482.1 | 22.11 | 99 | 412.6 |
+| | Fabric 1.20.1 | 2,762 | 1.036 | 4,090.3 | 22.25 | 99 | 388.9 |
 
-The bytes MCHeli sends are the same: in `flying` every vehicle's moves and rotations cost 660.0 B/tick on both
-versions and the per-vehicle figure differs only by the tracked count (1.20.1 decides an entity's tracking range
-from the server's view distance and its own chunk check, 96 of 100 here); `parked` differs by vanilla's periodic
-position updates (29.4 against 31.2 B/tick of moves). What differs is the scene vanilla builds around it: 1.20.1
-has no per-player view distance (1.20.2 added it), so the benchmark's crew players, which ask for 2 chunks, load
-and tick the server's 12 like the observer. More chunks tick (allocation samples of the measured ticks are led by
-vanilla's chunk ticking: `ServerChunkCache$ChunkAndHolder`, `ChunkHolder.getTickingChunk`'s `Optional`, random
-ticks, and Forge's fluid type checks in `Entity.baseTick`; no MCHeli frame is among the sites 1.21.1 does not
-have), and in `firefight` the rounds fly on through chunks that tick instead of freezing at the edge of the crew's
-small ones, so half as many are alive (2,280 against 3,993). The 1.20.1 numbers are therefore compared with the
-1.20.1 baseline only; a missing fast path would show as a gap in the bytes per vehicle or in a tier whose scene
-is the same on both versions, and none does.
+Before the crew had their own view distance, a crew member was sent 470 B/tick in `flying` and 2,265 B/tick in
+`firefight` on 1.20.1 (every entity within the observer's 12 chunks), and the Forge baseline allocated 1,883.4 and
+5,498.0 KiB/tick there. The bytes MCHeli sends are the same: in `flying` every vehicle's moves and rotations cost
+660.0 B/tick on both versions and the per-vehicle figure differs only by the tracked count (96 of the observer's
+100 vehicles on 1.20.1, 99 on 1.21.1); `parked`
+differs by vanilla's periodic position updates (29.4 against 31.2 B/tick of moves). Fabric 1.20.1 allocates within
+3 % of NeoForge 1.21.1 where the vehicles fly; Forge 1.20.1 allocates more, and an allocation profile of `flying`
+on Forge finds the difference in Forge's own frames (the fluid type checks of `Entity.baseTick` that every entity,
+seats included, runs: `isInFluidType`'s streams and `updateFluidHeightAndDoFluidPushing`'s maps) and none in an
+MCHeli frame that 1.21.1 does not have. `parked` allocates more on both 1.20.1 loaders, in vanilla's chunk ticking
+(`ServerChunkCache$ChunkAndHolder`, `ChunkHolder.getTickingChunk`'s `Optional`, random ticks). What still differs
+is `firefight`'s population: half as many rounds are alive on 1.20.1 (2,279 against 3,993, most of them frozen
+outside the chunks that tick on both), so its tick time and allocation are not like for like; the bytes per
+vehicle and per crew member are. The 1.20.1 numbers are compared with the 1.20.1 baseline only; a missing fast path
+would show as a gap in the bytes per vehicle or in a tier whose scene is the same on both versions, and none does.
 
 ## Client benchmark
 
