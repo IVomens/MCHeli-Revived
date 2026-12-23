@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * in {@code ChunkMap.move}, which a player without a client riding a vehicle never reaches), and 1.20.1 sends a
  * chunk at once, so none is still pending.
  */
-@Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity")
+@Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity", remap = false)
 abstract class TrackedEntityViewMixin {
 
     @Shadow

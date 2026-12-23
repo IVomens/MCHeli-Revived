@@ -239,9 +239,6 @@ legacyForge {
 // annotation processor writes it while compiling, from Mojang to SRG names, and reobfJar puts it in the jar.
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
-    // the game test mixins (1.20.1's gametest.compat.mixin) are compiled with the same annotation processor, which
-    // needs mappings to check their targets; the runs load them with Mojang names, so their config names no refmap
-    add sourceSets.gametest, "${mod_id}_gametest.refmap.json"
     config "${mod_id}.mixins.json"
     // the Forge module's own mixins: the hooks NeoForge has as events and Forge 1.20.1 does not
     config "${mod_id}.forge.mixins.json"

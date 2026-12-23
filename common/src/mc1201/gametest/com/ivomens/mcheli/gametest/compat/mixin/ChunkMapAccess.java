@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /** The server's view distance as a level's {@code ChunkMap} has it, for {@link TrackedEntityViewMixin}. */
-@Mixin(ChunkMap.class)
+@Mixin(value = ChunkMap.class, remap = false)
 interface ChunkMapAccess {
 
     @Accessor("viewDistance")

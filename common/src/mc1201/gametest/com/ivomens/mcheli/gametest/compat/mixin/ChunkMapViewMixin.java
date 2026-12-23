@@ -15,8 +15,11 @@ import org.spongepowered.asm.mixin.injection.At;
  * ({@code updatePlayerStatus}), when it moves to another chunk ({@code move}) and when the players a chunk's packets go
  * to are picked ({@code getPlayers}). Each read here is the player's own. A change of the server's view distance
  * ({@code setViewDistance}) only touches what {@code getPlayers} returns, so it keeps a player's own as well.
+ * <p>
+ * The game test mixins run in development runs only, where the game has Mojang names, so they are not remapped
+ * ({@code remap = false}: no refmap, and no mappings for the annotation processor to check them against).
  */
-@Mixin(ChunkMap.class)
+@Mixin(value = ChunkMap.class, remap = false)
 abstract class ChunkMapViewMixin {
 
     @ModifyExpressionValue(method = {"updatePlayerStatus", "move"},
