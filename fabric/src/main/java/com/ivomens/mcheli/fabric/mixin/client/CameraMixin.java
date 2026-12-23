@@ -2,7 +2,6 @@ package com.ivomens.mcheli.fabric.mixin.client;
 
 import com.ivomens.mcheli.client.camera.CameraAngles;
 import com.ivomens.mcheli.setup.client.ClientEventHooks;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Camera;
@@ -12,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * NeoForge's camera events: {@code ComputeCameraAngles} with its roll, and
- * {@code CalculateDetachedCameraDistanceEvent}. Vanilla's camera has no roll, so the roll MCHeli asks
+ * NeoForge's camera event {@code ComputeCameraAngles}, with its roll ({@code CalculateDetachedCameraDistanceEvent} is
+ * the version seam {@code fabric.mixin.compat.client.CameraDistanceMixin}). Vanilla's camera has no roll, so the roll MCHeli asks
  * for is added to the rotation the camera builds, the way NeoForge's camera does it.
  */
 @Mixin(Camera.class)
@@ -63,10 +62,5 @@ abstract class CameraMixin {
             target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;"), index = 2)
     private float mcheli$roll(float vanillaRoll) {
         return vanillaRoll - this.mcheli$nextRoll * DEGREES_TO_RADIANS;
-    }
-
-    @ModifyExpressionValue(method = "setup", at = @At(value = "CONSTANT", args = "floatValue=4.0"))
-    private float mcheli$detachedDistance(float distance) {
-        return ClientEventHooks.adjustCameraDistance(distance);
     }
 }
