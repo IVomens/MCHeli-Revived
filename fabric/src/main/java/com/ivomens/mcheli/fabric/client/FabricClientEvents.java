@@ -25,9 +25,8 @@ final class FabricClientEvents {
     static void register() {
         ClientTickEvents.START_CLIENT_TICK.register(client -> ClientEventHooks.onClientTickStart());
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientEventHooks.onClientTickEnd());
-        McheliClientEvents.FRAME_START.register(
-                delta -> ClientEventHooks.onRenderFrameStart(delta.getGameTimeDeltaPartialTick(true)));
-        McheliClientEvents.FRAME_END.register(delta -> ClientEventHooks.onRenderFrameEnd());
+        McheliClientEvents.FRAME_START.register(ClientEventHooks::onRenderFrameStart);
+        McheliClientEvents.FRAME_END.register(partialTick -> ClientEventHooks.onRenderFrameEnd());
         McheliEvents.PLAYER_TICK_START.register(ClientEventHooks::onPlayerTickStart);
         McheliEvents.ENTITY_JOIN.register(ClientEventHooks::onEntityJoinLevel);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientEventHooks.onLoggingOut());

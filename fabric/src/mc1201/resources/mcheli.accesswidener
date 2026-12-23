@@ -1,8 +1,8 @@
 accessWidener v2 named
 
-# Every entry of common's META-INF/accesstransformer.cfg, in the same order (AccessWidenerCoverageTest
-# checks that none is missing). The access widener cannot make a member protected, so the protected
-# ones become public.
+# Minecraft 1.20.1. Every entry of common's 1.20.1 META-INF/accesstransformer.cfg (common/src/mc1201), in the same order
+# (AccessWidenerCoverageTest checks that none is missing, for every version). The access widener cannot make a
+# member protected, so the protected ones become public.
 
 accessible field net/minecraft/client/sounds/SoundManager registry Ljava/util/Map;
 accessible field net/minecraft/client/renderer/ItemInHandRenderer mainHandItem Lnet/minecraft/world/item/ItemStack;
@@ -43,18 +43,24 @@ accessible field net/minecraft/client/renderer/RenderStateShard COLOR_DEPTH_WRIT
 accessible field net/minecraft/client/renderer/RenderStateShard COLOR_WRITE Lnet/minecraft/client/renderer/RenderStateShard$WriteMaskStateShard;
 accessible field net/minecraft/client/renderer/RenderStateShard VIEW_OFFSET_Z_LAYERING Lnet/minecraft/client/renderer/RenderStateShard$LayeringStateShard;
 accessible field net/minecraft/client/renderer/RenderStateShard ITEM_ENTITY_TARGET Lnet/minecraft/client/renderer/RenderStateShard$OutputStateShard;
-accessible field com/mojang/blaze3d/vertex/BufferBuilder buffer Lcom/mojang/blaze3d/vertex/ByteBufferBuilder;
+
+# compat.SimpleTrigger registers the mod's criteria (1.20.1 has no trigger registry).
+accessible method net/minecraft/advancements/CriteriaTriggers register (Lnet/minecraft/advancements/CriterionTrigger;)Lnet/minecraft/advancements/CriterionTrigger;
+# compat.client.BulkVertices writes whole baked meshes into a vanilla BufferBuilder in one go.
+accessible field com/mojang/blaze3d/vertex/BufferBuilder buffer Ljava/nio/ByteBuffer;
 accessible field com/mojang/blaze3d/vertex/BufferBuilder format Lcom/mojang/blaze3d/vertex/VertexFormat;
 accessible field com/mojang/blaze3d/vertex/BufferBuilder mode Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;
 accessible field com/mojang/blaze3d/vertex/BufferBuilder building Z
 accessible field com/mojang/blaze3d/vertex/BufferBuilder vertices I
-accessible field com/mojang/blaze3d/vertex/BufferBuilder vertexPointer J
-accessible field com/mojang/blaze3d/vertex/BufferBuilder elementsToFill I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder nextElementByte I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder elementIndex I
+accessible method com/mojang/blaze3d/vertex/BufferBuilder ensureCapacity (I)V
+accessible field com/mojang/blaze3d/vertex/DefaultedVertexConsumer defaultColorSet Z
 
 # Needed by the Fabric glue only.
 # LiveIconCreativeTab subclasses the tab directly, as NeoForge's tab factory does.
 accessible method net/minecraft/world/item/CreativeModeTab <init> (Lnet/minecraft/world/item/CreativeModeTab$Row;ILnet/minecraft/world/item/CreativeModeTab$Type;Lnet/minecraft/network/chat/Component;Ljava/util/function/Supplier;Lnet/minecraft/world/item/CreativeModeTab$DisplayItemsGenerator;)V
-# FabricNetworkHelper lists the players tracking an entity in the same order as NeoForge does.
+# TrackingPlayers lists the players tracking an entity in the same order as NeoForge does.
 accessible field net/minecraft/server/level/ChunkMap entityMap Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
 accessible class net/minecraft/server/level/ChunkMap$TrackedEntity
 accessible field net/minecraft/server/level/ChunkMap$TrackedEntity seenBy Ljava/util/Set;

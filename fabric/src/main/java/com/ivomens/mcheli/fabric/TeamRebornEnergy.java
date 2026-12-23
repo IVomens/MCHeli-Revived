@@ -2,6 +2,7 @@ package com.ivomens.mcheli.fabric;
 
 import com.ivomens.mcheli.block.ChargerBlockEntity;
 import com.ivomens.mcheli.block.ModBlockEntities;
+import com.ivomens.mcheli.fabric.compat.TransferStacks;
 import com.ivomens.mcheli.platform.EnergyStore;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
@@ -67,8 +68,7 @@ final class TeamRebornEnergy {
                 transaction.commit();
                 ItemStack written = this.slot.stack();
                 if (written.is(this.original.getItem())) {
-                    this.original.applyComponents(written.getComponentsPatch());
-                    this.original.setCount(written.getCount());
+                    TransferStacks.copyBack(written, this.original);
                 }
             }
             return moved;

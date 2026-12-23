@@ -48,6 +48,10 @@ class SeamContractSelfTest {
                     public static final String ID = "1.20.1";
                 }
                 """);
+        for (String version : List.of("mc1211", "mc1201")) {
+            overlay("fabric", version, "java", "com/ivomens/mcheli/fabric/mixin/compat/PackMixin.java",
+                    "package com.ivomens.mcheli.fabric.mixin.compat; abstract class PackMixin { }");
+        }
         assertEquals(Set.of(), contract().unpairedOrDifferentClasses().keySet());
         assertEquals(Set.of(), contract().classesOutsideTheSeamPackages().keySet());
         assertEquals(Set.of(), contract().misplacedOverlays().keySet());

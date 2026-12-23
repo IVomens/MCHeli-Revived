@@ -3,7 +3,8 @@ package com.ivomens.mcheli.fabric.client;
 import com.ivomens.mcheli.McheliMod;
 import com.ivomens.mcheli.client.render.ShaderRegistry;
 import com.ivomens.mcheli.fabric.FabricFluids;
-import com.ivomens.mcheli.fabric.FabricNetworkHelper;
+import com.ivomens.mcheli.fabric.compat.FabricNetworkHelper;
+import com.ivomens.mcheli.fabric.compat.client.BakedModelIds;
 import com.ivomens.mcheli.platform.Services;
 import com.ivomens.mcheli.setup.client.ClientEventHooks;
 import com.ivomens.mcheli.setup.client.McheliClient;
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -55,8 +57,10 @@ public final class McheliFabricClient implements ClientModInitializer {
         registerSoundReload(ClientEventHooks.soundReloadListener());
         ModelLoadingPlugin.register(context -> {
             ItemModelRenderers.onRegisterAdditionalModels();
-            context.modifyModelAfterBake().register((model, bake) -> bake.topLevelId() == null ? model
-                    : ItemModelRenderers.wrapInventoryModel(bake.topLevelId(), model, FabricItemBakedModel::new));
+            context.modifyModelAfterBake().register((model, bake) -> {
+                ModelResourceLocation id = BakedModelIds.topLevel(bake);
+                return id == null ? model : ItemModelRenderers.wrapInventoryModel(id, model, FabricItemBakedModel::new);
+            });
         });
         registerFuelLook();
 

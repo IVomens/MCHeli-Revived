@@ -38,12 +38,12 @@
   "depends": {
     "fabricloader": ">=0.16.10",
     "fabric-api": ">=${fabric_api}",
-    "minecraft": "${minecraft_version}",
-    "java": ">=21"
+    "minecraft": "${minecraft_range}",
+    "java": ">=${java_version}"
   },
   "suggests": {
     "team_reborn_energy": "*",
-    "flywheel": ">=1.0.7"
+    "flywheel": ">=${flywheel_version}"
   },
   "breaks": {
     "flywheel": "<1.0.0"

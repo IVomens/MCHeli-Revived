@@ -7,18 +7,15 @@
     "DataPackCommandMixin",
     "EntityMixin",
     "EntityTypeBuilderMixin",
-    "GrindstoneMenuMixin",
     "ItemMixin",
     "ItemPropertiesMixin",
     "LivingEntityMixin",
-    "PackMixin",
     "PackRepositoryMixin",
     "PersistentEntitySectionManagerMixin",
+    "PlayerListMixin",
     "PlayerMixin",
-    "RepairItemRecipeMixin",
     "ServerLevelEntityCallbacksMixin",
-    "ServerLevelMixin",
-    "ServerPlayerMixin"
+    "ServerLevelMixin"
   ],
   "client": [
     "client.BossHealthOverlayMixin",
@@ -33,7 +30,6 @@
     "client.ItemColorsMixin",
     "client.ItemInHandRendererMixin",
     "client.ItemRendererMixin",
-    "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",

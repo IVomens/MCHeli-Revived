@@ -59,7 +59,8 @@ def benchmarkProperties = [
 
 loom {
     // The mixins need no refmap: Loom rewrites their targets to intermediary names in the remapped jar.
-    accessWidenerPath = file('src/main/resources/mcheli.accesswidener')
+    // One per Minecraft version, in the overlay's resources: what that version's access transformer opens.
+    accessWidenerPath = file("src/${mcOverlay}/resources/mcheli.accesswidener")
 
     // The main source set is the mod; the game tests are a second, development-only mod.
     mods {
@@ -235,6 +236,9 @@ tasks.named('processResources', ProcessResources) {
 
     var replaceProperties = [
             minecraft_version  : minecraft_version,
+            minecraft_range    : fabric_minecraft_range,
+            java_version       : java_version,
+            flywheel_version   : flywheel_version,
             fabric_loader      : fabric_loader_version,
             fabric_api         : fabric_api_version,
             mod_id             : mod_id,
@@ -252,8 +256,11 @@ tasks.named('processResources', ProcessResources) {
 }
 
 test {
-    // The access widener has to open everything common's access transformer opens.
-    systemProperty 'mcheli.accessTransformer',
-            project(':common').file('src/main/resources/META-INF/accesstransformer.cfg').absolutePath
-    systemProperty 'mcheli.accessWidener', file('src/main/resources/mcheli.accesswidener').absolutePath
+    // Each version's access widener has to open everything that version's access transformer opens; the test reads
+    // every version's pair (versions/), whichever version this build selected.
+    systemProperty 'mcheli.repositoryRoot', rootProject.projectDir.absolutePath
+    inputs.dir(rootProject.file('versions')).withPropertyName('versions').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree('src') { include 'mc*/resources/mcheli.accesswidener' },
+            project(':common').fileTree('src') { include '*/resources/META-INF/accesstransformer.cfg' })
+            .withPropertyName('accessFiles').withPathSensitivity(PathSensitivity.RELATIVE)
 }

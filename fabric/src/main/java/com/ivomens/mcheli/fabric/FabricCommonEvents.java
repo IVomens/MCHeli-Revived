@@ -82,7 +82,6 @@ final class FabricCommonEvents {
         McheliEvents.PLAYER_TICK_START.register(McheliEvents.FIRST, CommonEventHooks::onPlayerTickStart);
         ServerPlayerEvents.COPY_FROM.register((original, copy, alive) -> CommonEventHooks.onPlayerClone(original));
         ServerPlayerEvents.AFTER_RESPAWN.register((original, respawned, alive) -> CommonEventHooks.onPlayerRespawn(respawned));
-        ServerPlayerEvents.LEAVE.register(CommonEventHooks::onPlayerLogout);
     }
 
     private static InteractionResult blockWhileMounted(Player player) {

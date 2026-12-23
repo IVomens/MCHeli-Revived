@@ -1,22 +1,21 @@
-package com.ivomens.mcheli.fabric;
+package com.ivomens.mcheli.fabric.compat;
 
+import com.ivomens.mcheli.fabric.TrackingPlayers;
 import com.ivomens.mcheli.platform.NetworkHelper;
 import com.ivomens.mcheli.platform.Payload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ChunkMap;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,8 +28,10 @@ import java.util.Map;
  * Fabric negotiates channels, not versions, so the protocol version is not checked; both sides run the
  * same jar. A client without MCHeli's channels gets no MCHeli payloads, as on NeoForge.
  * <p>
- * Written against Fabric API's 1.20.5+ payload API ({@link WirePayload}); Fabric on 1.20.1 has a channel per id
- * with a raw buffer instead, so this class becomes a version seam of the Fabric overlays with the 1.20.1 port.
+ * The version seam of the Fabric glue's networking: 1.20.5+ carries a payload as a {@link CustomPacketPayload}
+ * of a registered type ({@link WirePayload}), whose stream codec calls the spec's encoder and decoder; Fabric on
+ * 1.20.1 has a channel per id with a raw buffer instead. The bytes after the id are the spec's on both. This is the
+ * 1.21.1 half.
  */
 public class FabricNetworkHelper implements NetworkHelper {
 
@@ -105,20 +106,35 @@ public class FabricNetworkHelper implements NetworkHelper {
         return type;
     }
 
-    /** The same players, in the same order, as NeoForge's {@code ChunkMap.getPlayersWatching}. */
     @Override
     public List<ServerPlayer> getPlayersTracking(Entity entity) {
-        if (!(entity.level() instanceof ServerLevel level)) {
-            return List.of();
+        return TrackingPlayers.of(entity);
+    }
+
+    /**
+     * An MCHeli payload as a vanilla {@link CustomPacketPayload}: the payload and the vanilla type of its id. Its
+     * stream codec calls the payload spec's encoder and decoder on the {@link RegistryFriendlyByteBuf} vanilla hands
+     * it, which is a {@code FriendlyByteBuf}, so nothing is wrapped or copied and the bytes after the id are the
+     * spec's. The NeoForge glue has the same class ({@code neoforge.WirePayload}).
+     */
+    private record WirePayload(CustomPacketPayload.Type<WirePayload> type, Payload payload)
+            implements CustomPacketPayload {
+
+        /** The stream codec of one payload type, registered with the loader's payload registrar. */
+        static <T extends Payload> StreamCodec<RegistryFriendlyByteBuf, WirePayload> codec(
+                CustomPacketPayload.Type<WirePayload> type, PayloadSpec<T> spec) {
+            return new StreamCodec<>() {
+                @Override
+                public WirePayload decode(RegistryFriendlyByteBuf buf) {
+                    return new WirePayload(type, spec.decoder().apply(buf));
+                }
+
+                @Override
+                @SuppressWarnings("unchecked")
+                public void encode(RegistryFriendlyByteBuf buf, WirePayload wire) {
+                    spec.encoder().accept(buf, (T) wire.payload());
+                }
+            };
         }
-        ChunkMap.TrackedEntity tracked = level.getChunkSource().chunkMap.entityMap.get(entity.getId());
-        if (tracked == null) {
-            return List.of();
-        }
-        List<ServerPlayer> players = new ArrayList<>(tracked.seenBy.size());
-        for (ServerPlayerConnection connection : tracked.seenBy) {
-            players.add(connection.getPlayer());
-        }
-        return Collections.unmodifiableList(players);
     }
 }

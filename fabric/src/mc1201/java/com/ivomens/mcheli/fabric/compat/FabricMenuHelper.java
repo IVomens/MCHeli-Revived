@@ -1,13 +1,11 @@
-package com.ivomens.mcheli.fabric;
+package com.ivomens.mcheli.fabric.compat;
 
 import com.ivomens.mcheli.platform.MenuHelper;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,40 +20,30 @@ import java.util.function.Consumer;
  * Menus with extra data through Fabric's {@link ExtendedScreenHandlerType}. The extra data travels as
  * the raw bytes the server wrote, so the client's {@link MenuFactory} reads exactly what NeoForge would
  * hand it.
+ * <p>
+ * The version seam of the Fabric glue's menus: 1.20.5+'s Fabric API sends the opening data with a stream codec of
+ * the menu type; 1.20.1's lets the opening factory write into the open-screen packet's buffer, which the client
+ * factory then reads. This is the 1.20.1 half.
  */
 public class FabricMenuHelper implements MenuHelper {
 
-    /** The bytes {@code extraData} wrote, length-prefixed, read back into a buffer of their own. */
-    private static final StreamCodec<RegistryFriendlyByteBuf, RegistryFriendlyByteBuf> EXTRA_DATA = StreamCodec.of(
-            (out, data) -> {
-                out.writeVarInt(data.readableBytes());
-                out.writeBytes(data, data.readerIndex(), data.readableBytes());
-            },
-            in -> {
-                int length = in.readVarInt();
-                RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(length), in.registryAccess());
-                in.readBytes(data, length);
-                return data;
-            });
-
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> createMenuType(MenuFactory<T> factory) {
-        return new ExtendedScreenHandlerType<>(factory::create, EXTRA_DATA);
+        return new ExtendedScreenHandlerType<>(factory::create);
     }
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> extraData) {
-        RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.level().registryAccess());
+        FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.buffer());
         extraData.accept(data);
         player.openMenu(new WithExtraData(provider, data));
     }
 
-    private record WithExtraData(MenuProvider provider, RegistryFriendlyByteBuf data)
-            implements ExtendedScreenHandlerFactory<RegistryFriendlyByteBuf> {
+    private record WithExtraData(MenuProvider provider, FriendlyByteBuf data) implements ExtendedScreenHandlerFactory {
 
         @Override
-        public RegistryFriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
-            return this.data;
+        public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
+            buf.writeBytes(this.data, this.data.readerIndex(), this.data.readableBytes());
         }
 
         @Override

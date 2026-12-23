@@ -30,9 +30,13 @@ final class SeamContract {
 
     /** The modules that may have overlays: the shared Minecraft code, and the loader module built for two versions. */
     static final Set<String> OVERLAY_MODULES = Set.of("common", "fabric");
-    /** The packages overlay classes live in, with their subpackages. */
+    /**
+     * The packages overlay classes live in, with their subpackages. The Fabric glue's own seams sit below its package
+     * ({@code fabric.compat}, {@code fabric.mixin.compat}), the only one allowed to use Fabric's API.
+     */
     static final List<String> SEAM_PACKAGES = List.of("com.ivomens.mcheli.compat", "com.ivomens.mcheli.mixin.compat",
-            "com.ivomens.mcheli.gametest.compat");
+            "com.ivomens.mcheli.gametest.compat", "com.ivomens.mcheli.fabric.compat",
+            "com.ivomens.mcheli.fabric.mixin.compat");
     /** The source folders of an overlay that hold Java code; {@code resources} is free per version. */
     static final List<String> SOURCE_FOLDERS = List.of("java", "gametest");
 

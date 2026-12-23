@@ -1,0 +1,14 @@
+{
+  "package": "com.ivomens.mcheli.fabric.mixin.compat",
+  "mixins": [
+    "GrindstoneMenuMixin",
+    "PackMixin",
+    "RepairItemRecipeMixin",
+    "ServerPlayerMixin"
+  ],
+  "client": [
+    "client.GuiLayersMixin",
+    "client.LevelRendererMixin",
+    "client.MinecraftFrameMixin"
+  ]
+}

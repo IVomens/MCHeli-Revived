@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.fabric.mixin.client;
+package com.ivomens.mcheli.fabric.mixin.compat.client;
 
 import com.ivomens.mcheli.setup.client.ClientEventHooks;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -18,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * NeoForge's {@code AFTER_SKY} and {@code AFTER_PARTICLES} render stages, which Fabric's world render
  * events do not have. Both particle passes (with and without the fabulous particle target) end the
  * stage, as on NeoForge.
+ * <p>
+ * 1.20.5 moved the camera rotation out of the level's pose stack into a frustum matrix and renders from a
+ * {@code DeltaTracker}; 1.20.1 renders from a pose stack carrying the rotation and a partial tick, and its sky and
+ * particle calls take that pose stack. Either way the stages get the version's own model-view matrix and pose stack,
+ * as NeoForge's and Forge's render stage events do. This is the 1.21.1 half.
  */
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererMixin {

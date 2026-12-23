@@ -1,4 +1,4 @@
-package com.ivomens.mcheli.fabric.mixin;
+package com.ivomens.mcheli.fabric.mixin.compat;
 
 import com.ivomens.mcheli.fabric.event.McheliEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +8,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** {@code ServerPlayer.die} does not call its super method, so NeoForge fires its death event here too. */
+/**
+ * {@code ServerPlayer.die} does not call its super method, so NeoForge fires its death event here too, right after
+ * the death game event, whose {@code gameEvent} takes a holder since 1.20.5 and the event on 1.20.1. This is the
+ * 1.21.1 half.
+ */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
 

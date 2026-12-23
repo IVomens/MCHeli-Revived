@@ -16,8 +16,8 @@ public final class FabricClientScenes implements ClientModInitializer {
         FabricGameTests.registerTests();
         ServerTickEvents.END_SERVER_TICK.register(ClientSceneHooks::onServerTickEnd);
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientSceneHooks.onClientTickEnd());
-        McheliClientEvents.FRAME_START.register(delta -> ClientSceneHooks.onFrameStart());
-        McheliClientEvents.FRAME_END.register(delta -> ClientSceneHooks.onFrameEnd());
+        McheliClientEvents.FRAME_START.register(partialTick -> ClientSceneHooks.onFrameStart());
+        McheliClientEvents.FRAME_END.register(partialTick -> ClientSceneHooks.onFrameEnd());
         McheliClientEvents.RENDER_LIVING_START.register(ClientSceneHooks::onRenderLiving);
         WorldRenderEvents.AFTER_ENTITIES.register(context -> ClientSceneHooks.onEntitiesRendered(context.camera()));
     }

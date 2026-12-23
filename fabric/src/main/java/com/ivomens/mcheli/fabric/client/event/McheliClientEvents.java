@@ -2,7 +2,6 @@ package com.ivomens.mcheli.fabric.client.event;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -13,16 +12,16 @@ import net.minecraft.world.entity.LivingEntity;
 public final class McheliClientEvents {
 
     /** Before the game renderer draws a frame: NeoForge's {@code RenderFrameEvent.Pre}. */
-    public static final Event<Frame> FRAME_START = EventFactory.createArrayBacked(Frame.class, listeners -> delta -> {
+    public static final Event<Frame> FRAME_START = EventFactory.createArrayBacked(Frame.class, listeners -> partialTick -> {
         for (Frame listener : listeners) {
-            listener.onFrame(delta);
+            listener.onFrame(partialTick);
         }
     });
 
     /** After the game renderer drew a frame: NeoForge's {@code RenderFrameEvent.Post}. */
-    public static final Event<Frame> FRAME_END = EventFactory.createArrayBacked(Frame.class, listeners -> delta -> {
+    public static final Event<Frame> FRAME_END = EventFactory.createArrayBacked(Frame.class, listeners -> partialTick -> {
         for (Frame listener : listeners) {
-            listener.onFrame(delta);
+            listener.onFrame(partialTick);
         }
     });
 
@@ -39,7 +38,8 @@ public final class McheliClientEvents {
 
     @FunctionalInterface
     public interface Frame {
-        void onFrame(DeltaTracker delta);
+        /** @param partialTick the frame's partial tick as NeoForge's frame event gives it (paused, not frozen) */
+        void onFrame(float partialTick);
     }
 
     @FunctionalInterface
