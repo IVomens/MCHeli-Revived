@@ -401,6 +401,14 @@ dependencies {
 test {
     // the same settings as :neoforge's unit tests
     maxHeapSize = '2g'
+    // Forge's jars are signed, and a jar that keeps Forge's signature files next to classes the access transformers
+    // have changed fails the JVM's signature check the moment such a class loads (seen on CI's freshly built game jar:
+    // "SHA-256 digest error for .../IForgeFriendlyByteBuf.class"). Unit tests have no use for the signatures, so a
+    // signed jar is given to them as a copy without its signature files.
+    var unsignedDir = layout.buildDirectory.dir('unsigned-test-jars').get().asFile
+    doFirst {
+        classpath = files(classpath.collect { File f -> UnsignedJars.unsigned(f, unsignedDir) })
+    }
     // Minecraft's logging setup writes logs/latest.log into the working directory
     var testRun = layout.buildDirectory.dir('test-run').get().asFile
     workingDir = testRun
