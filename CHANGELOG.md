@@ -7,8 +7,8 @@ counts as a major, minor or patch change.
 
 ## [Unreleased]
 
-The first release of MCHeli: Revived, a port of McHeli CE (Minecraft 1.12.2) to Minecraft 1.21.1.
-Existing content packs (YAML, TXT, HUD scripts, `.obj` and `.mqo` models) load as they did on
+The first release of MCHeli: Revived, a port of McHeli CE (Minecraft 1.12.2) to Minecraft 1.21.1 and
+1.20.1. Existing content packs (YAML, TXT, HUD scripts, `.obj` and `.mqo` models) load as they did on
 McHeli CE.
 
 ### API 1.1
@@ -19,7 +19,11 @@ McHeli CE.
   ([docs/API.md](docs/API.md#getting-the-jar)).
 - An addon template, `templates/addon-template`: a NeoForge and Fabric project built against the API, with
   a sample content pack, event listener, game test and CI workflows, and a rename task
-  ([docs/ADDON_TEMPLATE.md](docs/ADDON_TEMPLATE.md)).
+  ([docs/ADDON_TEMPLATE.md](docs/ADDON_TEMPLATE.md)). It builds for Minecraft 1.21.1 (NeoForge, Fabric) and 1.20.1
+  (Forge, Fabric) from the same code, one version per build (`-Pmc=1.20.1`).
+- The API is the same on every Minecraft version and loader. It is published once per Minecraft version:
+  `com.ivomens.mcheli:mcheli-revived-api` for 1.21.1 and `com.ivomens.mcheli:mcheli-revived-api-1.20.1` for 1.20.1,
+  with the same signatures and version number.
 - Vehicle behaviours from addons: a mod registers a behaviour type by id through a
   `VehicleExtensionProvider` (found with `ServiceLoader`), and a vehicle file opts in with
   `Behaviours: { mymod:winch: { ... } }`. Behaviours get server and client ticks before or after the
@@ -89,6 +93,27 @@ McHeli CE.
 
 - NeoForge 1.21.1 and Fabric 1.21.1 jars built from one codebase, with the same content and
   gameplay. The Fabric jar needs Fabric API; Team Reborn Energy is optional.
+- Minecraft 1.20.1, from the same code: `mcheli-revived-<version>-1.20.1-forge.jar` for Forge 47.1.3 and later and
+  for NeoForge's 1.20.1 versions (47.1.x; one jar for both), and `mcheli-revived-<version>-1.20.1-fabric.jar` for
+  Fabric (needs Fabric API 0.92.6 or later; Team Reborn Energy 3 is optional). The 1.21.1 jars keep their names
+  (`-neoforge.jar`, `-fabric.jar`); pick the one jar for your Minecraft version and loader.
+  - Everything is the same as on 1.21.1: the vehicles, weapons, physics, HUD, content packs, configs, commands,
+    permissions, the API and the server performance work. The same game tests and recorded flights pass on every
+    version and loader, so a vehicle flies and a weapon hits exactly as it does on 1.21.1. A client joins a server
+    of the same Minecraft version and loader.
+  - Stacks in vehicle inventories hold 64 on every version (1.21.1 allows 99 for items, MCHeli keeps 64), so a
+    world's vehicles keep their contents when the world is moved from 1.20.1 to 1.21.1. Moving a world from
+    1.21.1 down to 1.20.1 is not supported.
+  - Content packs load on both versions as they are; recipes in packs are translated for 1.20.1 when they load,
+    including the common item tags (`forge:` on Forge, `c:` with 1.20.1's names on Fabric).
+  - Where Minecraft 1.20.1 itself behaves differently, MCHeli follows it: with the GUI hidden (F1) and no screen
+    open, 1.20.1 draws no GUI at all, so wingman markers and the benchmark and inspector overlays are hidden then;
+    there is no per-player view distance (the server's applies to everyone); menus have 1.20.1's look (background,
+    buttons); Fire Protection shortens burning by 1.20.1's own rule, which can end a fire a tick apart from 1.21.1;
+    explosion knockback is resisted as on 1.21.1 from Blast Protection, but other mods' knockback resistance
+    bonuses, which only exist on 1.21.1, do not count; the reach
+    for using vehicles is vanilla's (3 blocks, 5 in creative) rather than Forge's reach attribute; and a few
+    passengers that are not players (on the GLTD and the UAV station) sit at 1.20.1's riding offsets.
 - Custom liveries: players upload a texture, share it on the server and apply it to the vehicle they
   fly. The server stores the uploads, and labelled UV guides help with painting
   ([docs/LIVERIES.md](docs/LIVERIES.md)).

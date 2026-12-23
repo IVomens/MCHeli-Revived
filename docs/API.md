@@ -3,7 +3,8 @@
 Other mods build against `mcheli-revived-api`, a small jar of interfaces and enums that MCHeli implements.
 With it an addon can find vehicles and read their state, look up the loaded vehicle and weapon types, listen
 to what vehicles and weapons do (and stop a shot), and ship content packs inside its own jar. The API is the
-same on NeoForge and Fabric: it uses vanilla Minecraft types only, and its events have their own small bus
+same on every loader and Minecraft version (NeoForge and Fabric on 1.21.1; Forge, NeoForge 47.1 and Fabric on
+1.20.1): it uses vanilla Minecraft types only, and its events have their own small bus
 instead of either loader's.
 
 Everything else in MCHeli is internal and changes without notice. If the API lacks something you need,
@@ -11,36 +12,48 @@ open an issue rather than reaching into `com.ivomens.mcheli` outside `com.ivomen
 
 ## Getting the jar
 
-The API has its own version, independent of the mod's: `api_version` in `gradle.properties` (1.0.0 at
-the time of writing). It is on a public Maven repository, served by GitHub Pages; no account or token is
-needed:
 The API has its own version, independent of the mod's: `api_version` in `gradle.properties` (1.1.0 at
-the time of writing).
+the time of writing). It is published once per Minecraft version, because each jar is compiled against its
+version of Minecraft:
+
+| Minecraft | API artefact | MCHeli mod jars (classifier) |
+|---|---|---|
+| 1.21.1 | `com.ivomens.mcheli:mcheli-revived-api` | `neoforge` (NeoForge 21.1), `fabric` |
+| 1.20.1 | `com.ivomens.mcheli:mcheli-revived-api-1.20.1` (from API 1.1.0) | `1.20.1-forge` (Forge 47 and NeoForge 47.1), `1.20.1-fabric` |
+
+Both are built from the same sources and checked against the same `api/api.txt` (see
+[the signature check](#the-signature-check)), so the API is the same on every version and loader: an addon's code
+that uses only the API and what both Minecraft versions have compiles unchanged for each. They are on a public
+Maven repository, served by GitHub Pages; no account or token is needed:
 
 ```groovy
 repositories {
     maven {
         url = 'https://ivomens.github.io/MCHeli-Revived/maven/'
-        content { includeModule 'com.ivomens.mcheli', 'mcheli-revived-api' }
+        content { includeGroup 'com.ivomens.mcheli' }
     }
 }
 
 dependencies {
-    compileOnly 'com.ivomens.mcheli:mcheli-revived-api:1.0.0'
+    // Minecraft 1.21.1 (NeoForge, Fabric)
+    compileOnly 'com.ivomens.mcheli:mcheli-revived-api:1.1.0'
+    // Minecraft 1.20.1 (Forge, NeoForge 47.1, Fabric)
+    compileOnly 'com.ivomens.mcheli:mcheli-revived-api-1.20.1:1.1.0'
 }
 ```
 
-The repository has the jar, its `-sources` and `-javadoc` jars (so IDEs show the documentation), the POM and
+The repository has each jar, its `-sources` and `-javadoc` jars (so IDEs show the documentation), the POM and
 checksums. Every release of MCHeli adds its API version there; a version, once published, never changes.
 Nightly builds are not published.
 
 **The quickest start is the addon template**, [`templates/addon-template`](../templates/addon-template): a
-NeoForge and Fabric project with this already set up, a sample content pack, a sample listener, a game test
-and CI workflows. [ADDON_TEMPLATE.md](ADDON_TEMPLATE.md) goes from nothing to a running addon.
+project for NeoForge and Fabric on 1.21.1 and Forge and Fabric on 1.20.1 with this already set up, a sample
+content pack, a sample listener, a game test and CI workflows. [ADDON_TEMPLATE.md](ADDON_TEMPLATE.md) goes from
+nothing to a running addon.
 
 The dependency is **compile only**. At run time the API's classes come from the MCHeli mod jar, so never
-bundle the API jar in yours; declare MCHeli as a required dependency instead (`neoforge.mods.toml` or
-`fabric.mod.json`).
+bundle the API jar in yours; declare MCHeli as a required dependency instead (`neoforge.mods.toml`,
+`mods.toml` or `fabric.mod.json`).
 
 **Development runs** need the MCHeli mod jar on their class path. The jars are not on the Maven repository
 (about 80 MB each); Gradle can take them from the GitHub release with an Ivy repository instead:
@@ -56,25 +69,35 @@ repositories {
 }
 
 dependencies {
+    // Minecraft 1.21.1
     // NeoForge (ModDevGradle): loaded as a mod of its own, as from a mods folder
     runtimeOnly 'com.ivomens.mcheli:mcheli-revived:2.0.0:neoforge'
     // Fabric (Loom): remapped for the run. SnakeYAML is nested in MCHeli's jar, which Fabric Loader does not
     // open on a development class path, so it is added here.
     modLocalRuntime 'com.ivomens.mcheli:mcheli-revived:2.0.0:fabric'
     runtimeOnly 'org.yaml:snakeyaml:2.5'
+
+    // Minecraft 1.20.1
+    // Forge (ModDevGradle's legacy plugin): the released jar is in SRG names; modRuntimeOnly remaps it to the
+    // names of the development runs
+    modRuntimeOnly 'com.ivomens.mcheli:mcheli-revived:2.0.0:1.20.1-forge'
+    // Fabric (Loom), as on 1.21.1
+    modLocalRuntime 'com.ivomens.mcheli:mcheli-revived:2.0.0:1.20.1-fabric'
+    runtimeOnly 'org.yaml:snakeyaml:2.5'
 }
 ```
 
 **Before a release** (to build against API changes on `main`), publish from a checkout instead:
 `./gradlew publishToMavenLocal` puts `com.ivomens.mcheli:mcheli-revived-api:<api version>` (with sources and
-javadoc) and the mod jars as `com.ivomens.mcheli:mcheli-revived:<mod version>` (classifiers `neoforge` and
-`fabric`, the same coordinates as above) in `~/.m2`. Then use `mavenLocal()` in place of the two repositories
-above; the template switches with `-Pmcheli_repo=local`. Every
-[GitHub release](https://github.com/IVomens/MCHeli-Revived/releases) also carries the API jar and its sources
+javadoc) and the 1.21.1 mod jars as `com.ivomens.mcheli:mcheli-revived:<mod version>` (classifiers `neoforge` and
+`fabric`, the same coordinates as above) in `~/.m2`; `./gradlew -Pmc=1.20.1 publishToMavenLocal` adds
+`mcheli-revived-api-1.20.1` and the classifiers `1.20.1-forge` and `1.20.1-fabric`. Then use `mavenLocal()` in
+place of the two repositories above; the template switches with `-Pmcheli_repo=local`. Every
+[GitHub release](https://github.com/IVomens/MCHeli-Revived/releases) also carries the API jars and their sources
 as plain files.
 
-The jar is compiled against Minecraft 1.21.1 with Mojang's names, as NeoForge's and Loom's development
-environments use. Its POM lists no dependencies: Minecraft comes from your own loader setup.
+The jars are compiled with Mojang's names, as NeoForge's, ModDevGradle's legacy and Loom's development
+environments use. Their POMs list no dependencies: Minecraft comes from your own loader setup.
 
 ## Versioning
 
@@ -99,7 +122,9 @@ only gain default methods in a minor version.
 
 `api/api.txt` lists every public signature of the API, one per line, under a header naming the version it
 was written for. `ApiSignaturesTest` (part of `./gradlew build`) fails while it differs from the compiled
-API. To change the API:
+API. It runs in the build of every Minecraft version (`./gradlew -Pmc=1.20.1 build` too) against the same
+`api.txt`, so `mcheli-revived-api` and `mcheli-revived-api-1.20.1` have exactly the same signatures. To change
+the API:
 
 1. Make the change, and bump `api_version` in `gradle.properties`: major when any signature was removed or
    changed, minor when signatures were only added.
@@ -760,8 +785,15 @@ McheliClientApi.get().hudWidgets().register(id("throttle"),
 
 ## The example addon
 
-[`examples/example-addon`](../examples/example-addon) is a NeoForge mod built against the API alone, and
-part of this build (`./gradlew :example-addon:build`, run by CI):
+[`examples/example-addon`](../examples/example-addon) is a mod built against the API alone, and part of this
+build on every Minecraft version (`./gradlew :example-addon:build`, `./gradlew -Pmc=1.20.1 :example-addon:build`,
+run by CI): a NeoForge mod on 1.21.1 and a Forge mod on 1.20.1 (which also runs on NeoForge 47.1). Its code
+(`src/main`) and its game tests (`src/gametest`) are the same for both; only the loader's entry points are per
+loader, in `src/neoforge` and `src/forge`: the `@Mod` classes, which build the server config from `ExampleConfig`
+with the loader's config spec and call `ExampleAddon.init()`, the mod metadata, and the game test registration
+(`ExampleTestPlatform`). Where the two Minecraft versions differ, the code uses what both have
+(`ResourceLocation.tryBuild`, and `ExampleCodecs`, which reads a codec's result with `result()` and `error()`
+since `DataResult.getOrThrow` takes other arguments on 1.20.1).
 
 * `ExamplePacks` registers the jar's `mcheli_pack/` folder, which adds one weapon, `example_cannon`, that
   reuses the bundled 2A42's sound and effects;
@@ -787,20 +819,25 @@ part of this build (`./gradlew :example-addon:build`, run by CI):
   around its burst for a few seconds instead of exploding, both reading their settings with a `Codec`; the pack's
   `example_beam_rider` and `example_emp_rocket` use them, and `ExampleVisuals` (client only) adds sparks to the
   EMP rocket's flight;
-* on the client, `ExampleAddonClient` (a `@Mod` class for `Dist.CLIENT`) registers `ExampleClockWidget` at
-  client set-up: the pilot sees the world's time of day as a readout with a gauge in the top right corner of
-  the vehicle HUD.
+* on the client, `ExampleAddonClient` registers `ExampleClockWidget` at client set-up (called by
+  `ExampleAddonNeoForgeClient`, a `@Mod` class for `Dist.CLIENT`, or by the Forge entry point on a physical
+  client): the pilot sees the world's time of day as a readout with a gauge in the top right corner of the
+  vehicle HUD.
 
 ### Running it
 
 ```
-./gradlew :example-addon:runGameTestServer
+./gradlew :example-addon:runGameTestServer                # NeoForge, Minecraft 1.21.1
+./gradlew -Pmc=1.20.1 :example-addon:runGameTestServer    # Forge 47, Minecraft 1.20.1
 ```
 
-starts a NeoForge game test server with the built MCHeli jar (`:neoforge:jar`) and the built addon jar on
-the class path, so NeoForge loads them as two separate mods, as from a mods folder. The game directory is
-`examples/example-addon/run`. The tests live in the addon's own `src/gametest`, a small third mod
-(`mcheli_example_test`, game test namespace `mcheli_example`), so the addon jar stays as it ships:
+starts a game test server with the built MCHeli jar (`:neoforge:jar`, or `:forge:jar`, the Mojang-named jar the
+released `-1.20.1-forge.jar` is made from) and the built addon jar on the class path, so the loader loads them as
+two separate mods, as from a mods folder. The game directory is `examples/example-addon/run/1.21.1`, or
+`examples/example-addon/build/1.20.1/gametest` on 1.20.1, which, as MCHeli's own Forge game tests, starts from a
+fresh copy of vanilla's test level every run. The tests live in the addon's own `src/gametest`, a small third mod
+(`mcheli_example_test`, game test namespace `mcheli_example`), so the addon jar stays as it ships; the same 14
+tests, with the same names, run on both versions:
 
 * `examplepackloadsfromtheaddonjar`: the two mods come from different files, and `example_cannon` loaded
   with the pack id `mcheli_example`. This is MCHeli finding the `ContentPackProvider` of another mod's jar
