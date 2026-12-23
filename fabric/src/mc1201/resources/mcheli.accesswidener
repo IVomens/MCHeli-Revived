@@ -57,6 +57,12 @@ accessible field com/mojang/blaze3d/vertex/BufferBuilder elementIndex I
 accessible method com/mojang/blaze3d/vertex/BufferBuilder ensureCapacity (I)V
 accessible field com/mojang/blaze3d/vertex/DefaultedVertexConsumer defaultColorSet Z
 
+# 1.21.1's step-up of the mod's vehicles (mixin.compat.MixinEntityCollision) reads a shape's coordinates.
+accessible method net/minecraft/world/phys/shapes/VoxelShape getCoords (Lnet/minecraft/core/Direction$Axis;)Lit/unimi/dsi/fastutil/doubles/DoubleList;
+accessible method net/minecraft/world/phys/shapes/ArrayVoxelShape getCoords (Lnet/minecraft/core/Direction$Axis;)Lit/unimi/dsi/fastutil/doubles/DoubleList;
+accessible method net/minecraft/world/phys/shapes/CubeVoxelShape getCoords (Lnet/minecraft/core/Direction$Axis;)Lit/unimi/dsi/fastutil/doubles/DoubleList;
+accessible method net/minecraft/world/phys/shapes/SliceShape getCoords (Lnet/minecraft/core/Direction$Axis;)Lit/unimi/dsi/fastutil/doubles/DoubleList;
+
 # Needed by the Fabric glue only.
 # LiveIconCreativeTab subclasses the tab directly, as NeoForge's tab factory does.
 accessible method net/minecraft/world/item/CreativeModeTab <init> (Lnet/minecraft/world/item/CreativeModeTab$Row;ILnet/minecraft/world/item/CreativeModeTab$Type;Lnet/minecraft/network/chat/Component;Ljava/util/function/Supplier;Lnet/minecraft/world/item/CreativeModeTab$DisplayItemsGenerator;)V

@@ -278,6 +278,7 @@ public final class ServerBenchmark {
                 return;
             }
             report.comparisonLines(baseline).forEach(line -> ModLogger.get().info("[bench] {}", line));
+            sideBySide(report);
             List<String> problems = report.regressionsAgainst(baseline, SETTINGS.allocTolerance(),
                     SETTINGS.timeTolerance(), SETTINGS.netTolerance());
             if (problems.isEmpty()) {
@@ -286,6 +287,27 @@ public final class ServerBenchmark {
             } else {
                 problems.forEach(problem -> ModLogger.get().error("[bench] regression: {}", problem));
                 this.helper.fail("Benchmark regression: " + String.join("; ", problems));
+            }
+        }
+
+        /**
+         * The run next to the other Minecraft versions' baselines (the files beside this version's), for the log: the
+         * network bytes and allocation per vehicle should be close on every version, so a version that lost a fast
+         * path shows here (docs/PORT_1_20_1.md §5.7). Times are compared in calibration loops. Never fails the gate.
+         */
+        private static void sideBySide(BenchReport report) {
+            Path own = SETTINGS.baseline().toAbsolutePath();
+            try (var files = Files.list(own.getParent())) {
+                for (Path other : files.filter(f -> !f.equals(own)).sorted().toList()) {
+                    String name = other.getFileName().toString();
+                    if (name.startsWith("server-gate-baseline") && name.endsWith(".json")) {
+                        BenchReport baseline = BenchReport.read(other);
+                        ModLogger.get().info("[bench] side by side with {} ({}):", name, baseline.loader());
+                        report.comparisonLines(baseline).forEach(line -> ModLogger.get().info("[bench]   {}", line));
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                ModLogger.get().warn("[bench] cannot compare with the other versions' baselines: {}", e.toString());
             }
         }
 

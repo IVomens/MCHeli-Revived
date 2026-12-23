@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
@@ -30,7 +31,8 @@ import java.util.Set;
  * Vanilla's play packets as the network pipeline encodes them, for the benchmark's packet meter; this is the
  * 1.21.1 half (docs/PORT_1_20_1.md §5.8). On 1.21.1 the play protocol's stream codec writes the packet id and
  * body to a {@code RegistryFriendlyByteBuf}; on 1.20.1 the protocol gives the id and the packet writes its own
- * body to a {@code FriendlyByteBuf}. The packet types that start with the entity id are the same, except that
+ * body to a {@code FriendlyByteBuf}. The motion packet's getters return blocks per tick on 1.21.1 and the
+ * packet's 1/8000 units on 1.20.1. The packet types that start with the entity id are the same, except that
  * 1.20.1 has no projectile power packet.
  */
 public final class ClientboundPackets {
@@ -72,5 +74,13 @@ public final class ClientboundPackets {
     /** Writes one synced value as the entity data packet does; {@code buf} comes from {@link #buffer}. */
     public static void writeDataValue(SynchedEntityData.DataValue<?> value, FriendlyByteBuf buf) {
         value.write((RegistryFriendlyByteBuf) buf);
+    }
+
+    /**
+     * The motion a motion packet gives, in blocks per tick; the packet's getters return it
+     * already in blocks per tick on 1.21.1.
+     */
+    public static Vec3 motion(ClientboundSetEntityMotionPacket packet) {
+        return new Vec3(packet.getXa(), packet.getYa(), packet.getZa());
     }
 }

@@ -6,6 +6,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,11 @@ import javax.annotation.Nullable;
  * 1.20.1 it is made from its profile alone and its client options arrive as a {@code ServerboundClientInformationPacket}.
  * A connection sends with a flush flag on 1.21.1 and without on 1.20.1, and chunks go out in batches the client
  * acknowledges only on 1.20.2 and later.
+ * <p>
+ * During a tick, 1.21.1 holds back what is sent to a player and flushes it at the tick's end (and sends a new
+ * player's chunks, with the entities in them, at the tick's end as well); 1.20.1 sends at once. The game tests
+ * compare clients' copies tick by tick, so the 1.20.1 connection holds back each tick's packets until the tick has
+ * ended, as 1.21.1's server does.
  */
 public final class MockPlayers {
 
@@ -71,8 +77,11 @@ public final class MockPlayers {
         return player;
     }
 
-    /** A serverbound connection whose sending holds {@code lock}, so other threads can send through it too. */
-    public static Connection lockedConnection(Object lock) {
+    /**
+     * A serverbound connection whose sending holds {@code lock}, so other threads can send through it too. On 1.21.1
+     * the server itself holds a player's packets back during a tick and flushes them at its end.
+     */
+    public static Connection lockedConnection(Object lock, MinecraftServer server) {
         return new Connection(PacketFlow.SERVERBOUND) {
             @Override
             public void send(Packet<?> packet, @Nullable PacketSendListener listener, boolean flush) {
@@ -81,6 +90,14 @@ public final class MockPlayers {
                 }
             }
         };
+    }
+
+    /**
+     * Lets through what a {@link #lockedConnection} holds back from ticks that have ended; call it with the lock
+     * held, before reading the channel. Nothing to do on 1.21.1, whose server flushes at the end of each tick.
+     */
+    public static void flushEndedTicks(Connection connection) {
+        // the server suspends flushing during its tick (ServerCommonPacketListenerImpl.suspendFlushing)
     }
 
     /** Tells the server the client took its last chunk batch, as a real client does, so chunks keep coming. */

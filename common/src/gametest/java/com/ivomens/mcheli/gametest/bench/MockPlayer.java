@@ -40,7 +40,7 @@ public final class MockPlayer {
     public static MockPlayer join(ServerLevel level, String name, int viewDistance) {
         GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name);
         Object lock = new Object();
-        Connection connection = MockPlayers.lockedConnection(lock);
+        Connection connection = MockPlayers.lockedConnection(lock, level.getServer());
         EmbeddedChannel channel = new EmbeddedChannel(connection);
         ServerPlayer player = MockPlayers.joinObserver(level, profile, viewDistance, connection);
         return new MockPlayer(player, connection, channel, lock);
@@ -65,6 +65,7 @@ public final class MockPlayer {
     public void drain(java.util.function.Consumer<Object> sink) {
         List<Object> sent = new ArrayList<>();
         synchronized (this.lock) {
+            MockPlayers.flushEndedTicks(this.connection);
             Object message;
             while ((message = this.channel.readOutbound()) != null) {
                 sent.add(message);

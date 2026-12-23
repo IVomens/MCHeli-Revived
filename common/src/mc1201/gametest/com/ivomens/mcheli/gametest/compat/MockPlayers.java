@@ -7,12 +7,15 @@ import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 
 import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * Players without a client for the game tests and benchmarks; this is the 1.20.1 half (docs/PORT_1_20_1.md §5.8).
@@ -20,6 +23,11 @@ import javax.annotation.Nullable;
  * 1.20.1 it is made from its profile alone and its client options arrive as a {@code ServerboundClientInformationPacket}.
  * A connection sends with a flush flag on 1.21.1 and without on 1.20.1, and chunks go out in batches the client
  * acknowledges only on 1.20.2 and later.
+ * <p>
+ * During a tick, 1.21.1 holds back what is sent to a player and flushes it at the tick's end (and sends a new
+ * player's chunks, with the entities in them, at the tick's end as well); 1.20.1 sends at once. The game tests
+ * compare clients' copies tick by tick, so the 1.20.1 connection holds back each tick's packets until the tick has
+ * ended, as 1.21.1's server does.
  * <p>
  * 1.20.1 has no per-player view distance: the server's applies to every player, whatever the client asks for.
  */
@@ -68,20 +76,62 @@ public final class MockPlayers {
         return player;
     }
 
-    /** A serverbound connection whose sending holds {@code lock}, so other threads can send through it too. */
-    public static Connection lockedConnection(Object lock) {
-        return new Connection(PacketFlow.SERVERBOUND) {
-            @Override
-            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
-                synchronized (lock) {
-                    super.send(packet, listener);
-                }
-            }
-        };
+    /**
+     * A serverbound connection whose sending holds {@code lock}, so other threads can send through it too. It holds
+     * back what is sent during a server tick until the tick has ended ({@link #flushEndedTicks}), as 1.21.1's server
+     * does.
+     */
+    public static Connection lockedConnection(Object lock, MinecraftServer server) {
+        return new TickFlushedConnection(lock, server);
+    }
+
+    /**
+     * Lets through what a {@link #lockedConnection} holds back from ticks that have ended; call it with the lock
+     * held, before reading the channel.
+     */
+    public static void flushEndedTicks(Connection connection) {
+        if (connection instanceof TickFlushedConnection held) {
+            held.flushEndedTicks();
+        }
     }
 
     /** Chunks are not sent in acknowledged batches on 1.20.1: nothing to do. */
     public static void acknowledgeChunks(ServerPlayer player) {
         // 1.20.1 sends every chunk as soon as it is ready
+    }
+
+    /** A packet held back, with the server tick it was sent in. */
+    private record Held(int tick, Packet<?> packet, @Nullable PacketSendListener listener) {
+    }
+
+    /** Holds back each tick's packets until the server has started the next tick. */
+    private static final class TickFlushedConnection extends Connection {
+
+        private final Object lock;
+        private final MinecraftServer server;
+        private final Deque<Held> held = new ArrayDeque<>();
+
+        TickFlushedConnection(Object lock, MinecraftServer server) {
+            super(PacketFlow.SERVERBOUND);
+            this.lock = lock;
+            this.server = server;
+        }
+
+        @Override
+        public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+            synchronized (this.lock) {
+                flushEndedTicks();
+                this.held.add(new Held(this.server.getTickCount(), packet, listener));
+            }
+        }
+
+        void flushEndedTicks() {
+            // the tick count goes up as a tick starts, so a packet of an earlier count was sent in a tick that ended
+            int now = this.server.getTickCount();
+            while (!this.held.isEmpty() && this.held.peek().tick() < now) {
+                Held next = this.held.poll();
+                super.send(next.packet(), next.listener());
+            }
+        }
     }
 }

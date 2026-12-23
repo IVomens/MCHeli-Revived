@@ -36,13 +36,24 @@ final class GoldenVerdict {
         if (difference.isEmpty()) {
             return null;
         }
-        String message = "differs from the recording at " + difference.get();
+        String message = "differs from the recording at " + difference.get() + keepActual(golden, actual);
         String expectedHash = GoldenHeader.definitionHash(expected.header());
         String actualHash = GoldenHeader.definitionHash(actual.header());
         if (!expectedHash.equals(actualHash)) {
             message += " (the definition file changed: " + expectedHash + " -> " + actualHash + ")";
         }
         return message;
+    }
+
+    /** Writes a failed run below the run folder ({@code golden-actual/}), to compare with the committed file. */
+    private static String keepActual(GoldenCase golden, GoldenFile actual) {
+        Path file = Path.of("golden-actual").resolve(golden.relativePath()).toAbsolutePath();
+        try {
+            actual.write(file);
+            return " (this run: " + file + ")";
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     private static String record(Path file, List<GoldenFile> recordings) {

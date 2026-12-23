@@ -8,6 +8,7 @@ import com.ivomens.mcheli.combat.weapon.WeaponSpec;
 import com.ivomens.mcheli.combat.weapon.Weapons;
 import com.ivomens.mcheli.core.ballistics.ProjectileForces;
 import com.ivomens.mcheli.gametest.bench.MockPlayer;
+import com.ivomens.mcheli.gametest.compat.ClientboundPackets;
 import com.ivomens.mcheli.gametest.snapshot.ForcedArea;
 import com.ivomens.mcheli.gametest.snapshot.Vehicles;
 import com.ivomens.mcheli.util.ModLogger;
@@ -203,7 +204,7 @@ public final class ProjectileSyncGameTests {
                 this.catchUp = add.getData() & 1;
                 this.caughtUp = this.catchUp > 0;
             } else if (packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId() == id) {
-                this.motion = new Vec3(motion.getXa(), motion.getYa(), motion.getZa());
+                this.motion = ClientboundPackets.motion(motion);
             } else if (packet instanceof ClientboundTeleportEntityPacket teleport && teleport.getId() == id
                     && this.position != null) {
                 // ProjectileEntity#onLerp: the height is smoothed, the rest taken as it is

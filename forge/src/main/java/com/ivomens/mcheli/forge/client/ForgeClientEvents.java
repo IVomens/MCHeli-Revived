@@ -2,6 +2,7 @@ package com.ivomens.mcheli.forge.client;
 
 import com.ivomens.mcheli.client.camera.CameraAngles;
 import com.ivomens.mcheli.setup.client.ClientEventHooks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
@@ -46,6 +47,17 @@ final class ForgeClientEvents {
             VanillaGuiOverlay.FROSTBITE.id(),
             VanillaGuiOverlay.PORTAL.id(),
             VanillaGuiOverlay.AIR_LEVEL.id());
+
+    /**
+     * NeoForge's {@code CAMERA_OVERLAYS} layer on Forge 1.20.1. 1.21.1 hides it with the rest of the GUI (F1);
+     * Forge 1.20.1 draws it whenever the GUI is drawn, which with F1 is while a screen is open.
+     */
+    private static final Set<ResourceLocation> CAMERA_OVERLAYS = Set.of(
+            VanillaGuiOverlay.VIGNETTE.id(),
+            VanillaGuiOverlay.SPYGLASS.id(),
+            VanillaGuiOverlay.HELMET.id(),
+            VanillaGuiOverlay.FROSTBITE.id(),
+            VanillaGuiOverlay.PORTAL.id());
 
     private static final CameraAngles ANGLES = new CameraAngles();
 
@@ -168,7 +180,9 @@ final class ForgeClientEvents {
     }
 
     private static void onRenderGuiOverlay(RenderGuiOverlayEvent.Pre event) {
-        if (HIDDEN_OVERLAYS.contains(event.getOverlay().id()) && ClientEventHooks.hidesVanillaHud()) {
+        ResourceLocation overlay = event.getOverlay().id();
+        if (HIDDEN_OVERLAYS.contains(overlay) && ClientEventHooks.hidesVanillaHud()
+                || CAMERA_OVERLAYS.contains(overlay) && Minecraft.getInstance().options.hideGui) {
             event.setCanceled(true);
         }
     }

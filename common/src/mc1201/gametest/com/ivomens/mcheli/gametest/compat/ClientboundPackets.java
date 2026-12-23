@@ -19,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
@@ -26,7 +27,8 @@ import java.util.Set;
  * Vanilla's play packets as the network pipeline encodes them, for the benchmark's packet meter; this is the
  * 1.20.1 half (docs/PORT_1_20_1.md §5.8). On 1.21.1 the play protocol's stream codec writes the packet id and
  * body to a {@code RegistryFriendlyByteBuf}; on 1.20.1 the protocol gives the id and the packet writes its own
- * body to a {@code FriendlyByteBuf}, as {@code PacketEncoder} does. The packet types that start with the entity id
+ * body to a {@code FriendlyByteBuf}, as {@code PacketEncoder} does. The motion packet's getters return blocks per
+ * tick on 1.21.1 and the packet's 1/8000 units on 1.20.1. The packet types that start with the entity id
  * are the same, except that 1.20.1 has no projectile power packet.
  */
 public final class ClientboundPackets {
@@ -39,6 +41,9 @@ public final class ClientboundPackets {
             ClientboundRotateHeadPacket.class, ClientboundSetPassengersPacket.class, ClientboundAnimatePacket.class,
             ClientboundUpdateAttributesPacket.class, ClientboundHurtAnimationPacket.class,
             ClientboundDamageEventPacket.class, ClientboundSetEquipmentPacket.class);
+
+    /** The motion packet's units: 8000 to a block per tick. */
+    private static final double VELOCITY_SCALE = 8000.0;
 
     public ClientboundPackets(RegistryAccess registries) {
         // the 1.20.1 packets need no registries to be written
@@ -64,5 +69,14 @@ public final class ClientboundPackets {
     /** Writes one synced value as the entity data packet does; {@code buf} comes from {@link #buffer}. */
     public static void writeDataValue(SynchedEntityData.DataValue<?> value, FriendlyByteBuf buf) {
         value.write(buf);
+    }
+
+    /**
+     * The motion a motion packet gives, in blocks per tick; the packet's getters return it
+     * in 1/8000 blocks per tick on 1.20.1, as the client divides it.
+     */
+    public static Vec3 motion(ClientboundSetEntityMotionPacket packet) {
+        return new Vec3(packet.getXa() / VELOCITY_SCALE, packet.getYa() / VELOCITY_SCALE,
+                packet.getZa() / VELOCITY_SCALE);
     }
 }

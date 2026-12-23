@@ -48,7 +48,9 @@ def gametestDir = "build/${mc}/gametest".toString()
 /** Settings shared by the benchmark runs; see docs/BENCHMARKS.md. */
 def benchmarkProperties = [
         'mcheli.bench.out'     : rootProject.layout.buildDirectory.dir('benchmarks').get().asFile.absolutePath,
-        'mcheli.bench.baseline': new File(sharedGametestResourcesDir, 'bench/server-gate-baseline.json').absolutePath,
+        // each Minecraft version has its own baseline (docs/PORT_1_20_1.md §5.7)
+        'mcheli.bench.baseline': new File(sharedGametestResourcesDir, mc == '1.21.1' ? 'bench/server-gate-baseline.json'
+                : "bench/server-gate-baseline-${mc}.json").absolutePath,
         'mcheli.golden.commit' : GitCommit.shortHash(),
 ]
 ['workloads', 'vehicles', 'warmup', 'measure'].each { name ->
@@ -187,9 +189,11 @@ loom {
     }
 }
 
-// see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build
+// see the NeoForge game tests: a stale extracted copy of the bundled content must not shadow the build. The world is
+// deleted too: 1.20.1's test server loads the previous run's world, with every entity its tests left behind, and runs
+// out of memory loading it.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete file("${gametestDir}/mcheli_addons/default") }
+    doFirst { delete file("${gametestDir}/world"), file("${gametestDir}/mcheli_addons/default") }
 }
 
 // see the NeoForge benchmarks: every benchmark run starts from a fresh world

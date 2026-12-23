@@ -138,8 +138,12 @@ public class VehicleGameTests {
         CompoundTag trunk = tag.getCompound("items");
         expect(h, trunk.getInt("Size") == info.file().features().inventorySize(), "trunk size not saved: " + trunk);
         ListTag trunkItems = trunk.getList("Items", Tag.TAG_COMPOUND);
-        expect(h, trunkItems.size() == 1 && trunkItems.getCompound(0).getInt("Slot") == 1
-                && trunkItems.getCompound(0).getInt("count") == 17, "trunk not saved as before: " + trunk);
+        CompoundTag ingotsSlot = new CompoundTag();
+        ingotsSlot.putInt("Slot", 1);
+        // the stack in the running version's own item layout (count: 17 on 1.21.1, Count: 17b on 1.20.1)
+        expect(h, trunkItems.size() == 1 && trunkItems.getCompound(0).equals(com.ivomens.mcheli.compat.Stacks.save(
+                new ItemStack(Items.IRON_INGOT, 17), level.registryAccess(), ingotsSlot)),
+                "trunk not saved as before: " + trunk);
         CompoundTag slots = tag.getCompound("ItemsAC");
         expect(h, slots.getInt("Size") == AircraftInventory.SIZE
                 && slots.getList("Items", Tag.TAG_COMPOUND).size() == 2, "fuel slots not saved as before: " + slots);

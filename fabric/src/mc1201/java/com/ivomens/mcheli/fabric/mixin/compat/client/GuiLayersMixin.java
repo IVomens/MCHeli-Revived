@@ -27,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 1.20.1's {@code Gui.render} draws everything in one method from a partial tick, with no depth step between the
  * parts (Forge 1.20.1's GUI overlays have none either), so the HUD is drawn at the depth the GUI is at. The partial
  * tick is the one the GUI is given, the paused one while the game is paused, as on 1.21.1. 1.20.1 draws the camera
- * overlays and eases the spyglass zoom whether the GUI is hidden or not; the four overlay methods are cancelled and
- * the zoom's writes skipped instead. This is the 1.20.1 half.
+ * overlays and eases the spyglass zoom whenever it draws the GUI, which with F1 is while a screen is open; the four
+ * overlay methods are cancelled and the zoom's writes skipped instead. This is the 1.20.1 half.
  */
 @Mixin(Gui.class)
 abstract class GuiLayersMixin {
