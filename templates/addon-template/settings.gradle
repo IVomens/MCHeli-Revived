@@ -7,16 +7,44 @@ pluginManagement {
 }
 
 plugins {
-    // downloads Java 21 when it is not installed
+    // downloads the Java the selected Minecraft version needs (21 or 17) when it is not installed
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
 }
 
 rootProject.name = 'exampleaddon'
 
+// The Minecraft version to build: mc in gradle.properties, or -Pmc=<version> for one build. Its file in versions/
+// holds the game's, the loaders' and MCHeli's versions; every project sees its keys like those of gradle.properties
+// (a -P on the command line still wins).
+def mc = providers.gradleProperty('mc').get()
+def versionFile = file("versions/${mc}.properties")
+if (!versionFile.isFile()) {
+    def known = file('versions').list().findAll { it.endsWith('.properties') }.collect { it - '.properties' }.sort()
+    throw new GradleException("There is no versions/${mc}.properties; -Pmc can be one of ${known}.")
+}
+def versionProperties = new Properties()
+versionFile.withInputStream { versionProperties.load(it) }
+gradle.beforeProject { project ->
+    versionProperties.each { key, value ->
+        if (!project.hasProperty(key)) {
+            project.ext.set(key, value)
+        }
+    }
+}
+
+// The version's loaders (neoforge and fabric for 1.21.1, forge and fabric for 1.20.1), or those of them named by
+// -Ploader=<loader>[,<loader>].
+def loaders = versionProperties.getProperty('loaders').split(',')*.trim()
+def chosen = providers.gradleProperty('loader').map { it.split(',')*.trim() }.getOrElse(loaders)
+if (!loaders.containsAll(chosen)) {
+    throw new GradleException("Minecraft ${mc} has the loaders ${loaders}; -Ploader=${chosen.join(',')} is not among them.")
+}
+
 // common: the addon's code and resources, compiled against vanilla Minecraft and the MCHeli API alone.
-// neoforge and fabric: the loader entry points; each compiles common's sources in and builds its loader's jar.
+// neoforge, forge and fabric: the loader entry points; each compiles common's sources in and builds its loader's jar.
 // renameTemplate runs without them, so it works before MCHeli's jars can be downloaded (Loom resolves while
 // it configures).
 if (!gradle.startParameter.taskNames.any { it.endsWith('renameTemplate') }) {
-    include 'common', 'neoforge', 'fabric'
+    include 'common'
+    include(*chosen)
 }

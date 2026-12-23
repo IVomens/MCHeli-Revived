@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="mcheli_example"
+version="1.0.0"
+displayName="MCHeli Example Addon"
+description='''Shows the MCHeli: Revived API: a content pack in the jar, and a listener that counts shots and stops them in spawn protection.'''
+
+[[dependencies.mcheli_example]]
+    modId="mcheli"
+    mandatory=true
+    versionRange="[2.0.0,)"
+    # MCHeli loads its content while it is constructed; the pack is found through META-INF/services, so no
+    # ordering is needed for it. AFTER keeps the log readable.
+    ordering="AFTER"
+    side="BOTH"
+
+# Forge 47.1.3 and later; NeoForge's 1.20.1 fork (47.1.x) declares itself as forge too, so this accepts both.
+[[dependencies.mcheli_example]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.1.3,)"
+    ordering="NONE"
+    side="BOTH"

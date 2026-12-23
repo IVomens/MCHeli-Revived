@@ -3,12 +3,19 @@ name: Release
 # Runs when a version tag (v2.1.0, v2.1.0-beta.1, ...) is pushed, or by hand from the Actions tab
 # with the tag to release. It checks that the tag agrees with mod_version in gradle.properties and
 # that CHANGELOG.md has a section for the version, builds and tests everything (unit, architecture
-# and game tests on both loaders), and creates the GitHub release with that changelog section as the
-# notes and both jars attached. Versions with a suffix (2.1.0-beta.1) become pre-releases.
+# and game tests on every loader of every Minecraft version), and creates the GitHub release with that changelog
+# section as the notes and the jars attached. Versions with a suffix (2.1.0-beta.1) become pre-releases.
 #
-# It then adds the API to the public Maven repository on the maven branch (GitHub Pages).
+# The jars (tools/release/release-files.sh): for Minecraft 1.21.1 mcheli-revived-<version>-neoforge.jar and
+# -fabric.jar, which keep the names of the first releases because addon builds download them by file name; for
+# Minecraft 1.20.1 -1.20.1-forge.jar (Forge 47 and NeoForge 47.1) and -1.20.1-fabric.jar; and the API of each
+# version, mcheli-revived-api-<api version>.jar and mcheli-revived-api-1.20.1-<api version>.jar, with sources.
+# Minecraft 1.20.1 is released once the repository variable RELEASE_1_20_1 is true; until then releases carry the
+# 1.21.1 files only.
 #
-# The second job uploads the jars to Modrinth and CurseForge. Each site is skipped until its token
+# It then adds the API of each released version to the public Maven repository on the maven branch (GitHub Pages).
+#
+# The second job uploads the mod jars to Modrinth and CurseForge. Each site is skipped until its token
 # secret (MODRINTH_TOKEN, CURSEFORGE_TOKEN) and its project id variable (MODRINTH_ID, CURSEFORGE_ID)
 # are set in the repository settings. If an upload fails, "Re-run failed jobs" repeats only that job.
 # See docs/RELEASING.md.
@@ -34,10 +41,12 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # two Minecraft versions' builds and game tests once 1.20.1 is released
+    timeout-minutes: 150
     outputs:
       version: ${{ steps.version.outputs.version }}
       version-type: ${{ steps.version.outputs.version-type }}
+      with-1-20-1: ${{ vars.RELEASE_1_20_1 == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,31 +110,41 @@ jobs:
       - name: Game tests (Fabric dedicated server)
         run: ./gradlew :fabric:runGameTestServer
 
-      # Minecraft 1.20.1 (docs/PORT_1_20_1.md §5.6): the Forge jar, for Forge 47 and NeoForge 47.1, tested on both.
-      # Released once the repository variable RELEASE_1_20_1 is true, which is set when the 1.20.1 port compiles
-      # and passes its game tests; until then releases carry the 1.21.1 jars only.
-      - name: Build, unit test and game test Minecraft 1.20.1 (Forge, and NeoForge 47.1)
+      - name: Example addon game tests (NeoForge, next to the MCHeli jar)
+        run: ./gradlew :example-addon:runGameTestServer
+
+      # Minecraft 1.20.1 (docs/PORT_1_20_1.md §5.6): the Forge jar, for Forge 47 and NeoForge 47.1, tested on both,
+      # the Fabric jar and the 1.20.1 API. Released once the repository variable RELEASE_1_20_1 is true; until then
+      # releases carry the 1.21.1 files only.
+      - name: Build and unit test Minecraft 1.20.1 (all modules)
+        if: vars.RELEASE_1_20_1 == 'true'
+        run: ./gradlew -Pmc=1.20.1 build
+
+      - name: Game tests Minecraft 1.20.1 (Forge, NeoForge 47.1 and Fabric dedicated servers, and the example addon)
         if: vars.RELEASE_1_20_1 == 'true'
         run: >-
-          ./gradlew -Pmc=1.20.1 :forge:build :forge:runGameTestServer :forge:neoforge:runGameTestServer
+          ./gradlew -Pmc=1.20.1 :forge:runGameTestServer :forge:neoforge:runGameTestServer
+          :fabric:runGameTestServer :example-addon:runGameTestServer
 
+      # The mod jars and the API (with its own version, docs/API.md) of each released Minecraft version, as
+      # tools/release/release-files.sh names them; the API goes on the GitHub release and in the Maven repository
+      # (next step but one), not on Modrinth or CurseForge. Addon builds download the mod jars from this release
+      # by their file names, so these names must not change.
       - name: Collect the jars
         env:
-          VERSION: ${{ steps.version.outputs.version }}
           WITH_1_20_1: ${{ vars.RELEASE_1_20_1 == 'true' }}
         run: |
           mkdir -p dist
+          versions=(1.21.1)
           if [ "$WITH_1_20_1" = "true" ]; then
-            cp "forge/build/1.20.1/libs/mcheli-revived-$VERSION-1.20.1-forge.jar" dist/
+            versions+=(1.20.1)
           fi
-          cp "neoforge/build/1.21.1/libs/mcheli-revived-$VERSION-neoforge.jar" dist/
-          cp "fabric/build/1.21.1/libs/mcheli-revived-$VERSION-fabric.jar" dist/
-          # the API for addon authors, with its own version (docs/API.md); on the GitHub release and in the
-          # Maven repository (next step but one), not on Modrinth or CurseForge. Addon builds download the two
-          # mod jars from this release by their file names, so these names must not change.
-          API_VERSION=$(grep '^api_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
-          cp "api/build/1.21.1/libs/mcheli-revived-api-$API_VERSION.jar" dist/
-          cp "api/build/1.21.1/libs/mcheli-revived-api-$API_VERSION-sources.jar" dist/
+          for mc in "${versions[@]}"; do
+            files=$(tools/release/release-files.sh --check "$mc")
+            for file in $files; do
+              cp "$file" dist/
+            done
+          done
           cp changelog.md dist/
           ls -l dist
 
@@ -161,13 +180,13 @@ jobs:
             echo
             echo "---"
             echo
-            echo "Two jars, one per loader: \`*-neoforge.jar\` for NeoForge 1.21.1, \`*-fabric.jar\` for Fabric 1.21.1 (needs Fabric API)."
+            echo "For Minecraft 1.21.1: \`mcheli-revived-$VERSION-neoforge.jar\` for NeoForge 21.1, \`mcheli-revived-$VERSION-fabric.jar\` for Fabric (needs Fabric API)."
             if ls dist/*-1.20.1-forge.jar >/dev/null 2>&1; then
               echo
-              echo "For Minecraft 1.20.1: \`*-1.20.1-forge.jar\` for Forge 47.1.3 and later, and for NeoForge 47.1."
+              echo "For Minecraft 1.20.1: \`mcheli-revived-$VERSION-1.20.1-forge.jar\` for Forge 47.1.3 and later and for NeoForge 47.1, \`mcheli-revived-$VERSION-1.20.1-fabric.jar\` for Fabric (needs Fabric API)."
             fi
             echo
-            echo "\`mcheli-revived-api-*.jar\` (with its sources) is the API addon mods compile against; players do not need it. See docs/API.md."
+            echo "Pick the one jar for your Minecraft version and loader. \`mcheli-revived-api-*.jar\` (with its sources) is the API addon mods compile against; players do not need it. See docs/API.md."
           } > notes.md
           flags=()
           if [ "$PRERELEASE" = "true" ]; then
@@ -186,7 +205,8 @@ jobs:
           fi
 
       # The public Maven repository for addon developers (docs/RELEASING.md "The Maven repository"): the API
-      # jar with its sources, javadoc, POM and checksums, added to the maven branch, which GitHub Pages serves
+      # of each released Minecraft version (mcheli-revived-api for 1.21.1, mcheli-revived-api-1.20.1), each jar
+      # with its sources, javadoc, POM and checksums, added to the maven branch, which GitHub Pages serves
       # at https://ivomens.github.io/MCHeli-Revived/maven/. What is on the branch already stays; a version that
       # is there already (an api_version unchanged since the last release) is not written again. A push that
       # loses a race with another release starts over from the new branch. The mod jars are not put there
@@ -195,6 +215,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          WITH_1_20_1: ${{ vars.RELEASE_1_20_1 == 'true' }}
         run: |
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           for attempt in 1 2 3; do
@@ -206,6 +227,9 @@ jobs:
               git -C maven-branch remote add origin "$remote"
             fi
             ./gradlew publishMavenRepo -PmavenRepoDir=maven-branch/maven
+            if [ "$WITH_1_20_1" = "true" ]; then
+              ./gradlew -Pmc=1.20.1 publishMavenRepo -PmavenRepoDir=maven-branch/maven
+            fi
             touch maven-branch/.nojekyll
             [ -f maven-branch/index.html ] || cp tools/release/maven-index.html maven-branch/index.html
             git -C maven-branch add -A
@@ -260,7 +284,7 @@ jobs:
           echo "any=$any" >> "$GITHUB_OUTPUT"
 
       # mc-publish only uploads to the sites it gets a token for, so an empty token skips a site.
-      - name: Publish the NeoForge jar
+      - name: Publish the NeoForge jar (Minecraft 1.21.1)
         if: steps.targets.outputs.any == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
@@ -279,7 +303,7 @@ jobs:
           dependencies: |
             flywheel(optional)
 
-      - name: Publish the Fabric jar
+      - name: Publish the Fabric jar (Minecraft 1.21.1)
         if: steps.targets.outputs.any == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
@@ -295,6 +319,50 @@ jobs:
           loaders: fabric
           game-versions: 1.21.1
           java: 21
+          dependencies: |
+            fabric-api(required)
+            flywheel(optional)
+
+      # Minecraft 1.20.1, once the repository variable RELEASE_1_20_1 is true (the release job built and attached
+      # these jars then). The Forge jar is one file for Forge 47 and NeoForge's 1.20.1 fork, so it is listed for both
+      # loaders.
+      - name: Publish the Forge jar (Minecraft 1.20.1)
+        if: steps.targets.outputs.any == 'true' && needs.release.outputs.with-1-20-1 == 'true'
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ steps.targets.outputs.modrinth == 'true' && vars.MODRINTH_ID || '' }}
+          modrinth-token: ${{ steps.targets.outputs.modrinth == 'true' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ steps.targets.outputs.curseforge == 'true' && vars.CURSEFORGE_ID || '' }}
+          curseforge-token: ${{ steps.targets.outputs.curseforge == 'true' && secrets.CURSEFORGE_TOKEN || '' }}
+          files: dist/mcheli-revived-${{ needs.release.outputs.version }}-1.20.1-forge.jar
+          name: MCHeli Revived ${{ needs.release.outputs.version }} (Forge 1.20.1)
+          version: ${{ needs.release.outputs.version }}+1.20.1-forge
+          version-type: ${{ needs.release.outputs.version-type }}
+          changelog-file: dist/changelog.md
+          loaders: |
+            forge
+            neoforge
+          game-versions: 1.20.1
+          java: 17
+          dependencies: |
+            flywheel(optional)
+
+      - name: Publish the Fabric jar (Minecraft 1.20.1)
+        if: steps.targets.outputs.any == 'true' && needs.release.outputs.with-1-20-1 == 'true'
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ steps.targets.outputs.modrinth == 'true' && vars.MODRINTH_ID || '' }}
+          modrinth-token: ${{ steps.targets.outputs.modrinth == 'true' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ steps.targets.outputs.curseforge == 'true' && vars.CURSEFORGE_ID || '' }}
+          curseforge-token: ${{ steps.targets.outputs.curseforge == 'true' && secrets.CURSEFORGE_TOKEN || '' }}
+          files: dist/mcheli-revived-${{ needs.release.outputs.version }}-1.20.1-fabric.jar
+          name: MCHeli Revived ${{ needs.release.outputs.version }} (Fabric 1.20.1)
+          version: ${{ needs.release.outputs.version }}+1.20.1-fabric
+          version-type: ${{ needs.release.outputs.version-type }}
+          changelog-file: dist/changelog.md
+          loaders: fabric
+          game-versions: 1.20.1
+          java: 17
           dependencies: |
             fabric-api(required)
             flywheel(optional)

@@ -57,9 +57,10 @@ if (loaderModules.contains('forge')) {
     include 'forge:neoforge'
 }
 
-// An addon built only against the API, compiled with the rest to prove the API is enough (docs/API.md). Its game
-// tests load it next to the NeoForge jar, so for now it builds where :neoforge does (per version with WP17).
-if (loaderModules.contains('neoforge')) {
+// An addon built only against the API, compiled with the rest to prove the API is enough (docs/API.md), on every
+// version: its game tests load it next to the NeoForge jar on 1.21.1 and next to the Forge jar on 1.20.1
+// (examples/example-addon/build.gradle).
+if (loaderModules.contains('neoforge') || loaderModules.contains('forge')) {
     include 'example-addon'
     project(':example-addon').projectDir = file('examples/example-addon')
 }

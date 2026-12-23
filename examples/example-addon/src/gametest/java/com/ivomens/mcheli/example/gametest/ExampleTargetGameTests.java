@@ -12,13 +12,12 @@ import com.ivomens.mcheli.combat.guidance.LockOnSeeker;
 import com.ivomens.mcheli.combat.projectile.ProjectileEntity;
 import com.ivomens.mcheli.combat.projectile.ProjectileKind;
 import com.ivomens.mcheli.combat.weapon.WeaponMount;
-import com.ivomens.mcheli.example.ExampleAddon;
 import com.ivomens.mcheli.example.ExampleTargets;
 import com.ivomens.mcheli.example.ExampleWingmen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -27,18 +26,16 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
+
+import java.util.List;
 
 /**
  * The addon's target drones ({@link ExampleTargets}) and wingman orders ({@link ExampleWingmen}), seen from
  * MCHeli: a radar missile's seeker locks a tagged armor stand and the drone hears of the lock and of the missile,
  * its chaff hides it from radar, and a wingman sent after it takes the order.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleTargetGameTests {
 
     private static final String RADAR_MISSILE = "aim120";
@@ -47,11 +44,19 @@ public final class ExampleTargetGameTests {
     private ExampleTargetGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(ExampleTargetGameTests.class, "radarMissileLocksTheDrone", 40,
+                        ExampleTargetGameTests::radarMissileLocksTheDrone),
+                ExampleGameTests.test(ExampleTargetGameTests.class, "wingmanAttacksTheDrone", 40,
+                        ExampleTargetGameTests::wingmanAttacksTheDrone));
+    }
+
     /** A radar missile's seeker locks the drone, the drone hears of the lock and the missile, and chaff hides it. */
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void radarMissileLocksTheDrone(GameTestHelper h) {
+    private static void radarMissileLocksTheDrone(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        ServerPlayer pilot = h.makeMockServerPlayerInLevel();
+        ServerPlayer pilot = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         Vec3 standing = h.absoluteVec(new Vec3(8, 2, 2));
         pilot.moveTo(standing.x, standing.y, standing.z, 0.0F, 0.0F);
         ArmorStand drone = drone(level, h.absoluteVec(new Vec3(8, 12, 14)));
@@ -87,8 +92,7 @@ public final class ExampleTargetGameTests {
     }
 
     /** A player flying a helicopter takes another as wingman and sends it after the drone. */
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void wingmanAttacksTheDrone(GameTestHelper h) {
+    private static void wingmanAttacksTheDrone(GameTestHelper h) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -97,7 +101,7 @@ public final class ExampleTargetGameTests {
         ServerLevel level = h.getLevel();
         AircraftEntity lead = helicopter(level, h.absoluteVec(new Vec3(4, 1.2, 8)));
         AircraftEntity wing = helicopter(level, h.absoluteVec(new Vec3(12, 1.2, 8)));
-        ServerPlayer pilot = h.makeMockServerPlayerInLevel();
+        ServerPlayer pilot = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         ArmorStand drone = drone(level, h.absoluteVec(new Vec3(8, 12, 14)));
         UUID id = wing.getUUID();
         try {

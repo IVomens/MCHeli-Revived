@@ -7,16 +7,17 @@ plugins {
     id 'fabric-loom'
 }
 
-// The released jar: mcheli-revived-<version>-fabric.jar. Loom builds it from the named-mapped jar
-// (kept as -fabric-dev) by remapping it to intermediary names.
+// The released jar: mcheli-revived-<version>-fabric.jar on 1.21.1, -1.20.1-fabric.jar on 1.20.1
+// (jar_classifier_prefix in versions/<mc>.properties). Loom builds it from the named-mapped jar (kept as -fabric-dev)
+// by remapping it to intermediary names.
 base {
     archivesName = 'mcheli-revived'
 }
 tasks.named('jar', Jar) {
-    archiveClassifier = 'fabric-dev'
+    archiveClassifier = "${jar_classifier_prefix}fabric-dev"
 }
 tasks.named('remapJar') {
-    archiveClassifier = 'fabric'
+    archiveClassifier = "${jar_classifier_prefix}fabric"
 }
 
 repositories {

@@ -5,7 +5,6 @@ import com.ivomens.mcheli.api.vehicle.extension.MovementModel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -39,7 +38,7 @@ public final class HovercraftModel implements MovementModel {
 
         /** The settings of a vehicle file; throws with the codec's message when they are not valid. */
         static Settings decode(CompoundTag tag) {
-            return CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow(IllegalArgumentException::new);
+            return ExampleCodecs.decode(CODEC, tag);
         }
     }
 

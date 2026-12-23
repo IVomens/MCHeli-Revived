@@ -6,12 +6,12 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-// The released jar: mcheli-revived-<version>-neoforge.jar
+// The released jar: mcheli-revived-<version>-neoforge.jar (jar_classifier_prefix in versions/<mc>.properties)
 base {
     archivesName = 'mcheli-revived'
 }
 tasks.named('jar', Jar) {
-    archiveClassifier = 'neoforge'
+    archiveClassifier = "${jar_classifier_prefix}neoforge"
 }
 
 /** The shared resources: assets, data, the access transformer and the mixin config. */

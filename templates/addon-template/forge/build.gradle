@@ -1,0 +1,94 @@
+// The Forge mod for Minecraft 1.20.1: the Forge entry point plus common's sources and resources, compiled together
+// into one jar (build/1.20.1/libs/<mod_id>-forge-1.20.1-<version>.jar). It is compiled against Forge 47.1.3, the
+// last release before NeoForge forked, so the same jar runs on Forge 47.x and on NeoForge's 1.20.1 fork, as MCHeli's
+// own Forge jar does.
+//
+// Forge 1.20.1 runs on SRG names. ModDevGradle's legacy plugin compiles against Mojang names and writes the released
+// jar through reobfJar, remapped to SRG; the development runs use Mojang names, so mods from elsewhere (MCHeli's
+// released jar) go through a remapping configuration (modRuntimeOnly).
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+legacyForge {
+    version = forge_version
+
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        // ./gradlew -Pmc=1.20.1 :forge:runGameTestServer runs the addon's game tests and stops
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+        configureEach {
+            gameDirectory = project.file("run/${mc}")
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+
+dependencies {
+    // lets the IDE see common's code; the classes themselves come from compiling its sources here
+    compileOnly project(':common')
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+
+    compileOnly "com.ivomens.mcheli:${mcheli_api_artifact}:${mcheli_api_version}"
+    // MCHeli itself, for the development runs only: its released jar, remapped from SRG to the runs' names; Forge
+    // loads it as a mod of its own, as from a mods folder.
+    modRuntimeOnly "com.ivomens.mcheli:mcheli-revived:${mcheli_version}:${mcheli_jar_prefix}forge"
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn configurations.commonJava
+    source configurations.commonJava
+}
+
+tasks.named('processResources', ProcessResources) {
+    dependsOn configurations.commonResources
+    from configurations.commonResources
+
+    var replaceProperties = [
+            mod_id              : mod_id,
+            mod_name            : mod_name,
+            mod_version         : mod_version,
+            mod_license         : mod_license,
+            mod_authors         : mod_authors,
+            mod_description     : mod_description,
+            forge_version_range : forge_version_range,
+            minecraft_version   : minecraft_version,
+            mcheli_version_range: mcheli_version_range,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}

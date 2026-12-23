@@ -1,19 +1,33 @@
 // An example addon for MCHeli: Revived, built against the public API alone (docs/API.md). It is part of this
-// build so CI proves the API is enough for an addon; an addon in its own repository uses the same setup with
-// the API from the public Maven repository (docs/API.md) instead of project(':api'), as templates/addon-template
-// does:
+// build so CI proves the API is enough for an addon, on every Minecraft version; an addon in its own repository uses
+// the same setup with the API from the public Maven repository (docs/API.md) instead of project(':api'), as
+// templates/addon-template does:
 //
-//     compileOnly 'com.ivomens.mcheli:mcheli-revived-api:1.0.0'
+//     compileOnly 'com.ivomens.mcheli:mcheli-revived-api:1.1.0'             // Minecraft 1.21.1
+//     compileOnly 'com.ivomens.mcheli:mcheli-revived-api-1.20.1:1.1.0'      // Minecraft 1.20.1
 //
 // The API is compileOnly: at run time its classes come from the MCHeli mod jar, which the addon declares as a
-// required dependency in its neoforge.mods.toml.
+// required dependency in its mod metadata.
 //
-// The game tests (src/gametest, a small mod of their own, mcheli_example_test) run the built addon jar next to
-// the built MCHeli jar on a game test server, as separate mods: ./gradlew :example-addon:runGameTestServer
+// The addon's code (src/main) and its game tests (src/gametest) are the same on every version and loader. Only the
+// loader's entry points and metadata are per loader, next to them: src/neoforge for NeoForge on 1.21.1 and src/forge
+// for Forge on 1.20.1 (the same jar runs on NeoForge's 1.20.1 fork). Each holds main/ (the @Mod class, the config
+// spec built from ExampleConfig, the mods.toml) and gametest/ (the registration of the game tests).
+//
+// The game tests (a small mod of their own, mcheli_example_test) run the built addon jar next to the built MCHeli jar
+// on a game test server, as separate mods:
+//
+//     ./gradlew :example-addon:runGameTestServer               (NeoForge, Minecraft 1.21.1)
+//     ./gradlew -Pmc=1.20.1 :example-addon:runGameTestServer   (Forge 47, Minecraft 1.20.1)
+import com.ivomens.mcheli.datalayout.DataDowngrade
+
 plugins {
     id 'mcheli.java-conventions'
-    id 'net.neoforged.moddev'
 }
+
+/** The loader the addon is built for on the selected Minecraft version: NeoForge where MCHeli has it, else Forge. */
+def loader = gradle.loaderModules.contains('neoforge') ? 'neoforge' : 'forge'
+pluginManager.apply(loader == 'neoforge' ? 'net.neoforged.moddev' : 'net.neoforged.moddev.legacyforge')
 
 version = '1.0.0'
 base {
@@ -21,42 +35,15 @@ base {
 }
 
 sourceSets {
+    main {
+        java.srcDir "src/${loader}/main/java"
+        resources.srcDir "src/${loader}/main/resources"
+    }
     gametest {
         compileClasspath += sourceSets.main.output
+        java.srcDir "src/${loader}/gametest/java"
+        resources.srcDir "src/${loader}/gametest/resources"
     }
-}
-
-neoForge {
-    version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
-    mods {
-        mcheli_example_test {
-            sourceSet(sourceSets.gametest)
-        }
-    }
-
-    runs {
-        gameTestServer {
-            type = 'gameTestServer'
-            sourceSet = sourceSets.gametest
-            loadedMods = [mods.mcheli_example_test]
-            gameDirectory = file("run/${mc}")
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'mcheli_example'
-            logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    addModdingDependenciesTo(sourceSets.gametest)
-}
-
-// see the NeoForge game tests: a stale extracted copy of MCHeli's bundled content must not shadow the build
-tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete file("run/${mc}/mcheli_addons/default") }
 }
 
 dependencies {
@@ -65,7 +52,106 @@ dependencies {
     // The game tests drive MCHeli's internals (spawning, boarding and firing a helicopter), which an addon
     // itself never needs. At run time MCHeli and the addon are their built jars, each found on the class
     // path as a mod of its own, as in a mods folder.
-    gametestCompileOnly project(path: ':neoforge', configuration: 'modJar')
-    gametestRuntimeOnly project(path: ':neoforge', configuration: 'modJar')
+    gametestCompileOnly project(path: ":${loader}", configuration: 'modJar')
+    gametestRuntimeOnly project(path: ":${loader}", configuration: 'modJar')
     gametestRuntimeOnly files(tasks.named('jar'))
+}
+
+if (loader == 'neoforge') {
+    neoForge {
+        version = project.neo_version
+
+        parchment {
+            mappingsVersion = project.parchment_mappings_version
+            minecraftVersion = project.parchment_minecraft_version
+        }
+
+        mods {
+            mcheli_example_test {
+                sourceSet(sourceSets.gametest)
+            }
+        }
+
+        runs {
+            gameTestServer {
+                type = 'gameTestServer'
+                sourceSet = sourceSets.gametest
+                loadedMods = [mods.mcheli_example_test]
+                gameDirectory = file("run/${mc}")
+                systemProperty 'neoforge.enabledGameTestNamespaces', 'mcheli_example'
+                logLevel = org.slf4j.event.Level.INFO
+            }
+        }
+
+        addModdingDependenciesTo(sourceSets.gametest)
+    }
+
+    // see the NeoForge game tests: a stale extracted copy of MCHeli's bundled content must not shadow the build
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        doFirst { delete file("run/${mc}/mcheli_addons/default") }
+    }
+} else {
+    // Forge 1.20.1, set up like :forge (ModDevGradle's legacy plugin, Mojang names in development). The game test
+    // run is :forge's: vanilla's test level written to server.properties, a fresh world every run (prepareGameTestDir),
+    // and MCHeli's access transformer applied to the game, as in :forge's own runs.
+    evaluationDependsOn(':forge')
+    def forgeProject = project(':forge')
+    def gameTestDir = layout.buildDirectory.dir('gametest').get().asFile
+
+    legacyForge {
+        version = project.forge_version
+        accessTransformers.from(forgeProject.tasks.named('srgAccessTransformer'))
+
+        parchment {
+            mappingsVersion = project.parchment_mappings_version
+            minecraftVersion = project.parchment_minecraft_version
+        }
+
+        mods {
+            mcheli_example_test {
+                sourceSet(sourceSets.gametest)
+            }
+        }
+
+        runs {
+            gameTestServer {
+                type = 'gameTestServer'
+                sourceSet = sourceSets.gametest
+                loadedMods = [mods.mcheli_example_test]
+                gameDirectory = gameTestDir
+                systemProperty 'forge.enabledGameTestNamespaces', 'mcheli_example'
+                logLevel = org.slf4j.event.Level.INFO
+                jvmArgument '-Xmx2G'
+            }
+        }
+
+        addModdingDependenciesTo(sourceSets.gametest)
+    }
+
+    // MixinExtras and SnakeYAML come from MCHeli's jar, as jar-in-jar, as in a player's game.
+    // Forge 47 reads a mod's mixin configs from its jar's manifest; the game test mod runs from its class folders,
+    // so its config is passed to the run.
+    mixin {
+        config 'mcheli_example_test.mixins.json'
+    }
+
+    // The game test structure in the data layout of Minecraft 1.20.1 (data/<namespace>/structures), as MCHeli's own
+    // resources are rewritten (mcheli.loader-conventions).
+    tasks.named('processGametestResources', ProcessResources) {
+        includeEmptyDirs = false
+        eachFile { FileCopyDetails details -> details.path = DataDowngrade.olderResourcePath(details.path) }
+    }
+
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        doFirst { forgeProject.ext.prepareGameTestDir(gameTestDir) }
+    }
+
+    // see :forge: the Log4j Minecraft 1.20.1 runs on
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.apache.logging.log4j' && details.requested.name in ['log4j-api', 'log4j-core']) {
+                details.useVersion '2.19.0'
+            }
+        }
+    }
 }

@@ -3,10 +3,10 @@ package com.ivomens.mcheli.example.weapon;
 import com.ivomens.mcheli.api.weapon.GuidanceContext;
 import com.ivomens.mcheli.api.weapon.GuidanceLaw;
 import com.ivomens.mcheli.api.weapon.SteeringCommand;
+import com.ivomens.mcheli.example.ExampleCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +36,7 @@ public record BeamRider(double lead, double maxRange) implements GuidanceLaw {
     ).apply(instance, BeamRider::new));
 
     static BeamRider fromSettings(CompoundTag settings) {
-        return SETTINGS.parse(NbtOps.INSTANCE, settings).getOrThrow(IllegalArgumentException::new);
+        return ExampleCodecs.decode(SETTINGS, settings);
     }
 
     @Override

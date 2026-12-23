@@ -4,11 +4,11 @@ import com.ivomens.mcheli.api.McheliApi;
 import com.ivomens.mcheli.api.vehicle.Vehicle;
 import com.ivomens.mcheli.api.weapon.DetonationContext;
 import com.ivomens.mcheli.api.weapon.ProjectileEffect;
+import com.ivomens.mcheli.example.ExampleCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.AABB;
@@ -39,7 +39,7 @@ public record EmpEffect(int seconds, double radius) implements ProjectileEffect 
     private static final int SPARKS = 40;
 
     static EmpEffect fromSettings(CompoundTag settings) {
-        return SETTINGS.parse(NbtOps.INSTANCE, settings).getOrThrow(IllegalArgumentException::new);
+        return ExampleCodecs.decode(SETTINGS, settings);
     }
 
     @Override

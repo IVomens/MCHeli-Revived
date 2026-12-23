@@ -11,9 +11,9 @@ import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.example.ExampleAddon;
 import com.ivomens.mcheli.example.ExampleConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,19 +21,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * The example addon running as a mod of its own next to the MCHeli mod jar: MCHeli found its content pack
  * provider in the other jar and loaded the pack, and the addon's {@code WeaponFired} listener counts shots and
  * cancels the ones fired inside spawn protection while its config says so.
  */
-@GameTestHolder(ExampleAddon.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ExampleAddonGameTests {
 
     private static final String HELICOPTER = "ah-64";
@@ -41,11 +37,19 @@ public final class ExampleAddonGameTests {
     private ExampleAddonGameTests() {
     }
 
+    /** The tests of this class, for {@link ExampleGameTests#all}. */
+    static List<TestFunction> tests() {
+        return List.of(
+                ExampleGameTests.test(ExampleAddonGameTests.class, "examplePackLoadsFromTheAddonJar", 20,
+                        ExampleAddonGameTests::examplePackLoadsFromTheAddonJar),
+                ExampleGameTests.test(ExampleAddonGameTests.class, "addonCountsAndCancelsShots", 600,
+                        ExampleAddonGameTests::addonCountsAndCancelsShots));
+    }
+
     /** The pack in the addon's jar loaded, under the addon's pack id, and the two mods are separate files. */
-    @GameTest(template = "empty", timeoutTicks = 20)
-    public static void examplePackLoadsFromTheAddonJar(GameTestHelper h) {
-        Path mcheli = ModList.get().getModFileById("mcheli").getFile().getFilePath();
-        Path addon = ModList.get().getModFileById(ExampleAddon.MOD_ID).getFile().getFilePath();
+    private static void examplePackLoadsFromTheAddonJar(GameTestHelper h) {
+        Path mcheli = ExampleTestPlatform.INSTANCE.modFile("mcheli");
+        Path addon = ExampleTestPlatform.INSTANCE.modFile(ExampleAddon.MOD_ID);
         check(!mcheli.equals(addon), "MCHeli and the addon are loaded from the same file " + addon);
 
         WeaponInfo weapon = McheliApi.get().content().weapon("example_cannon")
@@ -60,8 +64,7 @@ public final class ExampleAddonGameTests {
      * A player fires a helicopter's gun three ways: outside spawn protection (counted), inside it with the
      * addon's option on (cancelled, not counted), and inside it with the option off (counted).
      */
-    @GameTest(template = "empty", timeoutTicks = 600)
-    public static void addonCountsAndCancelsShots(GameTestHelper h) {
+    private static void addonCountsAndCancelsShots(GameTestHelper h) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -75,7 +78,7 @@ public final class ExampleAddonGameTests {
         }
         Vec3 pos = h.absoluteVec(new Vec3(8, 1.5, 8));
         AircraftEntity ac = item.createAircraft(level, pos.x, pos.y, pos.z, new ItemStack(item));
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = ExampleTestPlatform.INSTANCE.mockPlayer(h);
         player.moveTo(pos.x + 2, pos.y, pos.z);
         level.addFreshEntity(ac);
 

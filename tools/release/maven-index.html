@@ -23,12 +23,15 @@
   <pre>repositories {
     maven {
         url = 'https://ivomens.github.io/MCHeli-Revived/maven/'
-        content { includeModule 'com.ivomens.mcheli', 'mcheli-revived-api' }
+        content { includeGroup 'com.ivomens.mcheli' }
     }
 }
 
 dependencies {
+    // Minecraft 1.21.1
     compileOnly 'com.ivomens.mcheli:mcheli-revived-api:&lt;api version&gt;'
+    // Minecraft 1.20.1
+    compileOnly 'com.ivomens.mcheli:mcheli-revived-api-1.20.1:&lt;api version&gt;'
 }</pre>
   <p>The mod jars for development runs come from the
     <a href="https://github.com/IVomens/MCHeli-Revived/releases">GitHub releases</a>; the addon template

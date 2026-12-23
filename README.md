@@ -1,12 +1,26 @@
 # MCHeli Revived
 
-MCHeli (MC Helicopter) for **Minecraft 1.21.1**, on **NeoForge** and **Fabric** — helicopters, planes,
-tanks, vehicles, ships, UAVs and their weapons — rebuilt with dedicated-server performance as a
-first-class goal.
+MCHeli (MC Helicopter) for **Minecraft 1.21.1** on **NeoForge** and **Fabric**, and **Minecraft 1.20.1** on
+**Forge**, **NeoForge** and **Fabric** — helicopters, planes, tanks, vehicles, ships, UAVs and their weapons —
+rebuilt with dedicated-server performance as a first-class goal.
 
 Revived is a port of [McHeli: Community Edition](https://github.com/Warfactory-Official/McHeliCE)
 (1.12.2), done with the permission of the Warfactory team. McHeli CE itself continues Ragex's
 MCHeli-O-Extended, which builds on EMB4's original MCHeli.
+
+## Supported versions
+
+| Minecraft | Loader | Jar | Needs |
+|---|---|---|---|
+| 1.21.1 | NeoForge 21.1 | `mcheli-revived-<version>-neoforge.jar` | nothing else |
+| 1.21.1 | Fabric Loader 0.16.10 or later | `mcheli-revived-<version>-fabric.jar` | Fabric API; Team Reborn Energy is optional |
+| 1.20.1 | Forge 47.1.3 or later, or NeoForge 47.1 | `mcheli-revived-<version>-1.20.1-forge.jar` (one jar for both) | nothing else |
+| 1.20.1 | Fabric Loader 0.16.10 or later | `mcheli-revived-<version>-1.20.1-fabric.jar` | Fabric API 0.92.6 or later; Team Reborn Energy 3 is optional |
+
+Every jar has the same vehicles, weapons, physics, HUD, content packs, configs, commands and API, built from one
+codebase and checked by the same tests on every version and loader. Flywheel is optional everywhere. A client
+joins a server running the same Minecraft version and loader. The few things Minecraft 1.20.1 itself does
+differently are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Building
 
@@ -33,7 +47,7 @@ The build is split into Gradle subprojects:
 | `fabric` | The Fabric glue, `fabric.mod.json`, the access widener and the Fabric registration of the game tests. Builds the Fabric jar. |
 | `forge` | Minecraft 1.20.1 only: the Forge glue, `mods.toml` and the Forge registration of the game tests. Builds the 1.20.1 Forge jar, which also runs on NeoForge's 1.20.1 fork; `forge/neoforge` runs its game tests there. |
 | `architecture` | The architecture rule checks over all modules ([docs/ARCHITECTURE_RULES.md](docs/ARCHITECTURE_RULES.md)). |
-| `examples/example-addon` | An example NeoForge addon built against the API alone; built with the rest. |
+| `examples/example-addon` | An example addon built against the API alone (NeoForge on 1.21.1, Forge on 1.20.1, from the same code); built with the rest. |
 
 Development runs and tests:
 
@@ -59,9 +73,9 @@ never mix. The Fabric game tests run in `fabric/build/1.21.1/gametest/`.
 
 ### Building another Minecraft version
 
-The same sources build for more than one Minecraft version: 1.21.1, the default, and 1.20.1, which is being
-ported ([docs/PORT_1_20_1.md](docs/PORT_1_20_1.md); it sets up Minecraft but does not compile yet). One
-version builds per Gradle invocation, chosen with the `mc` property:
+The same sources build for more than one Minecraft version: 1.21.1, the default, and 1.20.1
+([docs/PORT_1_20_1.md](docs/PORT_1_20_1.md)). One version builds per Gradle invocation, chosen with the `mc`
+property:
 
 ```
 ./gradlew -Pmc=1.20.1 build
@@ -69,7 +83,7 @@ version builds per Gradle invocation, chosen with the `mc` property:
 
 For 1.20.1 the loaders are Forge and Fabric. The Forge build writes
 `forge/build/1.20.1/libs/mcheli-revived-<version>-1.20.1-forge.jar`, one jar for Forge 47.1.3 and later and for
-NeoForge 47.1. Its runs mirror the NeoForge ones (`./gradlew -Pmc=1.20.1 :forge:runClient`, `:forge:runGameTestServer`,
+NeoForge 47.1, and the Fabric build `fabric/build/1.20.1/libs/mcheli-revived-<version>-1.20.1-fabric.jar`. Its runs mirror the NeoForge ones (`./gradlew -Pmc=1.20.1 :forge:runClient`, `:forge:runGameTestServer`,
 `:forge:runBenchmarkGate`, `:forge:runStressTest`, `:forge:runDevScene`, ...), in `run/1.20.1/`;
 `./gradlew -Pmc=1.20.1 :forge:neoforge:runGameTestServer` runs the same game tests on NeoForge 47.1, in
 `run/1.20.1-neoforge/`.
