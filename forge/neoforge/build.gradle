@@ -4,6 +4,7 @@
 // as :forge:runGameTestServer.
 //
 //   ./gradlew -Pmc=1.20.1 :forge:neoforge:runGameTestServer
+//   ./gradlew -Pmc=1.20.1 :forge:neoforge:runServer
 plugins {
     id 'java'
     id 'net.neoforged.moddev.legacyforge'
@@ -28,6 +29,13 @@ legacyForge {
     }
 
     runs {
+        // a dedicated server on NeoForge 47.1, to try the mod there by hand
+        server {
+            server()
+            gameDirectory = gameDir
+            programArgument '--nogui'
+            logLevel = org.slf4j.event.Level.INFO
+        }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = gameDir
