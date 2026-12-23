@@ -52,6 +52,10 @@ gradle.beforeProject { project ->
 // docs/ARCHITECTURE_RULES.md over all of them. See docs/ARCHITECTURE.md Part 1 §2.1.
 include 'core', 'api', 'common', 'architecture'
 include(*loaderModules)
+// The Forge module's game tests on NeoForge's 1.20.1 fork (forge/neoforge/build.gradle).
+if (loaderModules.contains('forge')) {
+    include 'forge:neoforge'
+}
 
 // An addon built only against the API, compiled with the rest to prove the API is enough (docs/API.md). Its game
 // tests load it next to the NeoForge jar, so for now it builds where :neoforge does (per version with WP17).
