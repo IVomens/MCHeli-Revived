@@ -1,9 +1,10 @@
 package com.ivomens.mcheli.content.pack;
 
+import com.ivomens.mcheli.compat.PackLocation;
+import com.ivomens.mcheli.compat.Packs;
+import com.ivomens.mcheli.compat.VersionedPackResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
@@ -14,20 +15,18 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
  * Read-only pack whose files are held in memory (generated recipe JSON).
  */
-public class MemoryPackResources implements PackResources {
+public class MemoryPackResources extends VersionedPackResources {
 
-    private final PackLocationInfo location;
     private final PackType type;
     private final Map<ResourceLocation, byte[]> files;
 
-    public MemoryPackResources(PackLocationInfo location, PackType type, Map<ResourceLocation, byte[]> files) {
-        this.location = location;
+    public MemoryPackResources(PackLocation location, PackType type, Map<ResourceLocation, byte[]> files) {
+        super(location);
         this.type = type;
         this.files = files;
     }
@@ -79,14 +78,9 @@ public class MemoryPackResources implements PackResources {
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
         if (deserializer == PackMetadataSection.TYPE) {
-            return (T) new PackMetadataSection(Component.literal("MCHeli generated data"), 48, Optional.empty());
+            return (T) Packs.metadataSection(Component.literal("MCHeli generated data"), this.type);
         }
         return null;
-    }
-
-    @Override
-    public PackLocationInfo location() {
-        return this.location;
     }
 
     @Override

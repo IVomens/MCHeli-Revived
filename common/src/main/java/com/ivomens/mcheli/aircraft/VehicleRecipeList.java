@@ -1,9 +1,9 @@
 package com.ivomens.mcheli.aircraft;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.api.vehicle.VehicleKind;
 import com.ivomens.mcheli.content.recipe.ContentRecipes;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ public final class VehicleRecipeList implements ContentRecipes.RecipePage {
     private static final Map<VehicleKind, VehicleRecipeList> PAGES = pages();
 
     private final VehicleKind kind;
-    private final List<RecipeHolder<?>> recipes = new ArrayList<>();
+    private final List<RecipeRef> recipes = new ArrayList<>();
 
     private VehicleRecipeList(VehicleKind kind) {
         this.kind = kind;
@@ -46,7 +46,7 @@ public final class VehicleRecipeList implements ContentRecipes.RecipePage {
     }
 
     @Override
-    public RecipeHolder<?> getRecipe(int index) {
+    public RecipeRef getRecipe(int index) {
         return this.recipes.get(index);
     }
 
@@ -57,7 +57,7 @@ public final class VehicleRecipeList implements ContentRecipes.RecipePage {
     }
 
     @Override
-    public void addRecipe(RecipeHolder<?> recipe, int index, String name, String recipeString) {
+    public void addRecipe(RecipeRef recipe, int index, String name, String recipeString) {
         if (recipe == null) {
             throw new IllegalArgumentException("Recipe " + index + " of '" + name + "' could not be built: "
                     + recipeString);
@@ -66,7 +66,7 @@ public final class VehicleRecipeList implements ContentRecipes.RecipePage {
     }
 
     /** The vehicle the recipe makes. */
-    public Optional<VehicleSpec> vehicleMadeBy(@Nullable RecipeHolder<?> recipe) {
+    public Optional<VehicleSpec> vehicleMadeBy(@Nullable RecipeRef recipe) {
         if (recipe == null) {
             return Optional.empty();
         }

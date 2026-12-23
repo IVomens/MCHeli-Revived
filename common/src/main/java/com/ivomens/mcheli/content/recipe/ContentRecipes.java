@@ -1,10 +1,10 @@
 package com.ivomens.mcheli.content.recipe;
 
 import com.google.common.collect.Sets;
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.util.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 
 import javax.annotation.Nullable;
@@ -39,7 +39,7 @@ public class ContentRecipes implements RecipeList {
     private static final int MIN_RECIPE_LENGTH = 3;
 
     /** The drafting table's page of common items, rebuilt after each recipe reload. */
-    private volatile List<RecipeHolder<?>> commonItemRecipe = Collections.emptyList();
+    private volatile List<RecipeRef> commonItemRecipe = Collections.emptyList();
 
     /**
      * A content file whose recipe strings make its item.
@@ -58,7 +58,7 @@ public class ContentRecipes implements RecipeList {
         void clearRecipes();
 
         /** @param index 1-based position of the recipe string in the content file */
-        void addRecipe(RecipeHolder<?> recipe, int index, String name, String recipeString);
+        void addRecipe(RecipeRef recipe, int index, String name, String recipeString);
     }
 
     /**
@@ -105,9 +105,9 @@ public class ContentRecipes implements RecipeList {
 
     /** Rebuilds the drafting table lists from the current recipes. */
     public static synchronized void resolve(RecipeManager recipeManager) {
-        List<RecipeHolder<?>> common = new ArrayList<>();
+        List<RecipeRef> common = new ArrayList<>();
         for (String name : COMMON_RECIPES) {
-            recipeManager.byKey(Ids.of(name)).ifPresent(common::add);
+            RecipeRef.byKey(recipeManager, Ids.of(name)).ifPresent(common::add);
         }
 
         Set<RecipePage> clearedPages = Sets.newIdentityHashSet();
@@ -117,7 +117,7 @@ public class ContentRecipes implements RecipeList {
             }
         }
         for (Generated recipe : generated) {
-            RecipeHolder<?> holder = recipeManager.byKey(recipe.id()).orElse(null);
+            RecipeRef holder = RecipeRef.byKey(recipeManager, recipe.id()).orElse(null);
             if (holder == null) {
                 continue;
             }
@@ -136,7 +136,7 @@ public class ContentRecipes implements RecipeList {
     }
 
     @Override
-    public RecipeHolder<?> getRecipe(int index) {
+    public RecipeRef getRecipe(int index) {
         return this.commonItemRecipe.get(index);
     }
 }

@@ -25,4 +25,9 @@ public final class ModelIds {
     public static boolean isInventory(ModelResourceLocation model) {
         return INVENTORY_VARIANT.equals(model.getVariant());
     }
+
+    /** The id of the item or block whose model this is, without the variant. */
+    public static ResourceLocation baseId(ModelResourceLocation model) {
+        return ResourceLocation.tryBuild(model.getNamespace(), model.getPath());
+    }
 }

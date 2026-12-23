@@ -1,10 +1,10 @@
 package com.ivomens.mcheli.block.net;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.block.DraftingTableMenu;
 import com.ivomens.mcheli.networking.ServerMessageHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 /** Crafts a recipe the open drafting table lists; anything else is ignored. */
 public final class DraftingTableCraftHandler implements ServerMessageHandler<DraftingTableCraftMessage> {
@@ -15,7 +15,7 @@ public final class DraftingTableCraftHandler implements ServerMessageHandler<Dra
         if (id == null || !(sender.containerMenu instanceof DraftingTableMenu menu) || !menu.stillValid(sender)) {
             return;
         }
-        RecipeHolder<?> recipe = DraftingTableMenu.findListedRecipe(id);
+        RecipeRef recipe = DraftingTableMenu.findListedRecipe(id);
         if (recipe != null) {
             menu.createRecipeItem(recipe);
         }

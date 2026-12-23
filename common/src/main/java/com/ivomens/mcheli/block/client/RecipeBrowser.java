@@ -1,5 +1,6 @@
 package com.ivomens.mcheli.block.client;
 
+import com.ivomens.mcheli.compat.RecipeRef;
 import com.ivomens.mcheli.content.recipe.RecipeList;
 import com.ivomens.mcheli.ui.client.Layout;
 import com.ivomens.mcheli.ui.client.ScrollBar;
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import org.jetbrains.annotations.Nullable;
 
@@ -119,7 +119,7 @@ final class RecipeBrowser {
             }
             int column = slot % COLUMNS;
             int row = slot / COLUMNS;
-            RecipeHolder<?> recipe = this.list.getRecipe(index);
+            RecipeRef recipe = this.list.getRecipe(index);
             g.drawCenteredString(font, CurrentRecipe.getOutput(recipe).getHoverName(), 110 + COLUMN_WIDTH * column,
                     20 + ROW_HEIGHT * row, -1);
             int x = 80 + COLUMN_WIDTH * column;
@@ -131,7 +131,7 @@ final class RecipeBrowser {
     }
 
     /** A recipe as a crafting grid with its output to the right. */
-    static void drawRecipe(GuiGraphics g, Font font, @Nullable RecipeHolder<?> recipe, int x, int y) {
+    static void drawRecipe(GuiGraphics g, Font font, @Nullable RecipeRef recipe, int x, int y) {
         ItemStack output = CurrentRecipe.getOutput(recipe);
         if (recipe == null || output.isEmpty()) {
             return;
@@ -156,13 +156,13 @@ final class RecipeBrowser {
     /** The recipes of several lists whose output's name contains a text, ignoring case. */
     static final class Filtered implements RecipeList {
 
-        private final List<RecipeHolder<?>> recipes = new ArrayList<>();
+        private final List<RecipeRef> recipes = new ArrayList<>();
 
         Filtered(List<RecipeList> lists, String text) {
             String needle = text.toLowerCase(Locale.ROOT);
             for (RecipeList list : lists) {
                 for (int i = 0; i < list.getRecipeListSize(); i++) {
-                    RecipeHolder<?> recipe = list.getRecipe(i);
+                    RecipeRef recipe = list.getRecipe(i);
                     ItemStack output = CurrentRecipe.getOutput(recipe);
                     if (!output.isEmpty() && output.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
                         this.recipes.add(recipe);
@@ -177,7 +177,7 @@ final class RecipeBrowser {
         }
 
         @Override
-        public RecipeHolder<?> getRecipe(int index) {
+        public RecipeRef getRecipe(int index) {
             return this.recipes.get(index);
         }
     }
